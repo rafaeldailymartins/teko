@@ -27,9 +27,12 @@ Observability Plus, que abre o `vercel metrics` para janelas longas, não se com
 responde é o `vercel metrics` para as métricas de invocação de função da conta inteira, só em
 janelas que comecem há no máximo 30 minutos. Daí a guarda:
 
-- O `vercel-usage` roda a cada 10 minutos (cron `3-59/10 * * * *` do `ops.yml`) e lê a janela que
-  ainda não contou: do fim da leitura anterior até 5 minutos atrás (atraso de ingestão), nunca mais
-  de 27 minutos para trás. Uma chamada do `vercel metrics --all --json` por métrica:
+- O `vercel-usage` mede a cada 10 minutos e lê a janela que ainda não contou. O cron
+  `3-59/10 * * * *` do `ops.yml` só dispara a cada 4 a 9 h neste repositório (o agendador do
+  Actions descarta a maior parte), então cada run do cron mede em laço, de 10 em 10 min, por até
+  5 h (`LOOP_MINUTES`), e o run seguinte espera na fila do job e emenda. Passada que falha não
+  para o laço; o job fica vermelho no fim. A janela lida vai do fim da leitura anterior até 5
+  minutos atrás (atraso de ingestão), nunca mais de 27 minutos para trás. Uma chamada do `vercel metrics --all --json` por métrica:
 
   | Recurso                | Métrica                                                    | Observação                                                   |
   | ---------------------- | ---------------------------------------------------------- | ------------------------------------------------------------ |

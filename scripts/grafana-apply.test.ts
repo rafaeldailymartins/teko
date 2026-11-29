@@ -1,7 +1,14 @@
 import assert from 'node:assert/strict'
 import { join } from 'node:path'
 import { describe, it } from 'node:test'
-import { applyGrafana, checkBody, GRAFANA_DIR, grafanaBase } from './grafana-apply.ts'
+import {
+  applyGrafana,
+  checkBody,
+  GET_RETRIES,
+  GRAFANA_DIR,
+  grafanaBase,
+  RETRY_DELAY_MS,
+} from './grafana-apply.ts'
 import {
   type AlertRuleSpec,
   containsEmail,
@@ -537,6 +544,59 @@ describe('applyGrafana', () => {
       calls.filter((call) => call.method === 'PUT' && call.url.includes('rule-groups')).length,
       3,
     )
+  })
+
+  /** Instância do Free acordando: as `loading` primeiras chamadas respondem 503 "Loading". */
+  function wakingFetch(loading: number) {
+    const { calls, doFetch } = fakeFetch()
+    let remaining = loading
+    const waking = (async (input: URL | string, init?: RequestInit) => {
+      if (remaining > 0) {
+        remaining -= 1
+        calls.push({ method: init?.method ?? 'GET', url: 'loading', body: undefined })
+        return new Response(
+          JSON.stringify({
+            code: 'Loading',
+            message: 'Your instance is loading, and will be ready shortly.',
+          }),
+          { status: 503 },
+        )
+      }
+      return doFetch(input, init)
+    }) as typeof fetch
+    return { calls, doFetch: waking }
+  }
+
+  it('repete o GET enquanto a instância acorda (503) e segue', async () => {
+    const { calls, doFetch } = wakingFetch(3)
+    const sleeps: number[] = []
+    const plan = await applyGrafana(code, env, {
+      mode: 'dry-run',
+      fetch: doFetch,
+      log: () => {},
+      sha: 'abc1234',
+      sleep: async (ms) => {
+        sleeps.push(ms)
+      },
+    })
+    assert.deepEqual(sleeps, [RETRY_DELAY_MS, RETRY_DELAY_MS, RETRY_DELAY_MS])
+    assert.equal(calls.filter((call) => call.url === 'loading').length, 3)
+    assert.equal(plan[0]?.kind, 'folder')
+  })
+
+  it('desiste depois de GET_RETRIES novas tentativas, com o 503 na mensagem', async () => {
+    const { calls, doFetch } = wakingFetch(GET_RETRIES + 5)
+    await assert.rejects(
+      applyGrafana(code, env, {
+        mode: 'dry-run',
+        fetch: doFetch,
+        log: () => {},
+        sha: 'abc1234',
+        sleep: async () => {},
+      }),
+      /respondeu 503: .*Loading/u,
+    )
+    assert.equal(calls.length, GET_RETRIES + 1)
   })
 
   it('falha com mensagem clara quando o datasource não existe', async () => {

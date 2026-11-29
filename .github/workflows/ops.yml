@@ -23,6 +23,8 @@
 #     guarda: 85% liga LLM_KILL_SWITCH com redeploy nos dois projetos, 95% também o lockdown do WAF
 #     (scripts/vercel-firewall.ts). Nunca desliga sozinho. O dispatch exercita a guarda num projeto
 #     (kill_switch 0.85 ou 0.95) e faz a volta (release); runbook docs/runbooks/budget-kill-switch.md.
+#     O agendador do Actions só dispara o cron de 10 min a cada 4 a 9 h: o run do cron mede em laço
+#     de 10 min por até 5 h, e o próximo run da fila do job emenda.
 #   - weekly-maintenance (environment maintenance, domingo 06:00 UTC): `cli maintenance purge`
 #     (PurgeExpiredData, role teko_app) no staging e na produção; produção sem schema (antes da
 #     primeira migração) é aviso. O OTLP fica no environment ops, então o sucesso vai por output ao
@@ -386,13 +388,17 @@ jobs:
     if: >-
       github.event.schedule == '3-59/10 * * * *' || (github.event_name == 'workflow_dispatch' &&
       contains(fromJSON('["all","vercel-usage"]'), inputs.job))
-    # Uma execução por vez: o estado do cache e o kill switch não admitem duas em paralelo.
+    # Um run do cron por vez: o estado do cache e o kill switch não admitem dois laços em paralelo, e
+    # o run seguinte espera na fila (só um pendente; o mais novo substitui o mais velho). O dispatch
+    # tem grupo próprio para não esperar o laço de até 5 h: o exercício do kill switch não lê o uso,
+    # e uma medição manual em paralelo só grava outra chave de cache.
     concurrency:
-      group: ops-vercel-usage
+      group: ${{ github.event_name == 'schedule' && 'ops-vercel-usage' || 'ops-vercel-usage-dispatch' }}
       cancel-in-progress: false
     runs-on: ubuntu-24.04
-    # A espera do READY do redeploy dos dois projetos cabe aqui (até 15 min cada, no pior caso).
-    timeout-minutes: 40
+    # O laço do cron (LOOP_MINUTES) mais a última passada, com a espera do READY do redeploy dos dois
+    # projetos (até 15 min cada, no pior caso), e a folga do setup e do cache.
+    timeout-minutes: 350
     environment: ops
     permissions:
       contents: read
@@ -465,6 +471,7 @@ jobs:
           GRAFANA_OTLP_TOKEN: ${{ secrets.GRAFANA_OTLP_TOKEN }}
           KILL_SWITCH: ${{ github.event_name == 'workflow_dispatch' && inputs.kill_switch || 'none' }}
           KILL_SWITCH_TARGET: ${{ inputs.kill_switch_target }}
+          LOOP_MINUTES: "300"
         run: |
           args=()
           if [[ "$DRY_RUN" == true ]]; then
@@ -479,7 +486,28 @@ jobs:
               exit 1
               ;;
           esac
-          node scripts/vercel-usage.ts "${args[@]}"
+          # O agendador do Actions dispara o cron `3-59/10` só a cada 4 a 9 h neste repositório (runs de
+          # 2026-11-25 a 29): o run do cron mede em laço, de 10 em 10 min, por até LOOP_MINUTES, e o
+          # próximo run da fila emenda. Passada que falha deixa o job vermelho no fim, sem parar o
+          # laço (não registra sucesso nem avança o estado). Dispatch: uma passada só.
+          if [[ "$GITHUB_EVENT_NAME" != schedule ]]; then
+            node scripts/vercel-usage.ts "${args[@]}"
+            exit
+          fi
+          status=0
+          deadline=$((SECONDS + LOOP_MINUTES * 60))
+          while :; do
+            started=$SECONDS
+            node scripts/vercel-usage.ts "${args[@]}" || status=1
+            next=$((started + 600))
+            if ((next >= deadline)); then
+              break
+            fi
+            if ((next > SECONDS)); then
+              sleep $((next - SECONDS))
+            fi
+          done
+          exit "$status"
 
       # Grava mesmo com o job vermelho por falha no kill switch (a leitura já avançou o estado); fonte
       # que não respondeu não toca no arquivo. Dry-run não grava.

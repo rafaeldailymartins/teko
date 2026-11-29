@@ -1,8 +1,8 @@
 import { createServer, type IncomingHttpHeaders, type Server } from 'node:http'
-import type { AddressInfo, LookupFunction } from 'node:net'
+import { type AddressInfo, createServer as createTcpServer, type LookupFunction } from 'node:net'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { BlockedRequestError } from '#app/ports/safe-fetcher.ts'
-import { nodeTransport, type TransportRequest } from './safe-fetcher.ts'
+import { nodeTransport, TLS_GROUPS, type TransportRequest } from './safe-fetcher.ts'
 
 /**
  * Transporte real (`node:http`) contra um servidor local: a exceção http do portal antigo do SPED
@@ -86,5 +86,81 @@ describe('nodeTransport em http', () => {
 
   it('recusa corpo em partes que passa do teto', async () => {
     await expect(nodeTransport(request('/grande-em-partes'))).rejects.toThrow(/teto de 1024 bytes/)
+  })
+})
+
+/** Bytes do ClientHello que o transporte manda a um servidor TCP que só escuta e fecha. */
+async function captureClientHello(): Promise<Buffer> {
+  let received = Buffer.alloc(0)
+  const done = Promise.withResolvers<Buffer>()
+  const tcp = createTcpServer((socket) => {
+    socket.on('data', (chunk: Buffer) => {
+      received = Buffer.concat([received, chunk])
+      // Registro TLS: 5 bytes de cabeçalho, com o tamanho nos bytes 3 e 4.
+      if (received.length >= 5 && received.length >= 5 + received.readUInt16BE(3)) {
+        done.resolve(received)
+        socket.destroy()
+      }
+    })
+  })
+  await new Promise<void>((resolve) => {
+    tcp.listen(0, '127.0.0.1', resolve)
+  })
+  const tlsPort = (tcp.address() as AddressInfo).port
+  const attempt = nodeTransport({
+    ...request('/'),
+    url: new URL(`https://fonte.test:${String(tlsPort)}/`),
+  }).catch(() => undefined)
+  const hello = await done.promise
+  await attempt
+  await new Promise<void>((resolve) => {
+    tcp.close(() => {
+      resolve()
+    })
+  })
+  return hello
+}
+
+/** Grupos de `supported_groups` (0x000a) e de `key_share` (0x0033) de um ClientHello. */
+function offeredGroups(record: Buffer): { supported: number[]; keyShares: number[] } {
+  let at = 5 + 4 + 2 + 32 // registro, cabeçalho do handshake, versão, random
+  at += 1 + record.readUInt8(at) // session id
+  at += 2 + record.readUInt16BE(at) // cipher suites
+  at += 1 + record.readUInt8(at) // compressão
+  const end = at + 2 + record.readUInt16BE(at)
+  at += 2
+  const supported: number[] = []
+  const keyShares: number[] = []
+  while (at < end) {
+    const type = record.readUInt16BE(at)
+    const length = record.readUInt16BE(at + 2)
+    const body = record.subarray(at + 4, at + 4 + length)
+    if (type === 0x000a) {
+      for (let i = 2; i < 2 + body.readUInt16BE(0); i += 2) supported.push(body.readUInt16BE(i))
+    }
+    if (type === 0x0033) {
+      for (let i = 2; i < 2 + body.readUInt16BE(0); i += 4 + body.readUInt16BE(i + 2)) {
+        keyShares.push(body.readUInt16BE(i))
+      }
+    }
+    at += 4 + length
+  }
+  return { supported, keyShares }
+}
+
+describe('nodeTransport em https', () => {
+  it('oferece só os grupos clássicos, e o ClientHello cabe num segmento', async () => {
+    const hello = await captureClientHello()
+    const { supported, keyShares } = offeredGroups(hello)
+    const X25519 = 0x001d
+    const P256 = 0x0017
+    const P384 = 0x0018
+    const X25519_MLKEM768 = 0x11ec
+    expect(TLS_GROUPS).toBe('X25519:P-256:P-384')
+    expect(supported).toEqual([X25519, P256, P384])
+    expect(keyShares).not.toContain(X25519_MLKEM768)
+    expect(keyShares).toContain(X25519)
+    // Com o híbrido pós-quântico, ~1,8 KB: o reset do www.gov.br nos runners do GitHub.
+    expect(hello.length).toBeLessThan(1200)
   })
 })

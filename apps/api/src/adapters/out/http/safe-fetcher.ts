@@ -28,11 +28,19 @@ import { isBlockedAddress } from './ip-policy.ts'
  *    segurança e cancelamento nunca são repetidos. Um `ECONNRESET` do site da Sefaz-GO derrubava o
  *    `discover` inteiro (ingest de 2026-11-12).
  *
+ * 7. TLS só com grupos clássicos (`TLS_GROUPS`): o padrão do Node 24 (OpenSSL 3.5) oferece o híbrido
+ *    pós-quântico X25519MLKEM768, e o ClientHello de ~1,8 KB não passa por algum equipamento entre
+ *    parte dos runners do GitHub e o www.gov.br, que devolve `ECONNRESET` em toda tentativa. O
+ *    source-watch ficou sem verificar o SPED de 2026-11-23 a 2026-11-29 (sonda em 8 runners: 4 com
+ *    reset no padrão, 0 com `X25519:P-256:P-384`).
+ *
  * O User-Agent é fixo e não pode ser trocado pelo chamador. Sem `accept-encoding`: o corpo vem
  * como publicado, e o sha256 é o do arquivo.
  */
 
 export const CORPUS_USER_AGENT = 'teko-corpus-watch (+github.com/rafaeldailymartins/teko)'
+/** Grupos de troca de chave do TLS, sem o híbrido pós-quântico (item 7 acima). */
+export const TLS_GROUPS = 'X25519:P-256:P-384'
 const DEFAULT_MAX_BYTES = 200 * 1024 * 1024
 const MAX_REDIRECTS = 3
 const MIN_INTERVAL_MS = 1000
@@ -171,7 +179,7 @@ function tooLarge(url: URL, maxBytes: number): BlockedRequestError {
 
 /**
  * Transporte real: `https.request` (ou `http.request`, nos saltos em http que o `checkUrl`
- * aceitou) com o `lookup` validado e sem agente compartilhado.
+ * aceitou) com o `lookup` validado, sem agente compartilhado e com os grupos de `TLS_GROUPS`.
  */
 export const nodeTransport: Transport = (request) =>
   new Promise((resolve, reject) => {
@@ -184,6 +192,7 @@ export const nodeTransport: Transport = (request) =>
         lookup: request.lookup,
         signal: request.signal,
         agent: false,
+        ecdhCurve: TLS_GROUPS,
       },
       (incoming) => {
         const status = incoming.statusCode ?? 0
