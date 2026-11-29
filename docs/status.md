@@ -463,6 +463,19 @@ põe o 402 no `teko-deployment-paused` (registro em
 [budget-kill-switch.md](runbooks/budget-kill-switch.md#fonte)). Fast Data Transfer e CDN Requests
 continuam sem fonte no Hobby.
 
+Em 2026-11-29, dois alertas que mandavam e-mail tinham causa real:
+
+- `teko-ops-job-stale` oscilando: o agendador do Actions dispara o cron de 10 min do
+  `vercel-usage` só a cada 4 a 9 h. O run do cron passou a medir em laço de 10 min por até 5 h, com
+  o run seguinte na fila do job.
+- `teko-coverage-stale` (EFD ICMS/IPI e EFD-Reinf nos dois bancos): as duas páginas do SPED no
+  www.gov.br davam `ECONNRESET` desde 2026-11-23 em parte dos runners. Uma sonda em 8 runners
+  mostrou que o ClientHello do Node 24 com o grupo pós-quântico X25519MLKEM768 (~1,8 KB) é
+  derrubado no caminho, e que só grupos clássicos passam. O `safe-fetcher` agora oferece
+  `X25519:P-256:P-384`.
+
+O `grafana-apply` também repete o GET quando a instância do Free está acordando (503 "Loading").
+
 Pendência (mantenedor): retomada dos projetos quando a Vercel liberar
 ([vercel-paused.md](runbooks/vercel-paused.md#retomar)), conferindo o `vercel-usage` verde e a
 cobertura subindo depois dela.

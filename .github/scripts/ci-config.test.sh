@@ -385,10 +385,23 @@ ops_vercel_usage_contract() {
     grep -q '::warning' <<<"$(yq -r '.jobs."vercel-usage".steps[] | select(.id == "secrets") | .run' "$ops")" &&
     yq_true '[.jobs."vercel-usage".steps[] | select(.run // "" | test("scripts/vercel-usage\\.ts"))] | ((length == 1) and (.[0].if == "steps.secrets.outputs.ready == '"'"'true'"'"'"))' "$ops" &&
     grep -q 'pnpm --dir tools/vercel-cli install --frozen-lockfile' <<<"$(yq -r '.jobs."vercel-usage".steps[].run // ""' "$ops")" &&
-    yq_true '(.jobs."vercel-usage".concurrency.group == "ops-vercel-usage") and (([.jobs."vercel-usage".steps[] | select(.uses // "" | test("^actions/cache/(restore|save)@")) | .with.path] | join(",")) == ".vercel-usage,.vercel-usage") and (([.jobs."vercel-usage".steps[] | select(.uses // "" | test("^actions/cache/save@")) | select(.if | test("DRY_RUN != .true."))] | length) == 1)' "$ops"
+    yq_true '(.jobs."vercel-usage".concurrency.group | test("schedule.*'"'"'ops-vercel-usage'"'"'.*'"'"'ops-vercel-usage-dispatch'"'"'")) and (.jobs."vercel-usage".concurrency."cancel-in-progress" == false) and (([.jobs."vercel-usage".steps[] | select(.uses // "" | test("^actions/cache/(restore|save)@")) | .with.path] | join(",")) == ".vercel-usage,.vercel-usage") and (([.jobs."vercel-usage".steps[] | select(.uses // "" | test("^actions/cache/save@")) | select(.if | test("DRY_RUN != .true."))] | length) == 1)' "$ops"
 }
 check "ops: vercel-usage no ops, só com VERCEL_USAGE_TOKEN e o token OTLP, api.vercel.com só nele, sem token avisa, estado no cache sem dry-run" \
   ops_vercel_usage_contract
+# O agendador do Actions atrasa o cron de 10 min por horas: o run do cron mede em laço de 10 min por
+# LOOP_MINUTES, e o timeout do job cobre o laço mais uma passada com redeploy (40 min).
+ops_vercel_usage_loop() {
+  local loop timeout run
+  loop="$(yq -r '[.jobs."vercel-usage".steps[] | select(.env.LOOP_MINUTES != null) | .env.LOOP_MINUTES][0]' "$ops")"
+  timeout="$(yq -r '.jobs."vercel-usage"."timeout-minutes"' "$ops")"
+  run="$(yq -r '.jobs."vercel-usage".steps[] | select(.run // "" | test("scripts/vercel-usage")) | .run' "$ops")"
+  [[ "$loop" =~ ^[0-9]+$ && "$timeout" =~ ^[0-9]+$ ]] && ((timeout >= loop + 40 && timeout <= 360)) &&
+    grep -qF 'next=$((started + 600))' <<<"$run" &&
+    grep -qF 'GITHUB_EVENT_NAME" != schedule' <<<"$run"
+}
+check "ops: vercel-usage do cron mede em laço de 10 min por LOOP_MINUTES, dentro do timeout do job" \
+  ops_vercel_usage_loop
 check "ops: dispatch exercita o kill switch (0.85, 0.95, release) num projeto, padrão none/staging" \
   yq_true '(.on.workflow_dispatch.inputs.kill_switch.default == "none") and ((.on.workflow_dispatch.inputs.kill_switch.options | join(",")) == "none,0.85,0.95,release") and (.on.workflow_dispatch.inputs.kill_switch_target.default == "staging") and (.on.workflow_dispatch.inputs.maintenance_target.default == "staging") and (.on.workflow_dispatch.inputs.job.options | contains(["all", "vercel-usage", "weekly-maintenance"]))' "$ops"
 ops_weekly_maintenance_contract() {

@@ -16,7 +16,10 @@ estão em [infra/grafana/README.md](../../infra/grafana/README.md).
 1. Abra o último run do `source-watch.yml`:
    - **`watch-errors` vermelho:** uma página do `corpus/watch.yaml` não pôde ser verificada
      (site fora, mudança de layout, sinal ausente) e a família ficou de fora do avanço. O resumo do
-     job `detect` diz qual página e por quê. Página fora do ar: espere e rode o workflow de novo
+     job `detect` diz qual página e por quê. `ECONNRESET` em toda tentativa, com a página
+     abrindo normalmente no navegador, pode ser o caminho até o site recusando o ClientHello do
+     TLS: o `safe-fetcher` já oferece só grupos clássicos (`TLS_GROUPS`) por causa do
+     www.gov.br (2026-11-23 a 29); compare o Node padrão com `ecdhCurve` restrito num runner. Página fora do ar: espere e rode o workflow de novo
      (`workflow_dispatch`). Layout mudou: corrija o sinal em
      `apps/api/src/adapters/in/cli/sources-watch/` com a página real como fixture.
    - **`mark-coverage` vermelho:** banco inacessível ([neon-suspended.md](neon-suspended.md)) ou

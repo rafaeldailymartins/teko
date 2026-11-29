@@ -16,12 +16,17 @@
  *   GRAFANA_ALERT_EMAILS         e-mails do contact point, separados por ;
  *   GRAFANA_PROM_DATASOURCE_UID  opcional; padrão do stack.json (grafanacloud-prom)
  *
+ * Instância do Free que hiberna responde 503 ("Your instance is loading") por até um minuto ou dois
+ * ao acordar: GET com 502/503/504 é repetido até `GET_RETRIES` vezes, com `RETRY_DELAY_MS` entre
+ * elas (run 46293901501). Escrita não se repete; a primeira chamada é sempre um GET.
+ *
  * O que fica de fora não é apagado, exceto checks com `job` começando por `teko-` que saíram do
  * arquivo (contam execuções da cota). Uso: node scripts/grafana-apply.ts [--validate|--dry-run]
  */
 import { appendFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { exit } from 'node:process'
+import { setTimeout as delay } from 'node:timers/promises'
 import { parseArgs } from 'node:util'
 import {
   type CheckSpec,
@@ -71,6 +76,11 @@ export function grafanaBase(raw: string, name: string): string {
   return url.origin
 }
 
+/** Novas tentativas de GET com 502/503/504 (instância acordando) e a espera entre elas. */
+export const GET_RETRIES = 8
+export const RETRY_DELAY_MS = 15_000
+const TRANSIENT_STATUSES: ReadonlySet<number> = new Set([502, 503, 504])
+
 class HttpError extends Error {
   readonly status: number
 
@@ -88,8 +98,21 @@ interface Client {
   send(method: 'POST' | 'PUT' | 'DELETE', path: string, body?: unknown): Promise<unknown>
 }
 
-function client(base: string, token: string, doFetch: typeof fetch): Client {
+type Sleep = (ms: number) => Promise<unknown>
+
+function client(base: string, token: string, doFetch: typeof fetch, sleep: Sleep): Client {
   async function request(method: string, path: string, body?: unknown): Promise<unknown> {
+    for (let attempt = 0; ; attempt += 1) {
+      try {
+        return await once(method, path, body)
+      } catch (error) {
+        const transient = error instanceof HttpError && TRANSIENT_STATUSES.has(error.status)
+        if (method !== 'GET' || !transient || attempt >= GET_RETRIES) throw error
+        await sleep(RETRY_DELAY_MS)
+      }
+    }
+  }
+  async function once(method: string, path: string, body?: unknown): Promise<unknown> {
     const response = await doFetch(new URL(path, base), {
       method,
       headers: {
@@ -300,10 +323,18 @@ export async function applyGrafana(
     readonly fetch: typeof fetch
     readonly log: (line: string) => void
     readonly sha: string
+    /** Espera entre as novas tentativas de GET (padrão: o relógio de verdade). */
+    readonly sleep?: Sleep
   },
 ): Promise<PlanItem[]> {
+  const sleep = options.sleep ?? delay
   const context: ApplyContext = { code, mode: options.mode, plan: [], log: options.log }
-  const grafana = client(grafanaBase(env.grafanaUrl, 'GRAFANA_URL'), env.saToken, options.fetch)
+  const grafana = client(
+    grafanaBase(env.grafanaUrl, 'GRAFANA_URL'),
+    env.saToken,
+    options.fetch,
+    sleep,
+  )
   await applyFolder(context, grafana)
   const datasourceUid = await resolveDatasource(context, grafana, env.promDatasourceUid)
   const receiver = await applyContactPoint(context, grafana, env.alertEmails)
@@ -331,7 +362,7 @@ export async function applyGrafana(
   } else {
     await applyChecks(
       context,
-      client(grafanaBase(env.smUrl, 'GRAFANA_SM_URL'), env.smToken, options.fetch),
+      client(grafanaBase(env.smUrl, 'GRAFANA_SM_URL'), env.smToken, options.fetch, sleep),
     )
   }
   return context.plan
