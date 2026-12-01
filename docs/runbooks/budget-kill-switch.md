@@ -28,10 +28,16 @@ responde é o `vercel metrics` para as métricas de invocação de função da c
 janelas que comecem há no máximo 30 minutos. Daí a guarda:
 
 - O `vercel-usage` mede a cada 10 minutos e lê a janela que ainda não contou. O cron
-  `3-59/10 * * * *` do `ops.yml` só dispara a cada 4 a 9 h neste repositório (o agendador do
-  Actions descarta a maior parte), então cada run do cron mede em laço, de 10 em 10 min, por até
-  5 h (`LOOP_MINUTES`), e o run seguinte espera na fila do job e emenda. Passada que falha não
-  para o laço; o job fica vermelho no fim. A janela lida vai do fim da leitura anterior até 5
+  `3-59/10 * * * *` do `ops.yml` só dispara uma ou duas vezes por dia neste repositório (o
+  agendador do Actions descarta a maior parte), então a guarda é uma corrente
+  (<a id="corrente"></a>): cada run mede em laço, de 10 em 10 min, por até 5 h (`LOOP_MINUTES`),
+  guarda o estado e dispara o próximo (dispatch com `job=vercel-usage` e `loop=true`), que espera
+  na fila do job e faz o mesmo. O cron só reinicia a corrente quando ela para. Passada que falha
+  não para o laço nem a corrente; o job fica vermelho no fim. Run cancelado não emenda: para parar
+  a guarda, desative o workflow Ops (Actions → Ops → Disable workflow) e cancele o run em curso;
+  para religar, ative o workflow e rode Actions → Ops → Run workflow com `job=vercel-usage`,
+  `loop` marcado e `dry_run` desmarcado. O repositório é público, então o runner ocupado o tempo
+  todo não consome minutos pagos. A janela lida vai do fim da leitura anterior até 5
   minutos atrás (atraso de ingestão), nunca mais de 27 minutos para trás. Uma chamada do `vercel metrics --all --json` por métrica:
 
   | Recurso                | Métrica                                                    | Observação                                                   |

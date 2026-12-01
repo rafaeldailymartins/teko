@@ -23,8 +23,9 @@
 #     guarda: 85% liga LLM_KILL_SWITCH com redeploy nos dois projetos, 95% também o lockdown do WAF
 #     (scripts/vercel-firewall.ts). Nunca desliga sozinho. O dispatch exercita a guarda num projeto
 #     (kill_switch 0.85 ou 0.95) e faz a volta (release); runbook docs/runbooks/budget-kill-switch.md.
-#     O agendador do Actions só dispara o cron de 10 min a cada 4 a 9 h: o run do cron mede em laço
-#     de 10 min por até 5 h, e o próximo run da fila do job emenda.
+#     O agendador do Actions só dispara o cron de 10 min uma ou duas vezes por dia: o run do cron
+#     mede em laço de 10 min por até 5 h e, no fim, dispara o próximo (dispatch com loop), que faz
+#     o mesmo. O cron só reinicia a corrente quando ela para (run cancelado ou falha no dispatch).
 #   - weekly-maintenance (environment maintenance, domingo 06:00 UTC): `cli maintenance purge`
 #     (PurgeExpiredData, role teko_app) no staging e na produção; produção sem schema (antes da
 #     primeira migração) é aviso. O OTLP fica no environment ops, então o sucesso vai por output ao
@@ -103,13 +104,18 @@ on:
         options:
           - staging
           - production
+      loop:
+        description: vercel-usage — medir em laço por até 5 h e disparar o próximo run no fim (a corrente da guarda; com job vercel-usage, sem dry_run e sem kill_switch).
+        type: boolean
+        default: false
 
 permissions: {}
 
-# O cron de 10 min tem grupo próprio: no grupo `ops`, um run dele na fila cancelaria o diário
-# pendente. O vercel-usage serializa por si (concurrency do job), em qualquer gatilho.
+# O cron de 10 min e a corrente do vercel-usage têm grupo próprio: no grupo `ops`, um run deles na
+# fila cancelaria o diário pendente, e o laço de 5 h o seguraria. O vercel-usage serializa por si
+# (concurrency do job), em qualquer gatilho.
 concurrency:
-  group: ${{ github.event.schedule == '3-59/10 * * * *' && format('ops-usage-{0}', github.run_id) || 'ops' }}
+  group: ${{ (github.event.schedule == '3-59/10 * * * *' || (github.event_name == 'workflow_dispatch' && inputs.job == 'vercel-usage' && inputs.loop)) && format('ops-usage-{0}', github.run_id) || 'ops' }}
   cancel-in-progress: false
 
 env:
@@ -388,12 +394,13 @@ jobs:
     if: >-
       github.event.schedule == '3-59/10 * * * *' || (github.event_name == 'workflow_dispatch' &&
       contains(fromJSON('["all","vercel-usage"]'), inputs.job))
-    # Um run do cron por vez: o estado do cache e o kill switch não admitem dois laços em paralelo, e
-    # o run seguinte espera na fila (só um pendente; o mais novo substitui o mais velho). O dispatch
-    # tem grupo próprio para não esperar o laço de até 5 h: o exercício do kill switch não lê o uso,
-    # e uma medição manual em paralelo só grava outra chave de cache.
+    # Um laço por vez (cron ou corrente): o estado do cache e o kill switch não admitem dois em
+    # paralelo, e o run seguinte espera na fila (só um pendente; o mais novo substitui o mais velho,
+    # então um cron que chega durante a corrente é cancelado pelo dispatch do fim do laço). O dispatch
+    # avulso tem grupo próprio para não esperar o laço de até 5 h: o exercício do kill switch não lê o
+    # uso, e uma medição manual em paralelo só grava outra chave de cache.
     concurrency:
-      group: ${{ github.event_name == 'schedule' && 'ops-vercel-usage' || 'ops-vercel-usage-dispatch' }}
+      group: ${{ (github.event_name == 'schedule' || (inputs.job == 'vercel-usage' && inputs.loop && !inputs.dry_run && inputs.kill_switch == 'none')) && 'ops-vercel-usage' || 'ops-vercel-usage-dispatch' }}
       cancel-in-progress: false
     runs-on: ubuntu-24.04
     # O laço do cron (LOOP_MINUTES) mais a última passada, com a espera do READY do redeploy dos dois
@@ -402,12 +409,16 @@ jobs:
     environment: ops
     permissions:
       contents: read
+      # `actions: write` dispara o próximo run da corrente (eventos do GITHUB_TOKEN não criam runs,
+      # exceto workflow_dispatch e repository_dispatch).
+      actions: write
     steps:
       - name: Harden runner
         uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a # v2.22.4
         with:
-          # GitHub (checkout e setup), o cache do setup-node, o npm (pnpm e o Vercel CLI de
-          # tools/vercel-cli), nodejs.org, a API REST da Vercel e o gateway OTLP do Grafana Cloud.
+          # GitHub (checkout, setup e o dispatch da corrente), o cache do setup-node, o npm (pnpm e o
+          # Vercel CLI de tools/vercel-cli), nodejs.org, a API REST da Vercel e o gateway OTLP do
+          # Grafana Cloud.
           egress-policy: block
           allowed-endpoints: >
             github.com:443
@@ -472,6 +483,7 @@ jobs:
           KILL_SWITCH: ${{ github.event_name == 'workflow_dispatch' && inputs.kill_switch || 'none' }}
           KILL_SWITCH_TARGET: ${{ inputs.kill_switch_target }}
           LOOP_MINUTES: "300"
+          LOOP: ${{ github.event_name == 'schedule' || (inputs.job == 'vercel-usage' && inputs.loop && !inputs.dry_run && inputs.kill_switch == 'none') }}
         run: |
           args=()
           if [[ "$DRY_RUN" == true ]]; then
@@ -486,11 +498,12 @@ jobs:
               exit 1
               ;;
           esac
-          # O agendador do Actions dispara o cron `3-59/10` só a cada 4 a 9 h neste repositório (runs de
-          # 2026-11-25 a 29): o run do cron mede em laço, de 10 em 10 min, por até LOOP_MINUTES, e o
-          # próximo run da fila emenda. Passada que falha deixa o job vermelho no fim, sem parar o
-          # laço (não registra sucesso nem avança o estado). Dispatch: uma passada só.
-          if [[ "$GITHUB_EVENT_NAME" != schedule ]]; then
+          # O agendador do Actions dispara o cron `3-59/10` só uma ou duas vezes por dia neste
+          # repositório (runs de 2026-11-25 a 2026-12-01): o run do cron e o da corrente (LOOP) medem
+          # em laço, de 10 em 10 min, por até LOOP_MINUTES, e o último passo dispara o próximo.
+          # Passada que falha deixa o job vermelho no fim, sem parar o laço (não registra sucesso nem
+          # avança o estado). Dispatch avulso: uma passada só.
+          if [[ "$LOOP" != true ]]; then
             node scripts/vercel-usage.ts "${args[@]}"
             exit
           fi
@@ -519,6 +532,22 @@ jobs:
         with:
           path: .vercel-usage
           key: vercel-usage-state-${{ github.run_id }}-${{ github.run_attempt }}
+
+      # A corrente: o laço dispara o próximo run depois de guardar o estado, mesmo com o job vermelho
+      # por uma passada falha. Run cancelado (à mão ou pelo timeout) não emenda; para parar a guarda,
+      # cancele o run e desative o workflow (docs/runbooks/budget-kill-switch.md#corrente). Só em
+      # main: um dispatch de outra branch mede uma vez e para.
+      - name: Disparar o próximo run da corrente
+        if: >-
+          !cancelled() && steps.secrets.outputs.ready == 'true' && github.ref == 'refs/heads/main' &&
+          (github.event_name == 'schedule' || (inputs.job == 'vercel-usage' && inputs.loop &&
+          !inputs.dry_run && inputs.kill_switch == 'none'))
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh workflow run ops.yml --repo "$GITHUB_REPOSITORY" --ref main -f job=vercel-usage -f loop=true -f dry_run=false
+          echo "- Próximo run da corrente do vercel-usage disparado." >>"$GITHUB_STEP_SUMMARY"
 
   weekly-maintenance:
     name: weekly-maintenance
