@@ -331,8 +331,8 @@ check "source-watch: dispara o ingest.yml no staging sem secrets: inherit" \
 ops=.github/workflows/ops.yml
 check "ops: harden-runner em block com allowed-endpoints, como primeiro step, em todo job" \
   yq_true '[.jobs[] | .steps[0] | ((.uses | test("^step-security/harden-runner@")) and (.with."egress-policy" == "block") and (((.with."allowed-endpoints" // "") | length) > 0))] | all' "$ops"
-check "ops: permissions {} no topo e nenhum job com escrita" \
-  yq_true '((.permissions | length) == 0) and (([.jobs[].permissions // {} | to_entries[] | select(.value == "write")] | length) == 0)' "$ops"
+check "ops: permissions {} no topo e nenhuma escrita além do actions: write da corrente do vercel-usage" \
+  yq_true '((.permissions | length) == 0) and (([.jobs | to_entries[] | .key as $job | (.value.permissions // {}) | to_entries[] | select(.value == "write") | $job + "." + .key] | join(",")) == "vercel-usage.actions")' "$ops"
 check "ops: cron diário, semanal e de 10 min, push só de infra/grafana e dispatch com dry_run (padrão true)" \
   yq_true '(([.on.schedule[].cron] | join(",")) == "40 9 * * *,0 6 * * 0,3-59/10 * * * *") and ((.on.push.branches | join(",")) == "main") and (.on.push.paths | contains(["infra/grafana/**"])) and (.on.workflow_dispatch.inputs.dry_run.type == "boolean") and (.on.workflow_dispatch.inputs.dry_run.default == true)' "$ops"
 check "ops: grafana só em main, no environment ops, e a validação offline roda sempre" \
@@ -398,10 +398,29 @@ ops_vercel_usage_loop() {
   run="$(yq -r '.jobs."vercel-usage".steps[] | select(.run // "" | test("scripts/vercel-usage")) | .run' "$ops")"
   [[ "$loop" =~ ^[0-9]+$ && "$timeout" =~ ^[0-9]+$ ]] && ((timeout >= loop + 40 && timeout <= 360)) &&
     grep -qF 'next=$((started + 600))' <<<"$run" &&
-    grep -qF 'GITHUB_EVENT_NAME" != schedule' <<<"$run"
+    grep -qF '"$LOOP" != true' <<<"$run"
 }
 check "ops: vercel-usage do cron mede em laço de 10 min por LOOP_MINUTES, dentro do timeout do job" \
   ops_vercel_usage_loop
+
+# A corrente: o laço (cron ou dispatch com loop, sem dry_run nem kill_switch) dispara o próximo run
+# depois de guardar o estado, só em main e nunca num run cancelado; o modo laço é o mesmo na
+# concurrency do workflow, na do job, no LOOP do script e no passo do dispatch.
+ops_vercel_usage_chain() {
+  local mode='inputs.job == '"'"'vercel-usage'"'"' && inputs.loop && !inputs.dry_run && inputs.kill_switch == '"'"'none'"'"''
+  local chain
+  chain="$(yq -r '.jobs."vercel-usage".steps[] | select(.name == "Disparar o próximo run da corrente") | .run' "$ops")"
+  yq_true '(.on.workflow_dispatch.inputs.loop.type == "boolean") and (.on.workflow_dispatch.inputs.loop.default == false) and (.jobs."vercel-usage".permissions.actions == "write") and (.concurrency.group | test("inputs.job == .vercel-usage. && inputs.loop")) and (.jobs."vercel-usage".steps[-1].name == "Disparar o próximo run da corrente") and (.jobs."vercel-usage".steps[-2].name == "Guardar o estado da guarda")' "$ops" &&
+    grep -qF "$mode" <<<"$(yq -r '.jobs."vercel-usage".concurrency.group' "$ops")" &&
+    grep -qF "$mode" <<<"$(yq -r '[.jobs."vercel-usage".steps[] | select(.env.LOOP != null) | .env.LOOP][0]' "$ops")" &&
+    grep -qF "$mode" <<<"$(yq -r '.jobs."vercel-usage".steps[] | select(.name == "Disparar o próximo run da corrente") | .if' "$ops" | tr '\n' ' ' | sed 's/  */ /g')" &&
+    grep -qF "!cancelled()" <<<"$(yq -r '.jobs."vercel-usage".steps[] | select(.name == "Disparar o próximo run da corrente") | .if' "$ops")" &&
+    grep -qF "github.ref == 'refs/heads/main'" <<<"$(yq -r '.jobs."vercel-usage".steps[] | select(.name == "Disparar o próximo run da corrente") | .if' "$ops")" &&
+    grep -qF 'gh workflow run ops.yml' <<<"$chain" &&
+    grep -qF -- '--ref main -f job=vercel-usage -f loop=true -f dry_run=false' <<<"$chain"
+}
+check "ops: corrente do vercel-usage dispara o próximo run depois do estado, só em main, com o mesmo modo laço em todo lugar" \
+  ops_vercel_usage_chain
 check "ops: dispatch exercita o kill switch (0.85, 0.95, release) num projeto, padrão none/staging" \
   yq_true '(.on.workflow_dispatch.inputs.kill_switch.default == "none") and ((.on.workflow_dispatch.inputs.kill_switch.options | join(",")) == "none,0.85,0.95,release") and (.on.workflow_dispatch.inputs.kill_switch_target.default == "staging") and (.on.workflow_dispatch.inputs.maintenance_target.default == "staging") and (.on.workflow_dispatch.inputs.job.options | contains(["all", "vercel-usage", "weekly-maintenance"]))' "$ops"
 ops_weekly_maintenance_contract() {

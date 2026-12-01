@@ -42,6 +42,8 @@ sucesso: o alerta dispara do mesmo jeito. A regra da ausência existe porque, em
 enquanto a conta caminhava para a pausa ([vercel-paused.md](vercel-paused.md#registro)).
 
 1. Actions → Ops → último run do job: a falha diz qual segredo faltou ou qual API respondeu erro.
+   Sem run do `vercel-usage` em curso nem na fila, a corrente parou (run cancelado ou dispatch
+   recusado): religue como em [budget-kill-switch.md](budget-kill-switch.md#corrente).
 2. Segredo vencido (tokens da Vercel duram 90 dias): `secret-rotation.md` (F7) e atualize a data
    em `TOKEN_EXPIRY_DATES`.
 3. `vercel-usage` parado é o mais grave: sem ele, o kill switch de 85% não liga sozinho

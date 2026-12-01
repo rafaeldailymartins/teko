@@ -68,8 +68,9 @@ stream em média, cerca de 30k chamadas curtas e 150k requests de estático por 
 - Tetos na aplicação (perguntas, `stream_seconds`, 100 s por stream, `bodyLimit`) abaixo das cotas,
   e o WAF negando `/api` desconhecido antes de invocar a Function.
 - Job `vercel-usage` do `ops.yml` a cada 10 minutos (`scripts/vercel-usage.ts`, environment
-  `ops`), em laço dentro de cada run do cron, porque o agendador do Actions só dispara o cron de
-  10 min a cada poucas horas. No Hobby não há relatório de uso por API (o `vercel billing usage` e o
+  `ops`), em laço de até 5 h dentro de cada run, e cada run dispara o próximo no fim (a corrente),
+  porque o agendador do Actions só dispara o cron de 10 min uma ou duas vezes por dia; o cron só
+  reinicia a corrente quando ela para. No Hobby não há relatório de uso por API (o `vercel billing usage` e o
   `/v1/billing/charges` respondem 404 `costs_not_found`, sem assinatura), e o `vercel metrics` só
   aceita métricas de invocação de função em janelas iniciadas há até 30 minutos. O job lê com o
   Vercel CLI de `tools/vercel-cli` a janela ainda não contada de CPU ativa, GB-h de duração (limite
