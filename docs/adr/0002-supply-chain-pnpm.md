@@ -366,7 +366,8 @@ O primeiro run real do PR #1 mostrou duas coisas que a análise local não pegav
   de 7 dias, mas duas não tinham: `cross-spawn@7.1.0` (publicada em 2026-11-28) e o `tar` 8, cuja
   primeira versão é de 2026-11-28. Seguindo a regra das Consequências acima, as duas entraram em
   `minimumReleaseAgeExclude` por versão exata (`cross-spawn@7.1.0` nos dois workspaces e `tar@8.0.5`
-  no `tools/vercel-cli`). O Dependabot também ignora o `minimumReleaseAge` em security updates.
+  no `tools/vercel-cli`). O Dependabot também ignora o `minimumReleaseAge` em security updates. A
+  sintaxe por versão exata foi conferida no Context7 (`/pnpm/pnpm.io`, pnpm 10.19+).
 - **O `tar` 8 cruza major:** o `@mapbox/node-pre-gyp` (via `@vercel/nft`) pede `^7`. O pipeline faz
   `vercel deploy --prebuilt`, sem `vercel build`, então nem o `nft` nem o `node-pre-gyp` rodam. Ainda
   assim, o `node-pre-gyp` carrega com o `tar` 8.0.5, e o `vercel --version` funciona.
