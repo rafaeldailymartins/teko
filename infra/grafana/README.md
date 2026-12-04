@@ -58,13 +58,13 @@ apagado à mão.
 
 | Check                     | Alvo                                        | Frequência | Sondas     | Ligado | Execuções/mês |
 | ------------------------- | ------------------------------------------- | ---------- | ---------- | ------ | ------------- |
-| `teko-healthz-production` | `https://tekoia.vercel.app/healthz`         | 60 min     | `SaoPaulo` | sim    | 720           |
+| `teko-healthz-production` | `https://tekoia.vercel.app/healthz`         | 60 min     | `SaoPaulo` | não    | 0             |
 | `teko-healthz-staging`    | `https://tekoia-staging.vercel.app/healthz` | 60 min     | `SaoPaulo` | não    | 0             |
 | `teko-landing-production` | `https://tekoia.vercel.app/pt-BR/`          | 15 min     | `SaoPaulo` | sim    | 2.880         |
-| **total**                 |                                             |            |            |        | **3.600**     |
+| **total**                 |                                             |            |            |        | **2.880**     |
 
 Conta do Grafana (`sondas × checks × duração em minutos × 43.200 / frequência`): cada check HTTP
-dura menos de 1 min, então `1 × 43.200 / 60 = 720` e `43.200 / 15 = 2.880`. O Synthetic
+dura menos de 1 min, então `43.200 / 15 = 2.880` para a landing. O Synthetic
 Monitoring cobra cada execução feita; check com `enabled: false` não roda e conta 0, na validação e
 no resumo do apply. O Free inclui 100 mil execuções de API test por mês; a validação reprova acima
 de 50 mil, para sobrar espaço. Os checks usam `basicMetricsOnly` (menos séries ativas dos 10 mil do
@@ -74,12 +74,12 @@ Free), que mantém `probe_success`, `probe_http_status_code` e `probe_duration_s
 hora entre uma e outra a instância já esfriou: cada uma paga um cold start inteiro em "Fluid Active
 CPU", cuja cota do Hobby é de 4 h por mês. Com os dois `/healthz` a cada 5 min (576 invocações por
 dia), a conta foi desativada em 2026-11-25 sem usuários reais (mudança `reduce-api-cold-start`, com
-a conta em `design.md`). Por isso o `/healthz` de produção roda de hora em hora, só para provar
-que a Function sobe e responde, e o de staging fica desligado: o smoke de cada deploy o confere, e a
-pausa por cota é da conta inteira, que a produção já mostra. A disponibilidade da borda (e o 503 de
-pausa, que vale também para o estático) vem da landing, a cada 15 min, que não invoca a Function.
-Antes de encurtar um intervalo ou ligar um check que invoca a Function, refaça a conta com o
-`scripts/measure-cold-start.ts`.
+a conta em `design.md`). Mesmo de hora em hora, o `/healthz` de produção ainda gastava cerca de
+0,5 h por mês, um oitavo da cota, sem nenhum usuário. Regra desde 2026-12-04 (mudança
+`zero-idle-vercel-cpu`): **nenhum check ligado invoca a Function**, e a validação reprova check
+ligado em `/healthz` ou `/api` em qualquer frequência. Os dois `/healthz` ficam no JSON, desligados;
+a Function viva se prova no smoke de cada deploy. A disponibilidade da borda (e o 503 ou 402 de
+pausa, que valem também para o estático) vem da landing, a cada 15 min, que não invoca a Function.
 
 **`teko-landing-production`:** ficou desligado até o primeiro deploy do web de produção, porque
 antes disso `https://tekoia.vercel.app/pt-BR/` respondia 404 e o check só falharia. Foi ligado em
@@ -89,19 +89,18 @@ antes disso `https://tekoia.vercel.app/pt-BR/` respondia 404 e o check só falha
   `routes/health.ts`: só o estado do processo, sem rate limit, que usa o Postgres). O teste de
   integração "GET /healthz sem banco" (`apps/api/test/integration/http/foundation.test.ts`) sobe a
   app inteira com `DATABASE_URL` e confere que nenhuma sessão é aberta; por isso o check não acorda
-  o Neon nem gasta CU-h. As 720 invocações por mês do `/healthz` de produção estão na premissa de
-  "pings de hora em hora" das cotas da Vercel; a landing é estática (CDN, sem Function).
+  o Neon nem gasta CU-h quando o smoke do deploy o chama; a landing é estática (CDN, sem Function).
 - **Deployment Protection:** o domínio de produção dos dois projetos Vercel é público (Standard
   Protection, `infra/vercel/README.md`), inclusive o `tekoia-staging.vercel.app`; os checks não
   precisam do bypass de automação, que continua só no smoke contra a URL única.
 - **503 em qualquer check** = `DEPLOYMENT_PAUSED` (a drenagem por SIGTERM só existe fora da
   Vercel, e a pausa vale para a deployment inteira, estático inclusive); **402** =
   `DEPLOYMENT_DISABLED` (conta Hobby acima da cota, como em 2026-11-25): alerta
-  `teko-deployment-paused`. A landing costuma vê-los primeiro (15 min).
+  `teko-deployment-paused`. A landing, o único check ligado, os vê a cada 15 min.
 - **Qualquer outra falha** (timeout, erro de rede, TLS, 500, corpo sem o texto esperado) em todas
   as execuções de 65 min de um check: alerta `teko-synthetic-failed`, sobre `probe_success`. Os
   dois disparam juntos num 503 que dura mais de 65 min. A janela de 65 min dos dois alertas passa da
-  frequência do check ligado mais lento (o `/healthz` de produção, 60 min), para a série nunca ficar
+  frequência do check ligado mais lento (hoje a landing, 15 min, o único ligado), para a série nunca ficar
   sem amostra entre duas execuções; a validação reprova janela menor.
 
 ## Alertas

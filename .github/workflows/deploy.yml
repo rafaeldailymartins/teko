@@ -30,10 +30,42 @@
 # já roda aqui desde a F7.
 name: Deploy
 
+# O push em main só implanta o staging quando muda o que vai para a Vercel ou o pipeline que a
+# publica: commit só de docs, specs, ops ou ingestão não acorda a Function (smoke e system test
+# gastam Active CPU, e sem usuários a automação não pode gastar cota; mudança zero-idle-vercel-cpu).
+# Tag v* ignora o filtro (o GitHub não avalia paths em push de tag), e o dispatch sempre implanta.
 on:
   push:
     branches: [main]
     tags: ["v*"]
+    paths:
+      - apps/**
+      - packages/**
+      - infra/vercel/**
+      - tools/vercel-cli/**
+      - scripts/build-vercel-output.ts
+      - scripts/pack-vercel-output.ts
+      - scripts/smoke.ts
+      - scripts/sourcemaps.ts
+      - scripts/vercel-env-sync.ts
+      - scripts/vercel-firewall.ts
+      - scripts/lib/**
+      - package.json
+      - pnpm-lock.yaml
+      - pnpm-workspace.yaml
+      - turbo.json
+      - tsconfig.base.json
+      - .nvmrc
+      - .github/workflows/deploy.yml
+      - .github/workflows/audit.yml
+      - .github/workflows/smoke.yml
+      - .github/workflows/system-test.yml
+      - .github/workflows/neon-rehearsal.yml
+      - .github/actions/setup/**
+      - .github/actions/posthog-sourcemaps/**
+      - .github/scripts/deploy-smoke.sh
+      - .github/scripts/neon-extensions-check.sh
+      - .github/scripts/staging-verified.sh
   workflow_dispatch:
     inputs:
       phase:

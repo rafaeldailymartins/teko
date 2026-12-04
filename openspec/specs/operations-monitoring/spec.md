@@ -67,30 +67,30 @@ cuja fonte ainda não existe (F7) MUST ficar definidas com `noDataState: OK`.
 
 ### Requirement: Synthetic Monitoring sem acordar o banco
 
-O Synthetic Monitoring MUST checar o `/healthz` de `https://tekoia.vercel.app` de hora em hora e a
-landing de produção a cada 15 min; o `GET /healthz` SHALL responder sem tocar o banco nem
-dependência externa. Check que invoca a Function MUST NOT rodar mais de uma vez por hora, e o
-`/healthz` do staging MUST ficar desligado. Um `503` ou um `402` de qualquer check `teko-*` MUST
-disparar o alerta de projeto pausado.
+O Synthetic Monitoring MUST checar a landing de produção a cada 15 min, e nenhum check ligado MUST
+invocar a Function (`/healthz` ou `/api`): sem usuários, a automação não gasta Fluid Active CPU. O
+`GET /healthz` SHALL responder sem tocar o banco nem dependência externa, e a Function viva SHALL
+se provar no smoke de cada deploy. Um `503` ou um `402` de qualquer check `teko-*` MUST disparar o
+alerta de projeto pausado.
 
 #### Scenario: Ping de saúde
 
-- **WHEN** a sonda chama `GET /healthz` com o Neon suspenso
+- **WHEN** o smoke do deploy chama `GET /healthz` com o Neon suspenso
 - **THEN** a API responde 200 sem abrir conexão com o banco
 
 #### Scenario: Projeto pausado
 
-- **WHEN** a landing ou o `/healthz` de produção recebe 503
+- **WHEN** a landing de produção recebe 503
 - **THEN** o alerta `teko-deployment-paused` dispara com o link de `vercel-paused.md`
 
 #### Scenario: Conta Hobby desativada pela Vercel
 
-- **WHEN** o check de `/healthz` de produção recebe 402 com `X-Vercel-Error: DEPLOYMENT_DISABLED`
+- **WHEN** a landing de produção recebe 402 com `X-Vercel-Error: DEPLOYMENT_DISABLED`
 - **THEN** o alerta `teko-deployment-paused` dispara com o link de `vercel-paused.md`
 
 #### Scenario: Check que invoca a Function com intervalo curto
 
-- **WHEN** um check ligado de `infra/grafana/synthetic-monitoring.json` aponta para `/healthz` com frequência abaixo de 60 min
+- **WHEN** um check ligado de `infra/grafana/synthetic-monitoring.json` aponta para `/healthz` ou para um caminho de `/api`, mesmo de hora em hora
 - **THEN** `scripts/grafana-apply.ts --validate` falha nomeando o check e as invocações por dia
 
 #### Scenario: Landing de produção antes da F7
@@ -148,7 +148,7 @@ menor.
 
 #### Scenario: API caída com timeout
 
-- **WHEN** a execução do `teko-healthz-production` nos últimos 65 min termina em timeout
+- **WHEN** a Vercel cai inteira, a borda e a Function, e todas as execuções do `teko-landing-production` nos últimos 65 min terminam em timeout
 - **THEN** o alerta `teko-synthetic-failed` dispara para esse check, com o link do runbook
 
 #### Scenario: Uma execução boa na janela
@@ -168,7 +168,7 @@ menor.
 
 #### Scenario: Janela menor que a frequência
 
-- **WHEN** uma regra `source: synthetic` olha `[20m]` e o check ligado mais lento roda de hora em hora
+- **WHEN** uma regra `source: synthetic` olha `[10m]` e o check ligado mais lento roda a cada 15 min
 - **THEN** `scripts/grafana-apply.ts --validate` falha nomeando a regra e o check
 
 ### Requirement: Medição do uso da Vercel

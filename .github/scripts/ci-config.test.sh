@@ -455,6 +455,42 @@ done
 
 check "deploy: push em main e em tags v*, dispatch com phase deploy ou redeploy" \
   yq_true '((.on.push.branches | join(",")) == "main") and ((.on.push.tags | join(",")) == "v*") and ((.on.workflow_dispatch.inputs.phase.options | join(",")) == "deploy,redeploy")' "$deploy"
+
+# Sem usuários, a automação não gasta Active CPU (zero-idle-vercel-cpu): o push em main só implanta
+# quando muda o runtime ou o pipeline. O filtro cobre apps, packages, infra/vercel, o lockfile e
+# tudo de local que o deploy usa (workflows reutilizáveis, actions, .github/scripts e scripts/*.ts
+# chamados, seguindo os .sh e os action.yml), e não cobre docs nem specs.
+deploy_push_paths() {
+  local paths file used item seen=" " queue=("$deploy")
+  paths="$(yq -r '.on.push.paths[]' "$deploy")"
+  for item in 'apps/**' 'packages/**' 'infra/vercel/**' 'tools/vercel-cli/**' 'scripts/lib/**' pnpm-lock.yaml pnpm-workspace.yaml package.json .github/workflows/deploy.yml; do
+    grep -qxF -- "$item" <<<"$paths" || { echo "     falta no paths: $item"; return 1; }
+  done
+  while ((${#queue[@]})); do
+    file="${queue[0]}"
+    queue=("${queue[@]:1}")
+    [[ "$seen" == *" $file "* || ! -f "$file" ]] && continue
+    seen+="$file "
+    used="$(grep -oE '\./\.github/(workflows|actions)/[A-Za-z0-9_.-]+|\.github/scripts/[A-Za-z0-9_.-]+\.sh|(^|[[:space:]"=])scripts/[A-Za-z0-9_-]+\.ts' "$file" | sed -E 's#^[[:space:]"=]##; s#^\./##' | sort -u)"
+    while read -r item; do
+      [[ -z "$item" ]] && continue
+      case "$item" in
+        .github/actions/*)
+          queue+=("$item/action.yml")
+          item="$item/**"
+          ;;
+        .github/workflows/* | .github/scripts/*) queue+=("$item") ;;
+        # Só os da raiz: um passo com working-directory (apps/web/scripts/postbuild.ts) já está em
+        # apps/**.
+        scripts/*) [[ -f "$item" ]] || continue ;;
+      esac
+      grep -qxF -- "$item" <<<"$paths" || { echo "     $file usa $item, fora do paths"; return 1; }
+    done <<<"$used"
+  done
+  ! grep -qE '^(docs|openspec)/' <<<"$paths"
+}
+check "deploy: push em main só com mudança de runtime ou do pipeline (paths cobre o que o deploy usa)" \
+  deploy_push_paths
 check "deploy: concurrency por ambiente, sem cancelamento" \
   yq_true '(.concurrency.group | (test("production") and test("staging"))) and (.concurrency."cancel-in-progress" == false)' "$deploy"
 check "deploy: build sem nenhum segredo, no environment sem deployment e com as atestações" \

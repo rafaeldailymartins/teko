@@ -1,8 +1,9 @@
 # Runbook: projeto Vercel pausado (503 `DEPLOYMENT_PAUSED` ou 402 `DEPLOYMENT_DISABLED`)
 
 Cobre o alerta `teko-deployment-paused` (`infra/grafana/alerts.json`): o Synthetic Monitoring viu
-503 ou 402 no `/healthz`. Na Vercel, o `/healthz` só devolve 503 com o projeto pausado ou numa
-queda da plataforma, e 402 quando a conta Hobby passou de uma cota e a Vercel desativou as
+503 ou 402 na landing de produção, o único check ligado (os `/healthz` ficam desligados para não
+gastar CPU da Function). Na Vercel, o estático e o `/healthz` só devolvem 503 com o projeto pausado
+ou numa queda da plataforma, e 402 quando a conta Hobby passou de uma cota e a Vercel desativou as
 deployments da conta. Sem ciclo de cobrança, "na maioria dos casos" o recurso estourado fica
 bloqueado até passarem cerca de 30 dias, e **a retomada é manual**
 ([contas e cotas](../architecture/contas-e-cotas.md#vercel-hobby)).

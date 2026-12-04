@@ -268,14 +268,14 @@ Grafana e do Synthetic Monitoring por `scripts/grafana-apply.ts`, no job `grafan
 - **Dashboards:** API RED; LLM (TTFT, tokens, custo-sombra, fallback, 429); cotas (Gemini, Groq,
   neurons, Langfuse units, CU-h, transferência do Neon, idade da cobertura, expiração de tokens); Vercel Hobby
   (`teko_vercel_usage_ratio` por recurso); sinais de RAG por ambiente e `corpus_version`.
-- **Synthetic Monitoring** substitui UptimeRobot e Checkly: `/healthz` de `tekoia.vercel.app` de
-  hora em hora (sem DB; prova a Function viva) e a landing de produção (`/pt-BR/`) a cada 15 min
-  (estática: disponibilidade da borda e o 503 de pausa, sem invocar a Function), da sonda de São
-  Paulo: 3.600 das 100 mil execuções mensais do Free. O `/healthz` de `tekoia-staging.vercel.app`
-  fica desligado: o smoke de cada deploy o confere. Cada execução de `/healthz` paga um cold start
-  em Active CPU da Vercel; com os dois a cada 5 min, a conta Hobby foi desativada em 2026-11-25
-  (mudança `reduce-api-cold-start`). O check da landing foi ligado no primeiro deploy do web de
-  produção (F7, 2026-11-18).
+- **Synthetic Monitoring** substitui UptimeRobot e Checkly: só a landing de produção (`/pt-BR/`) a
+  cada 15 min, da sonda de São Paulo (estática: disponibilidade da borda e o 503 ou 402 de pausa,
+  sem invocar a Function), 2.880 das 100 mil execuções mensais do Free. Os dois `/healthz` ficam
+  desligados: cada execução pagava um cold start em Active CPU da Vercel (com os dois a cada 5 min,
+  a conta Hobby foi desativada em 2026-11-25, mudança `reduce-api-cold-start`; de hora em hora
+  ainda era um oitavo da cota sem usuários), e sem usuários a automação não gasta CPU (mudança
+  `zero-idle-vercel-cpu`). A Function viva se prova no smoke de cada deploy. O check da landing foi
+  ligado no primeiro deploy do web de produção (F7, 2026-11-18).
 - **Métricas do `ops.yml`** (job `quotas`, uma vez por dia, OTLP/HTTP com `service.name=teko-ops`):
   `teko_neon_compute_hours`, `teko_neon_cu_hours_ratio` e `teko_neon_data_transfer_ratio` por `project`,
   `teko_coverage_verified_age_days` por `family`, `teko_token_expiry_days` por `token` e

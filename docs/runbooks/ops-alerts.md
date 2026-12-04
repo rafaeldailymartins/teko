@@ -77,8 +77,9 @@ O job diário (F7) roda o `pnpm audit --prod` e o osv-scanner no commit da produ
 ## Check sintético falhando há 65 min
 
 `probe_success` (0 ou 1 por execução) ficou em 0 em todas as execuções de um check `teko-*` nos
-últimos 65 min: ao menos 1 do `/healthz` de produção (de hora em hora) e 4 seguidas da landing
-(15 min). O `/healthz` de staging fica desligado; para conferir o staging, rode o smoke ou um `curl`. O rótulo `job`
+últimos 65 min: 4 seguidas da landing (15 min), o único check ligado. Os dois `/healthz` ficam
+desligados, porque invocam a Function (mudança `zero-idle-vercel-cpu`); para conferir a API, rode o
+smoke ou um `curl`. O rótulo `job`
 diz o check e `instance`, o alvo. O alerta volta a Normal na primeira execução com sucesso.
 
 1. **O que a sonda viu:** Testing & synthetics → Synthetics → Checks → o check → logs das últimas
@@ -87,14 +88,14 @@ diz o check e `instance`, o alvo. O alerta volta a Normal na primeira execução
    status (0 quando não houve resposta) e quanto cada execução levou.
 2. **Confira de fora:** `curl -sS -i <instance>` da sua máquina. Responde 200 com
    `"status":"ok"` (ou com a landing) enquanto a sonda falha: suspeite da sonda (passo 5).
-3. **Queda da API** (só o `/healthz` de um projeto, com 500 ou 504 e `x-vercel-error`
+3. **Queda da API** (o `curl` do `/healthz` ou o smoke de um projeto, com 500 ou 504 e `x-vercel-error`
    `FUNCTION_INVOCATION_FAILED` ou `FUNCTION_INVOCATION_TIMEOUT`, ou 200 sem `"status":"ok"`): a
    Function não sobe ou não responde certo. O `/healthz` não toca o banco, então o Neon não explica
    a falha. Veja os logs da deployment atual na Vercel e o dashboard **Tekó · API (RED)**; se começou
    num deploy, volte para a deployment anterior (`release-rollback.md`, F7). O `teko-api-5xx` costuma
    vir junto quando há tráfego.
-4. **Queda da Vercel** (os dois projetos ao mesmo tempo, ou a landing junto com o `/healthz` de
-   produção: ela é estática e não passa pela Function): confira
+4. **Queda da Vercel** (a landing falhando: ela é estática e não passa pela Function, então a falha
+   é da borda ou da plataforma): confira
    [vercel-status.com](https://www.vercel-status.com/). Não há o que fazer além de acompanhar; se
    passar de horas, siga o `vercel-paused.md` (F7).
    - **503 no `/healthz`** é `DEPLOYMENT_PAUSED` (ou queda da plataforma): o

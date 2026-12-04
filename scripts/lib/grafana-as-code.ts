@@ -430,12 +430,6 @@ function validateSyntheticWindows(alerts: AlertsSpec, checks: ChecksSpec): strin
  */
 const FUNCTION_PATH = /^\/(?:api(?:\/.*)?|healthz)$/u
 
-/**
- * Menor intervalo de um check que invoca a Function: cada execução acha a instância fria e paga um
- * cold start inteiro em Active CPU da Vercel (4 h/mês no Hobby; mudança `reduce-api-cold-start`).
- */
-const FUNCTION_CHECK_MIN_FREQUENCY_MS = 3_600_000
-
 function validateChecks(checks: ChecksSpec): string[] {
   const errors: string[] = []
   let total = 0
@@ -450,15 +444,16 @@ function validateChecks(checks: ChecksSpec): string[] {
       errors.push(`${where}: timeout fora de 1..60 s ou maior que a frequência`)
     }
     if (check.probes.length === 0) errors.push(`${where}: sem sondas`)
+    // Sem usuários, a automação não pode gastar Active CPU da Vercel (4 h/mês no Hobby): cada
+    // execução acha a instância fria e paga um cold start inteiro (mudança zero-idle-vercel-cpu).
     if (
       check.enabled &&
       URL.canParse(check.target) &&
-      FUNCTION_PATH.test(new URL(check.target).pathname) &&
-      check.frequency < FUNCTION_CHECK_MIN_FREQUENCY_MS
+      FUNCTION_PATH.test(new URL(check.target).pathname)
     ) {
       const perDay = Math.round((check.probes.length * 86_400_000) / check.frequency)
       errors.push(
-        `${where}: invoca a Function ${String(perDay)}x/dia; cada execução é um cold start em Active CPU (mínimo de 60 min)`,
+        `${where}: invoca a Function ${String(perDay)}x/dia; nenhum check ligado pode gastar Active CPU (a Function viva se prova no smoke do deploy)`,
       )
     }
     if (typeof check.enabled !== 'boolean')
