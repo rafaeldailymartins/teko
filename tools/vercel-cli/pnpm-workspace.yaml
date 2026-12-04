@@ -9,6 +9,11 @@
 packages: []
 
 minimumReleaseAge: 10080
+# Exceções só para correção de segurança, por versão exata (adendo de 2026-12-04 da ADR 0002); saem
+# depois que a versão completar 7 dias (cross-spawn@7.1.0 em 2026-12-05, tar@8.0.5 em 2026-12-09).
+minimumReleaseAgeExclude:
+  - cross-spawn@7.1.0
+  - tar@8.0.5
 trustPolicy: no-downgrade
 blockExoticSubdeps: true
 strictDepBuilds: true
@@ -34,13 +39,18 @@ allowBuilds:
 overrides:
   "@fastify/busboy@<3.2.2": ^3.2.2
   ajv@>=7.0.0-alpha.0 <8.18.0: ^8.18.0
-  glob@>=9.0.0 <=14.0.1: ^14.0.2
+  glob@>=9.0.0 <14.0.6: 14.0.6
   js-yaml@>=4.0.0 <4.3.2: ^4.3.2
-  minimatch@>=7.0.0 <11.0.1: ^11.0.1
+  minimatch@>=7.0.0 <11.0.8: 11.0.8
   path-to-regexp@>=4.0.0 <6.3.0: ^6.3.0
   path-to-regexp@>=8.0.0 <8.4.0: ^8.4.0
   smol-toml@<=1.8.0: ^1.9.0
-  tar@<=7.5.20: ^7.5.21
+  # Revisão de 2026-12-04: GHSA-cf2h-pxjq-68xw, GHSA-c859-jr93-m5j4 e GHSA-hqmv-qgp3-jx75 (minimatch),
+  # GHSA-qxr8-q827-836c (glob), GHSA-ghv9-86vm-4v8m e GHSA-m6qr-m48x-3xhh (cross-spawn) e 18
+  # advisories do tar <8 (via @vercel/nft > @mapbox/node-pre-gyp, que pede ^7; cruza major). O deploy
+  # é --prebuilt, sem `vercel build`, então o nft e o node-pre-gyp não rodam no pipeline.
+  cross-spawn@>=7.0.0 <7.1.0: 7.1.0
+  tar@<8.0.5: 8.0.5
   undici@<6.28.1: ^6.28.1
   undici@>=4.0.0 <6.29.1: ^6.29.1
   zod@<4.6.6: ^4.6.6
