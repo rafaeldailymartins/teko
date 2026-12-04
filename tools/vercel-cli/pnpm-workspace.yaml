@@ -10,9 +10,11 @@ packages: []
 
 minimumReleaseAge: 10080
 # Exceções só para correção de segurança, por versão exata (adendo de 2026-12-04 da ADR 0002); saem
-# depois que a versão completar 7 dias (cross-spawn@7.1.2 em 2026-12-06, tar@8.0.5 em 2026-12-09).
+# depois que a versão completar 7 dias (cross-spawn@7.1.2 em 2026-12-06, minimatch@11.0.10 em
+# 2026-12-07, tar@8.0.5 em 2026-12-09).
 minimumReleaseAgeExclude:
   - cross-spawn@7.1.2
+  - minimatch@11.0.10
   - tar@8.0.5
 trustPolicy: no-downgrade
 blockExoticSubdeps: true
@@ -41,14 +43,15 @@ overrides:
   ajv@>=7.0.0-alpha.0 <8.18.0: ^8.18.0
   glob@>=9.0.0 <14.0.6: 14.0.6
   js-yaml@>=4.0.0 <4.3.2: ^4.3.2
-  minimatch@>=7.0.0 <11.0.8: 11.0.8
+  minimatch@>=7.0.0 <11.0.10: 11.0.10
   path-to-regexp@>=4.0.0 <6.3.0: ^6.3.0
   path-to-regexp@>=8.0.0 <8.4.0: ^8.4.0
   smol-toml@<=1.8.0: ^1.9.0
-  # Revisão de 2026-12-04: GHSA-cf2h-pxjq-68xw, GHSA-c859-jr93-m5j4 e GHSA-hqmv-qgp3-jx75 (minimatch),
-  # GHSA-qxr8-q827-836c (glob), GHSA-ghv9-86vm-4v8m, GHSA-m6qr-m48x-3xhh e GHSA-w3gc-668g-rf8f
-  # (cross-spawn) e 18 advisories do tar <8 (via @vercel/nft > @mapbox/node-pre-gyp, que pede ^7; cruza major). O deploy
-  # é --prebuilt, sem `vercel build`, então o nft e o node-pre-gyp não rodam no pipeline.
+  # Revisão de 2026-12-04: GHSA-cf2h-pxjq-68xw, GHSA-c859-jr93-m5j4, GHSA-hqmv-qgp3-jx75 e
+  # GHSA-3924-r96c-gp9w (minimatch), GHSA-qxr8-q827-836c (glob), GHSA-ghv9-86vm-4v8m,
+  # GHSA-m6qr-m48x-3xhh e GHSA-w3gc-668g-rf8f (cross-spawn) e 18 advisories do tar <8 (via
+  # @vercel/nft > @mapbox/node-pre-gyp, que pede ^7; cruza major). O deploy é --prebuilt, sem
+  # `vercel build`, então o nft e o node-pre-gyp não rodam no pipeline.
   cross-spawn@>=7.0.0 <7.1.2: 7.1.2
   tar@<8.0.5: 8.0.5
   undici@<6.28.1: ^6.28.1

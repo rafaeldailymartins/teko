@@ -367,13 +367,15 @@ O primeiro run real do PR #1 mostrou duas coisas que a análise local não pegav
   primeira versão é de 2026-11-28. Seguindo a regra das Consequências acima, as duas entraram em
   `minimumReleaseAgeExclude` por versão exata (`cross-spawn@7.1.2` nos dois workspaces e `tar@8.0.5`
   no `tools/vercel-cli`). O `cross-spawn` foi para a 7.1.2, e não para a 7.1.0, porque no mesmo dia
-  saiu o GHSA-w3gc-668g-rf8f (high, injeção de comando no Windows), corrigido na 7.1.1. O Dependabot também ignora o `minimumReleaseAge` em security updates. A
+  saiu o GHSA-w3gc-668g-rf8f (high, injeção de comando no Windows), corrigido na 7.1.1. Pelo mesmo
+  motivo, o `minimatch` foi para a 11.0.10 (GHSA-3924-r96c-gp9w, low, até a 11.0.9), que também entrou
+  na exceção nos dois workspaces. O Dependabot também ignora o `minimumReleaseAge` em security updates. A
   sintaxe por versão exata foi conferida no Context7 (`/pnpm/pnpm.io`, pnpm 10.19+).
 - **O `tar` 8 cruza major:** o `@mapbox/node-pre-gyp` (via `@vercel/nft`) pede `^7`. O pipeline faz
   `vercel deploy --prebuilt`, sem `vercel build`, então nem o `nft` nem o `node-pre-gyp` rodam. Ainda
   assim, o `node-pre-gyp` carrega com o `tar` 8.0.5, e o `vercel --version` funciona.
 - **Saída:** as exceções saem do `minimumReleaseAgeExclude` assim que a versão completar 7 dias
-  (`cross-spawn` em 2026-12-06, `tar` em 2026-12-09). Os overrides saem quando o pacote que puxa a
+  (`cross-spawn` em 2026-12-06, `minimatch` em 2026-12-07, `tar` em 2026-12-09). Os overrides saem quando o pacote que puxa a
   dependência trouxer a versão corrigida.
 
 ## Revisão (2026-11-18): sem Plano B ([ADR 0039](0039-sem-plano-b-no-render.md))

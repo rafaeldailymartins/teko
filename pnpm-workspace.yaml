@@ -8,9 +8,10 @@ savePrefix: ""
 minimumReleaseAge: 10080 # 7 dias, coerente com o cooldown do Dependabot
 # Exceções só para correção de segurança, por versão exata e com prazo: o Dependabot também ignora o
 # minimumReleaseAge em security updates. Motivo no adendo de 2026-12-04 da ADR 0002; saem depois que
-# a versão completar 7 dias (cross-spawn@7.1.2 em 2026-12-06).
+# a versão completar 7 dias (cross-spawn@7.1.2 em 2026-12-06, minimatch@11.0.10 em 2026-12-07).
 minimumReleaseAgeExclude:
   - cross-spawn@7.1.2
+  - minimatch@11.0.10
 trustPolicy: no-downgrade
 # Sem trustPolicyExclude no workspace da aplicação: a única exceção (chokidar@4.0.3, do steiger)
 # saiu com o steiger (ADR 0032). Exceções novas são por versão exata e justificadas no ADR 0002.
@@ -43,8 +44,8 @@ overrides:
   qs@<6.16.1: 6.17.1
   # GHSA-g3hv-75wg-m249 (moderate). Via @stryker-mutator/core (minimatch 10.2.6); cruza major.
   # GHSA-cf2h-pxjq-68xw (high), GHSA-c859-jr93-m5j4 e GHSA-hqmv-qgp3-jx75 (moderate) no 11.0.4: via
-  # @fastify/otel (produção), stryker, type-coverage e glob.
-  minimatch@>=7.0.0 <11.0.8: 11.0.8
+  # @fastify/otel (produção), stryker, type-coverage e glob. GHSA-3924-r96c-gp9w (low) até 11.0.9.
+  minimatch@>=7.0.0 <11.0.10: 11.0.10
   # GHSA de AbortSignal no glob >=9 <=14.0.1 e GHSA-qxr8-q827-836c no 14.0.3 (moderate). Só em
   # devDependencies de teste e eval: testcontainers > archiver > archiver-utils (glob ^10, usa `sync`
   # em CommonJS, mantido no 14) e promptfoo (usa glob/globSync, idem).
