@@ -63,34 +63,31 @@ describe('infra/grafana (validação offline, a mesma do --validate)', () => {
     )
   })
 
-  it('checks: /healthz de produção de hora em hora, o de staging desligado e a landing a cada 15 min', () => {
+  it('checks: os dois /healthz desligados e só a landing ligada, a cada 15 min', () => {
     assert.deepEqual(
       code.checks.checks.map((check) => [check.target, check.enabled, check.frequency / 60_000]),
       [
-        // Cada execução invoca a Function e paga um cold start em Fluid Active CPU (incidente de
-        // 2026-11-25, mudança reduce-api-cold-start): só o bastante para provar a Function viva.
-        ['https://tekoia.vercel.app/healthz', true, 60],
-        // O smoke de cada deploy confere o staging; a pausa é da conta e a produção a vê.
+        // Cada execução invocaria a Function e pagaria um cold start em Fluid Active CPU: sem
+        // usuários, a automação não gasta CPU (incidente de 2026-11-25, mudança
+        // zero-idle-vercel-cpu). A Function viva se prova no smoke de cada deploy.
+        ['https://tekoia.vercel.app/healthz', false, 60],
         ['https://tekoia-staging.vercel.app/healthz', false, 60],
-        // Estática (CDN, sem Function): disponibilidade da borda e 503 de pausa.
+        // Estática (CDN, sem Function): disponibilidade da borda e 503 ou 402 de pausa.
         ['https://tekoia.vercel.app/pt-BR/', true, 15],
       ],
     )
     const total = code.checks.checks.reduce((sum, check) => sum + monthlyExecutions(check), 0)
-    // 1 sonda x 43.200 / 60 min = 720, mais a landing (43.200 / 15 min) = 2.880.
-    assert.equal(total, 3600)
+    // Só a landing: 1 sonda x 43.200 / 15 min = 2.880.
+    assert.equal(total, 2880)
     assert.ok(total <= SM_MONTHLY_EXECUTION_BUDGET)
   })
 
-  it('invocações da Function pelos checks: 24 por dia, todas do /healthz de produção', () => {
+  it('invocações da Function pelos checks: nenhuma', () => {
     const functionChecks = code.checks.checks.filter(
-      (check) => check.enabled && new URL(check.target).pathname === '/healthz',
+      (check) =>
+        check.enabled && /^\/(?:api(?:\/.*)?|healthz)$/u.test(new URL(check.target).pathname),
     )
-    const perDay = functionChecks.reduce(
-      (sum, check) => sum + check.probes.length * (1440 / (check.frequency / 60_000)),
-      0,
-    )
-    assert.equal(perDay, 24)
+    assert.deepEqual(functionChecks, [])
   })
 
   it('check desligado conta 0 execuções; ligado, sondas x 43.200 / frequência em minutos', () => {
@@ -112,12 +109,12 @@ describe('infra/grafana (validação offline, a mesma do --validate)', () => {
       ['teko-synthetic', 'synthetic', 'critical', 'lt', 1, '0s'],
     )
     assert.equal(rule.rangeSeconds, 3900)
-    // A janela de 65 min cobre ao menos 1 execução de cada check ligado (o /healthz de hora em
-    // hora) e 4 da landing; o de staging, desligado, não gera amostra.
+    // A janela de 65 min cobre 4 execuções da landing, o único check ligado; os /healthz,
+    // desligados, não geram amostra.
     const runsInWindow = code.checks.checks
       .filter((check) => check.enabled)
       .map((check) => Math.floor(65 / (check.frequency / 60_000)))
-    assert.deepEqual(runsInWindow, [1, 4])
+    assert.deepEqual(runsInWindow, [4])
   })
 
   it('alerta de pausa: 503 ou 402 em qualquer check teko-*, com a mesma janela de 65 min', () => {
@@ -184,7 +181,7 @@ describe('validate (casos de erro)', () => {
   })
 
   it('checks acima de 50% da cota do Free', () => {
-    const [check] = code.checks.checks
+    const check = code.checks.checks.find((item) => item.job === 'teko-landing-production')
     assert.ok(check)
     const heavy: GrafanaAsCode = {
       ...code,
@@ -198,7 +195,7 @@ describe('validate (casos de erro)', () => {
     assert.deepEqual(validate(off, runbooks), [])
   })
 
-  it('check que invoca a Function com menos de 60 min entre execuções', () => {
+  it('check ligado que invoca a Function, em qualquer frequência', () => {
     const withChecks = (
       patch: (check: GrafanaAsCode['checks']['checks'][number]) => object,
     ): GrafanaAsCode => ({
@@ -218,6 +215,35 @@ describe('validate (casos de erro)', () => {
       ),
       staging.join('\n'),
     )
+    // Nem de hora em hora: 24 cold starts por dia sem nenhum usuário (cerca de 0,5 h de Active CPU
+    // por mês, um oitavo do Hobby).
+    const hourly = validate(
+      withChecks((check) =>
+        check.job === 'teko-healthz-production' ? { enabled: true, frequency: 3_600_000 } : {},
+      ),
+      runbooks,
+    )
+    assert.ok(
+      hourly.some((error) =>
+        error.includes(
+          'check teko-healthz-production: invoca a Function 24x/dia; nenhum check ligado pode gastar Active CPU',
+        ),
+      ),
+      hourly.join('\n'),
+    )
+    // Uma rota da API também passa pela Function.
+    const api = validate(
+      withChecks((check) =>
+        check.job === 'teko-healthz-production'
+          ? { enabled: true, target: 'https://tekoia.vercel.app/api/v1/coverage' }
+          : {},
+      ),
+      runbooks,
+    )
+    assert.ok(
+      api.some((error) => error.includes('check teko-healthz-production: invoca a Function')),
+      api.join('\n'),
+    )
     // Estático (a landing) pode rodar mais vezes: não passa pela Function.
     const landing = validate(
       withChecks((check) =>
@@ -232,8 +258,8 @@ describe('validate (casos de erro)', () => {
     const short = validate(
       withRule(
         {
-          expr: 'max by (job, instance) (max_over_time(probe_success{job=~"teko-.+"}[20m]))',
-          rangeSeconds: 1200,
+          expr: 'max by (job, instance) (max_over_time(probe_success{job=~"teko-.+"}[10m]))',
+          rangeSeconds: 600,
         },
         'teko-synthetic-failed',
       ),
@@ -242,9 +268,10 @@ describe('validate (casos de erro)', () => {
     assert.ok(
       short.some((error) =>
         error.includes(
-          'teko-synthetic-failed: janela de 20 min não passa da frequência do teko-healthz-production (60 min)',
+          'teko-synthetic-failed: janela de 10 min não passa da frequência do teko-landing-production (15 min)',
         ),
       ),
+      short.join('\n'),
     )
     const narrow = validate(withRule({ rangeSeconds: 600 }, 'teko-deployment-paused'), runbooks)
     assert.deepEqual(narrow, [
@@ -447,7 +474,7 @@ describe('applyGrafana', () => {
     )
     assert.deepEqual(
       plan.filter((item) => item.kind === 'check').map((item) => item.note),
-      ['720 execuções/mês', 'desligado, 0 execuções/mês', '2880 execuções/mês'],
+      ['desligado, 0 execuções/mês', 'desligado, 0 execuções/mês', '2880 execuções/mês'],
     )
   })
 

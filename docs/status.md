@@ -479,9 +479,16 @@ Em 2026-11-29, dois alertas que mandavam e-mail tinham causa real:
 
 O `grafana-apply` também repete o GET quando a instância do Free está acordando (503 "Loading").
 
-Pendência (mantenedor): retomada dos projetos quando a Vercel liberar
-([vercel-paused.md](runbooks/vercel-paused.md#retomar)), conferindo o `vercel-usage` verde e a
-cobertura subindo depois dela.
+Em 2026-12-04 o mantenedor fixou a regra: sem usuários, a automação não gasta cota gratuita, e não
+haverá pedido de liberação ao suporte da Vercel. Mudança `zero-idle-vercel-cpu`: nenhum check
+sintético invoca a Function (só a landing estática roda; a validação reprova `/healthz` ou `/api`
+ligados), e o push em `main` só implanta o staging quando muda o runtime ou o pipeline de deploy
+(30 deploys de 2026-11-17 a 2026-12-01, inclusive de commits só de CI e docs, cada um com smoke e
+system test).
+
+Pendência (mantenedor): retomada dos projetos quando a Vercel liberar, por volta de 2026-12-25
+(30 dias desde o estouro; [vercel-paused.md](runbooks/vercel-paused.md#retomar)), conferindo o
+`vercel-usage` verde e a cobertura subindo depois dela.
 
 ## Revisão antes da F4 (2026-11-12)
 

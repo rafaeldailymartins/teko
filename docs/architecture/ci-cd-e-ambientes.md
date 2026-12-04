@@ -2,7 +2,11 @@
 
 ## Branches: trunk-based (ADR 0033)
 
-- `main` é o tronco e o branch padrão. **Push em `main` = staging.**
+- `main` é o tronco e o branch padrão. **Push em `main` = staging**, quando muda o runtime ou o
+  pipeline de deploy (`paths` do `deploy.yml`: `apps/**`, `packages/**`, `infra/vercel/**`, o
+  lockfile e o catálogo, os scripts e workflows do deploy). Commit só de docs, specs, ops ou
+  ingestão não implanta: smoke e system test gastam Active CPU, e sem usuários a automação não gasta
+  cota (mudança `zero-idle-vercel-cpu`). Para implantar à mão: Actions → Deploy → Run workflow.
 - **Produção sai por tag `v*`**, criada só pela App `teko-release-bot` (ruleset `release-tags`).
 - Branches de trabalho saem de `main` com um prefixo permitido: `feature/`, `fix/`, `chore/`,
   `docs/`, `refactor/`, `perf/`, `test/`, `ci/`, `build/` (mais `dependabot/**`).
