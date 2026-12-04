@@ -56,12 +56,12 @@ overrides:
   # GHSA-hrxw-jjj6-2g2j (high) e GHSA-qm7q-q8h9-jg8q (moderate). Via posthog-js no web.
   dompurify@<3.5.0: 3.5.0
   # GHSA-37g9-w4hg-h9qr (high). Via @vercel/functions (produção), happy-dom, openai e libsql; o
-  # engine.io do promptfoo fixa ~8.21.0, e o override cruza o minor.
+  # engine.io-client e o socket.io-adapter do promptfoo fixam ~8.21.0, e o override cruza o minor.
   ws@>=8.0.0 <8.23.0: 8.23.0
-  # Só eval (promptfoo): engine.io via socket.io (GHSA-v775-f652-7rv6, high), fast-xml-parser via
-  # @azure/core-xml (GHSA-7cfw-w2rf-f3jc, moderate) e mongoose via natural (GHSA-xfcm-rmv3-crmq, high;
-  # GHSA-25v4-hrwm-qj9f, moderate).
-  engine.io@<6.6.12: 6.6.12
+  # Só eval (promptfoo): engine.io via socket.io (GHSA-v775-f652-7rv6 e GHSA-c8pq-854x-25q2, high),
+  # fast-xml-parser via @azure/core-xml (GHSA-7cfw-w2rf-f3jc, moderate) e mongoose via natural
+  # (GHSA-xfcm-rmv3-crmq, high; GHSA-25v4-hrwm-qj9f, moderate).
+  engine.io@<6.6.13: 6.6.13
   fast-xml-parser@<5.12.1: 5.12.1
   mongoose@<9.12.2: 9.12.2
   # GHSA-52cp-r559-cp3m, GHSA-5p4m-2wfm-xmqj e GHSA-2883-xcg3-v3hh (high, CPU quadrática). Via
