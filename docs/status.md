@@ -495,7 +495,7 @@ Pendência (mantenedor): retomada dos projetos quando a Vercel liberar, por volt
 O `audit.yml` e o job `audit` do deploy reprovaram a `main` com advisories novos em pacotes
 transitivos: 8 na raiz, um deles crítico (`cross-spawn`, via `@vercel/functions`), e 22 no
 `tools/vercel-cli`, a maioria do `tar` <8. Todos saíram por override de versão exata.
-`cross-spawn@7.1.0` e `tar@8.0.5` ainda não tinham 7 dias e entraram em `minimumReleaseAgeExclude`,
+`cross-spawn@7.1.2` e `tar@8.0.5` ainda não tinham 7 dias e entraram em `minimumReleaseAgeExclude`,
 como prevê a ADR 0002 (adendo de 2026-12-04).
 
 Pendência: tirar as duas versões do `minimumReleaseAgeExclude` depois de 2026-12-09, quando as duas
