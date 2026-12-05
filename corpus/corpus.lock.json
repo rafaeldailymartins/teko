@@ -1,14 +1,14 @@
 {
   "format": 1,
-  "corpusVersion": 14,
+  "corpusVersion": 15,
   "snapshot": {
-    "manifestKey": "snapshots/14/manifest.json",
-    "corpusVersion": 14,
-    "createdAt": "2026-11-19T00:28:59.044Z",
+    "manifestKey": "snapshots/15/manifest.json",
+    "corpusVersion": 15,
+    "createdAt": "2026-12-05T17:42:07.422Z",
     "migration": "1d624ec6e1058528ab9886c81622c94aaedafdbcc4819f76cb5bfb5cc68fd7f7",
-    "manifestSha256": "4cce5565e1aad789b4950fc1ddf721742c9bf2ce04abf97d0c912de5b9d01988"
+    "manifestSha256": "9e3c9a93075ad54cf12c907dfc28df89fe8bc2a6667eef5446e9257dd4bc64de"
   },
-  "updatedAt": "2026-11-18",
+  "updatedAt": "2026-12-05",
   "sources": {
     "cte/consolidado": {
       "sha256": "7045318c7c2f8502b01cf15a077487e7a62858f51c11fcbdeb5b6ec788c2df31",
@@ -191,9 +191,9 @@
       "publishedOn": "2023-03-16"
     },
     "rcte/consolidado": {
-      "sha256": "c3dba65d23f41a230f68b508fc8529d3a7f86d5ea31a2177e7e6dc5f248a6f2f",
-      "versionLabel": "RCTE consolidado até o Decreto nº 10.986, de 16.09.26",
-      "publishedOn": "2026-09-16"
+      "sha256": "00770f7e8efdf749c2c37d4153c7850cb07ced384c4ab2d974c63eca19011f79",
+      "versionLabel": "RCTE consolidado até o Decreto nº 11.012, de 02.12.26",
+      "publishedOn": "2026-12-02"
     },
     "tabelas-go/5-1-1": {
       "sha256": "6dab80030aeb4c55ebe7c3e45f9d1c05b0a557243319cc602dcffc847dda38ad",
@@ -268,10 +268,10 @@
     },
     "rcte": {
       "family": "rcte",
-      "provisions": 7044,
-      "chunks": 8454,
-      "pending": 270,
-      "versions": 8724
+      "provisions": 7031,
+      "chunks": 8443,
+      "pending": 288,
+      "versions": 8731
     },
     "tabela-go-5-1-1": {
       "family": "tabelas-go",
