@@ -1,9 +1,9 @@
 {
   "format": 1,
-  "corpusVersion": 14,
-  "evaluatedAt": "2026-11-19T00:31:29.897Z",
-  "gitSha": "d013e18314533896865002ba5f4e923cd0b9e485",
-  "runUrl": "https://github.com/rafaeldailymartins/teko/actions/runs/44428694544",
+  "corpusVersion": 16,
+  "evaluatedAt": "2026-12-11T02:20:00.739Z",
+  "gitSha": "192bc33652c0427634ad30606e46799f6d7d7693",
+  "runUrl": "https://github.com/rafaeldailymartins/teko/actions/runs/48696152900",
   "retrieval": {
     "embeddings": "workers-ai",
     "reranker": "workers-ai"
@@ -100,10 +100,10 @@
           "pass": true
         },
         "mrr": {
-          "mean": 0.7835317460317461,
+          "mean": 0.766468253968254,
           "ci": {
-            "low": 0.6863200170708982,
-            "high": 0.8807434749925941
+            "low": 0.6669944213334679,
+            "high": 0.8659420866030402
           },
           "cases": 42,
           "threshold": null,

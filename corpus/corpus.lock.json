@@ -1,14 +1,14 @@
 {
   "format": 1,
-  "corpusVersion": 14,
+  "corpusVersion": 16,
   "snapshot": {
-    "manifestKey": "snapshots/14/manifest.json",
-    "corpusVersion": 14,
-    "createdAt": "2026-11-19T00:28:59.044Z",
+    "manifestKey": "snapshots/16/manifest.json",
+    "corpusVersion": 16,
+    "createdAt": "2026-12-11T02:17:22.940Z",
     "migration": "1d624ec6e1058528ab9886c81622c94aaedafdbcc4819f76cb5bfb5cc68fd7f7",
-    "manifestSha256": "4cce5565e1aad789b4950fc1ddf721742c9bf2ce04abf97d0c912de5b9d01988"
+    "manifestSha256": "2f12c113799b99bfca572a3029bf69904dc6df329d5cb7d14f9d6d09e85b5698"
   },
-  "updatedAt": "2026-11-18",
+  "updatedAt": "2026-12-10",
   "sources": {
     "cte/consolidado": {
       "sha256": "7045318c7c2f8502b01cf15a077487e7a62858f51c11fcbdeb5b6ec788c2df31",
@@ -196,14 +196,14 @@
       "publishedOn": "2026-09-16"
     },
     "tabelas-go/5-1-1": {
-      "sha256": "6dab80030aeb4c55ebe7c3e45f9d1c05b0a557243319cc602dcffc847dda38ad",
-      "versionLabel": "Tabela 5.1.1 (GO), versão 151 de 08/07/2026",
-      "publishedOn": "2026-07-08"
+      "sha256": "59b24c0e0e234de4a8e78140db40d6ae39b51cdf885abb570192020437c22207",
+      "versionLabel": "Tabela 5.1.1 (GO), versão 153 de 10/12/2026",
+      "publishedOn": "2026-12-10"
     },
     "tabelas-go/5-2": {
-      "sha256": "63aeeeb1202d78e8cca7e107d4f911624f80d4d49a706d1bffd07fa8caa60977",
-      "versionLabel": "Tabela 5.2 (GO), versão 51 de 21/09/2026",
-      "publishedOn": "2026-09-21"
+      "sha256": "6a0c0dbad2b9bc6e868a173fb509cc1a493963d311e51fe6c91a7dd068493d85",
+      "versionLabel": "Tabela 5.2 (GO), versão 53 de 10/12/2026",
+      "publishedOn": "2026-12-10"
     },
     "tabelas-go/5-3": {
       "sha256": "6cadd53cf2f44eb452c9da348c9845cb29372b5571c185b04a48086ce7ef2d9e",
@@ -268,24 +268,24 @@
     },
     "rcte": {
       "family": "rcte",
-      "provisions": 7044,
-      "chunks": 8454,
-      "pending": 270,
-      "versions": 8724
+      "provisions": 7031,
+      "chunks": 8443,
+      "pending": 288,
+      "versions": 8731
     },
     "tabela-go-5-1-1": {
       "family": "tabelas-go",
-      "provisions": 645,
-      "chunks": 869,
+      "provisions": 648,
+      "chunks": 872,
       "pending": 0,
-      "versions": 869
+      "versions": 872
     },
     "tabela-go-5-2": {
       "family": "tabelas-go",
-      "provisions": 287,
-      "chunks": 355,
+      "provisions": 305,
+      "chunks": 373,
       "pending": 0,
-      "versions": 355
+      "versions": 373
     },
     "tabela-go-5-3": {
       "family": "tabelas-go",
