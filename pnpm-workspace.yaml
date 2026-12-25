@@ -6,6 +6,12 @@ packages:
 catalogMode: strict
 savePrefix: ""
 minimumReleaseAge: 10080 # 7 dias, coerente com o cooldown do Dependabot
+# Exceções só para correção de segurança, por versão exata e com prazo: o Dependabot também ignora o
+# minimumReleaseAge em security updates. Motivo no adendo de 2026-12-04 da ADR 0002; saem depois que
+# a versão completar 7 dias (cross-spawn@7.1.2 em 2026-12-06, minimatch@11.0.10 em 2026-12-07).
+minimumReleaseAgeExclude:
+  - cross-spawn@7.1.2
+  - minimatch@11.0.10
 trustPolicy: no-downgrade
 # Sem trustPolicyExclude no workspace da aplicação: a única exceção (chokidar@4.0.3, do steiger)
 # saiu com o steiger (ADR 0032). Exceções novas são por versão exata e justificadas no ADR 0002.
@@ -37,12 +43,28 @@ overrides:
   # GHSA-q8mj-m7cp-5q26, GHSA-x5fp-wj9c-mxmx, GHSA-4mjr-xmp4-gh2g, GHSA-6pq8-jhm2-2vcw (moderate).
   qs@<6.16.1: 6.17.1
   # GHSA-g3hv-75wg-m249 (moderate). Via @stryker-mutator/core (minimatch 10.2.6); cruza major.
-  minimatch@>=7.0.0 <11.0.1: 11.0.4
-  # GHSA de AbortSignal no glob >=9 <=14.0.1 (moderate). Só em devDependencies de teste e eval:
-  # testcontainers > archiver > archiver-utils (glob ^10, usa `sync` em CommonJS, mantido no 14) e
-  # promptfoo (usa glob/globSync, idem).
-  archiver-utils>glob: 14.0.3
-  promptfoo>glob: 14.0.3
+  # GHSA-cf2h-pxjq-68xw (high), GHSA-c859-jr93-m5j4 e GHSA-hqmv-qgp3-jx75 (moderate) no 11.0.4: via
+  # @fastify/otel (produção), stryker, type-coverage e glob. GHSA-3924-r96c-gp9w (low) até 11.0.9.
+  minimatch@>=7.0.0 <11.0.10: 11.0.10
+  # GHSA de AbortSignal no glob >=9 <=14.0.1 e GHSA-qxr8-q827-836c no 14.0.3 (moderate). Só em
+  # devDependencies de teste e eval: testcontainers > archiver > archiver-utils (glob ^10, usa `sync`
+  # em CommonJS, mantido no 14) e promptfoo (usa glob/globSync, idem).
+  archiver-utils>glob: 14.0.6
+  promptfoo>glob: 14.0.6
+  # GHSA-ghv9-86vm-4v8m (critical), GHSA-m6qr-m48x-3xhh e GHSA-w3gc-668g-rf8f (high). Via execa (@vercel/functions >
+  # @vercel/oidc, em produção; stryker, git-cliff) e via SDKs MCP do promptfoo e do @ai-sdk/mcp.
+  cross-spawn@>=7.0.0 <7.1.2: 7.1.2
+  # GHSA-hrxw-jjj6-2g2j (high) e GHSA-qm7q-q8h9-jg8q (moderate). Via posthog-js no web.
+  dompurify@<3.5.0: 3.5.0
+  # GHSA-37g9-w4hg-h9qr (high). Via @vercel/functions (produção), happy-dom, openai e libsql; o
+  # engine.io-client e o socket.io-adapter do promptfoo fixam ~8.21.0, e o override cruza o minor.
+  ws@>=8.0.0 <8.23.0: 8.23.0
+  # Só eval (promptfoo): engine.io via socket.io (GHSA-v775-f652-7rv6 e GHSA-c8pq-854x-25q2, high),
+  # fast-xml-parser via @azure/core-xml (GHSA-7cfw-w2rf-f3jc, moderate) e mongoose via natural
+  # (GHSA-xfcm-rmv3-crmq, high; GHSA-25v4-hrwm-qj9f, moderate).
+  engine.io@<6.6.13: 6.6.13
+  fast-xml-parser@<5.12.1: 5.12.1
+  mongoose@<9.12.2: 9.12.2
   # GHSA-52cp-r559-cp3m, GHSA-5p4m-2wfm-xmqj e GHSA-2883-xcg3-v3hh (high, CPU quadrática). Via
   # @hey-api/openapi-ts > @hey-api/json-schema-ref-parser (js-yaml 4.2.0); só no codegen do web.
   "@hey-api/json-schema-ref-parser>js-yaml": 4.3.2

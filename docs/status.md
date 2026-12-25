@@ -490,6 +490,17 @@ Pendência (mantenedor): retomada dos projetos quando a Vercel liberar, por volt
 (30 dias desde o estouro; [vercel-paused.md](runbooks/vercel-paused.md#retomar)), conferindo o
 `vercel-usage` verde e a cobertura subindo depois dela.
 
+## Advisories de dependências (2026-12-04)
+
+O `audit.yml` e o job `audit` do deploy reprovaram a `main` com advisories novos em pacotes
+transitivos: 8 na raiz, um deles crítico (`cross-spawn`, via `@vercel/functions`), e 22 no
+`tools/vercel-cli`, a maioria do `tar` <8. Todos saíram por override de versão exata.
+`cross-spawn@7.1.2`, `minimatch@11.0.10` e `tar@8.0.5` ainda não tinham 7 dias e entraram em
+`minimumReleaseAgeExclude`, como prevê a ADR 0002 (adendo de 2026-12-04).
+
+Pendência: tirar as três versões do `minimumReleaseAgeExclude` depois de 2026-12-09, quando todas
+já tiverem 7 dias.
+
 ## Revisão antes da F4 (2026-11-12)
 
 O mantenedor aprovou as recomendações da revisão de arquitetura; os pacotes estão no
