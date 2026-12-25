@@ -405,6 +405,7 @@ Staging e produção no ar na Vercel desde 2026-11-18 (produção na `v0.1.0-rc.
 | System test com passkey              | em todo deploy do staging                                                                                                                                                                                                                                                                    |
 | `teko-landing-production`            | ligado; 100% desde a volta da Vercel, em 2026-12-25                                                                                                                                                                                                                                          |
 | Mesmo `trace_id` (F6)                | 2026-12-25: pergunta do system test no Tempo e no Langfuse; erro de teste no navegador, no Tempo e no PostHog                                                                                                                                                                                |
+| 100 perguntas, 100 traces (F6)       | [prova local da F6](evals/dod-f6-2026-11-17.md), 100 de 100, aceita pelo mantenedor em 2026-12-25 (o staging tem teto de 50 perguntas por dia)                                                                                                                                               |
 | Source maps (F6)                     | 2026-12-25: os 4 quadros do erro de teste resolvidos para o arquivo e a linha originais                                                                                                                                                                                                      |
 | Neon sem aumento (F6)                | nenhum check invoca a Function; o staging gasta cerca de 0,05 CU-h por dia                                                                                                                                                                                                                   |
 | Langfuse abaixo de 35k units (F6)    | projeção em 0 em 2026-12-25                                                                                                                                                                                                                                                                  |
@@ -413,8 +414,6 @@ Staging e produção no ar na Vercel desde 2026-11-18 (produção na `v0.1.0-rc.
 Falta:
 
 - p95 do cold start com o resume do Neon (de 3,2 s a 3,9 s nas amostras até aqui, limite de 10 s);
-- 100 perguntas com 100 traces no staging, onde o teto é de 50 perguntas por dia (100 de 100 na
-  prova local da [F6](evals/dod-f6-2026-11-17.md));
 - redeploy do tarball de um release, com o mantenedor
   ([runbook](runbooks/deploy.md#redeploy-do-tarball-de-um-release)).
 

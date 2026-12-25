@@ -119,7 +119,9 @@ seguimento que troca `develop` por `main` no código.
   - custo por consulta no Langfuse e `shadow_cost_usd` em 100% das linhas de `app.questions`;
   - projeção do Langfuse < 35k units;
   - erro de teste sem PII, com stack resolvida pelos source maps;
-  - 100 perguntas de teste no staging geram 100 traces completos;
+  - 100 perguntas de teste no staging geram 100 traces completos (o mantenedor aceitou em 2026-12-25
+    a [prova local](evals/dod-f6-2026-11-17.md), 100 de 100, porque o staging tem teto de 50
+    perguntas por dia);
   - `/healthz` monitorado não incrementa CU-h em 24 h;
   - painel de sinais de RAG com recusa por motivo, `lexical_only` e citações invalidadas. Provado
     item por item no [registro](evals/dod-f6-2026-11-17.md); a conferência dos itens que pedem
