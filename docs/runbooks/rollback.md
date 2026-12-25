@@ -16,7 +16,9 @@ domínio (ele roda em outro job).
 
 **Exercício:** Actions → **Deploy** → Run workflow em `main` com `simulate_failure: true` (só
 staging; a produção recusa). O deploy segue até o smoke canônico verde, falha de propósito e o
-rollback precisa devolver o domínio à deployment anterior.
+rollback precisa devolver o domínio à deployment anterior. Feito em 2026-12-25
+([51859164427](https://github.com/rafaeldailymartins/teko/actions/runs/51859164427)):
+domínio de volta em 12 s.
 
 ## Manual
 

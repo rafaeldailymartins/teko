@@ -150,7 +150,9 @@ seguimento que troca `develop` por `main` no código.
   e `weekly-maintenance` no `ops.yml`; job `neon-rehearsal` reutilizável; runbooks de deploy, pausa,
   kill switch e rollback.
 - **DoD:**
-  - stream de 90 s no domínio de produção sem corte, inclusive com deploy e `promote` no meio;
+  - stream de 90 s no domínio de produção sem corte, inclusive com deploy e `promote` no meio
+    (provado pelo spike (b) da F1, [ADR 0003](adr/0003-f1-spikes.md): SSE de 95 s e promote durante
+    o stream; o mantenedor aceitou essa prova em 2026-12-25, sem repetir na F7);
   - `teko-api*.vercel.app` → 308 para o canônico; cookie e passkey funcionando só no canônico;
   - smoke com falha simulada reverte o deploy (`vercel rollback` + `promote` depois da correção) em
     até 10 min; `promote` de uma deployment mais antiga e redeploy do tarball de um release testados;

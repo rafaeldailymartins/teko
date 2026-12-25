@@ -15,7 +15,8 @@ no [roteiro](roadmap.md); o desenho, em [`architecture/`](architecture/README.md
 | F4 API completa                         | concluída em 2026-11-14                      |
 | F5 frontend completo                    | concluída em 2026-11-15                      |
 | F6 observabilidade                      | concluída em 2026-11-17, conferência na F7   |
-| F7 em diante                            | a fazer                                      |
+| F7 deploy de staging e produção         | em andamento ([situação](#f7-situação))      |
+| F8 em diante                            | a fazer                                      |
 
 ## F0: contas e governança
 
@@ -308,17 +309,7 @@ erros, na [0037](adr/0037-erros-no-posthog-error-tracking.md).
   maps não roda no `pnpm build` (exige o binário); o `posthog-cli` manda telemetria própria aos EUA
   no upload; robôs (o Synthetic Monitoring e o Chromium headless) não geram `$exception`.
 
-Pendências, todas da F7 (conferência no staging, roteiro em
-[O que a F7 confere](evals/dod-f6-2026-11-17.md#o-que-a-f7-confere-no-staging)):
-
-- mesmo `trace_id` no Grafana Cloud, no Langfuse Cloud e no PostHog numa pergunta real;
-- 100 perguntas no staging gerando 100 traces completos;
-- `/healthz` sem aumento de CU-h em 24 h;
-- projeção do Langfuse abaixo de 35k units;
-- stack de um erro de teste resolvida pelos source maps do upload do deploy;
-- `grafana-apply` sem `--dry-run` na stack real;
-- `teko-landing-production` ligado (`enabled: true` em `infra/grafana/synthetic-monitoring.json`)
-  no primeiro deploy do web de produção.
+As conferências que pediam tráfego real foram para a F7: ver [situação](#f7-situação).
 
 A política de privacidade da versão 2026-11-17 (#116, lista de parágrafos no PR) foi revisada pelo
 mantenedor em 2026-11-17, sem mudanças.
@@ -352,10 +343,10 @@ sem ler valores) e segue. Segredos nunca passam pelo chat: o mantenedor grava ca
   nota `teko-smoke (F7)`; o valor foi direto ao GitHub), `NEON_PROD_MIGRATE_URL` (URL direta do
   `neondb_owner` do `teko-prod`), as vars `VERCEL_ORG_ID` e `VERCEL_PROJECT_ID` do `tekoia` e os do
   PostHog (tabela de environments em [`ci-cd-e-ambientes.md`](architecture/ci-cd-e-ambientes.md)).
-- [ ] **Passkey do system test** no environment `staging`: passou para a F7 (decisão do mantenedor
-  em 2026-11-17). O usuário de teste só pode ser criado no staging depois do primeiro deploy da F7,
-  quando a API e o web novos chegam lá; o passo a passo está no
-  [roteiro da F7](roadmap.md#f7-deploy-de-staging-e-produção). O agente da F7 marca este item.
+- [x] **Passkey do system test** no environment `staging` (feito em 2026-11-18): passou para a F7
+  (decisão do mantenedor em 2026-11-17). O usuário de teste só pôde ser criado no staging depois do
+  primeiro deploy da F7, quando a API e o web novos chegaram lá; o passo a passo está no
+  [roteiro da F7](roadmap.md#f7-deploy-de-staging-e-produção).
 - [x] **Checklist dos projetos e do time da Vercel** (conferido em 2026-11-17, pela API e no
   dashboard) em [`infra/vercel/README.md`](../infra/vercel/README.md) (Build and Deployment,
   Deployment Protection, Firewall e "Time e conta").
@@ -393,6 +384,40 @@ sem ler valores) e segue. Segredos nunca passam pelo chat: o mantenedor grava ca
   - Não há chave pessoal no runtime: o analytics não se liga à conta, então não há o que apagar no
     PostHog com a exclusão dela.
 
+<a id="f7-situação"></a>
+
+## F7: deploy de staging e produção
+
+Staging e produção no ar na Vercel desde 2026-11-18 (produção na `v0.1.0-rc.3`), parados de
+2026-11-25 a 2026-12-25 pela [desativação da conta](#vercel-desativada-2026-11-25). Provas do
+[DoD](roadmap.md#f7-deploy-de-staging-e-produção):
+
+| Item                                 | Prova                                                                                                                                                                                                                                                                                        |
+| ------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Stream de 90 s                       | spike (b) da F1 ([ADR 0003](adr/0003-f1-spikes.md)), aceito pelo mantenedor em 2026-12-25                                                                                                                                                                                                    |
+| 308 dos domínios `teko-api*`         | smoke de cada deploy; conferido de fora em 2026-12-25 nos dois domínios                                                                                                                                                                                                                      |
+| Falha simulada com rollback          | [51859164427](https://github.com/rafaeldailymartins/teko/actions/runs/51859164427), 2026-12-25: o domínio voltou à deployment anterior em 12 s; o deploy seguinte ([51860044262](https://github.com/rafaeldailymartins/teko/actions/runs/51860044262)) foi promovido com o system test verde |
+| Promote de deployment mais antiga    | 2026-11-19, na produção: `rc.2` e de volta ao `rc.3`, cerca de 2 s cada (#157)                                                                                                                                                                                                               |
+| Atestação                            | 2026-11-19: o sha256 do tarball do `rc.3` é o da `meta.artifactSha256` em produção                                                                                                                                                                                                           |
+| Nenhuma Sensitive no output          | gitleaks do pack, em todo deploy                                                                                                                                                                                                                                                             |
+| Kill switch no staging               | 2026-11-18 ([registro](runbooks/budget-kill-switch.md#exercício-no-staging-dod-da-f7))                                                                                                                                                                                                       |
+| Purge semanal                        | 2026-11-18 por dispatch ([44380274305](https://github.com/rafaeldailymartins/teko/actions/runs/44380274305)) e pelo cron (último em 2026-12-20)                                                                                                                                              |
+| System test com passkey              | em todo deploy do staging                                                                                                                                                                                                                                                                    |
+| `teko-landing-production`            | ligado; 100% desde a volta da Vercel, em 2026-12-25                                                                                                                                                                                                                                          |
+| Mesmo `trace_id` (F6)                | 2026-12-25: pergunta do system test no Tempo e no Langfuse; erro de teste no navegador, no Tempo e no PostHog                                                                                                                                                                                |
+| Source maps (F6)                     | 2026-12-25: os 4 quadros do erro de teste resolvidos para o arquivo e a linha originais                                                                                                                                                                                                      |
+| Neon sem aumento (F6)                | nenhum check invoca a Function; o staging gasta cerca de 0,05 CU-h por dia                                                                                                                                                                                                                   |
+| Langfuse abaixo de 35k units (F6)    | projeção em 0 em 2026-12-25                                                                                                                                                                                                                                                                  |
+| `grafana-apply` e sinais de RAG (F6) | job diário verde; painel com dados do staging em 2026-12-25                                                                                                                                                                                                                                  |
+
+Falta:
+
+- p95 do cold start com o resume do Neon (de 3,2 s a 3,9 s nas amostras até aqui, limite de 10 s);
+- 100 perguntas com 100 traces no staging, onde o teto é de 50 perguntas por dia (100 de 100 na
+  prova local da [F6](evals/dod-f6-2026-11-17.md));
+- redeploy do tarball de um release, com o mantenedor
+  ([runbook](runbooks/deploy.md#redeploy-do-tarball-de-um-release)).
+
 ## Sem plataforma reserva (2026-11-18)
 
 O mantenedor decidiu não ter um serviço reserva no Render
@@ -410,9 +435,8 @@ antecipou para a F7 (mudança `add-promote-corpus-deploy`, revisão da
 migrações, que promove o snapshot do `corpus/corpus.lock.json` conferido pelo sha256 do manifesto,
 não faz nada com a produção já nele ou à frente dele e para o deploy antes da Vercel numa recusa.
 
-Pendência (mantenedor): o lock de `main` (versão 14) foi exportado antes das migrações novas, e o
-`promote-corpus` o recusaria. Antes do próximo release, rodar a ingestão completa no staging para
-reexportar o snapshot com a migração atual e fazer o merge do PR do lock.
+O lock foi reexportado em 2026-11-18 (#154), e a produção recebeu a versão 14 no `v0.1.0-rc.3`. Em
+2026-12-25 o lock passou à versão 17 (#170), que chega à produção no próximo release.
 
 ## Staging suspenso pelo Neon (2026-11-18)
 
@@ -432,8 +456,8 @@ o snapshot da mesma versão e migração já gravado; a poda só roda em run que
 acima de 80% sem o input `allow_high_transfer`
 ([runbook](runbooks/neon-suspended.md#transferencia-acima-da-cota)).
 
-Pendência (mantenedor): quando o ciclo virar, conferir no painel de cotas a transferência do
-staging depois da primeira ingestão completa (a estimativa é de ~130 MB por exportação).
+O ciclo virou, e em 2026-12-25 o staging estava em 10% da transferência do período iniciado em
+2026-12-01, já com a ingestão da versão 17.
 
 ## Cold start e checks sintéticos (2026-11-25)
 
@@ -445,9 +469,6 @@ Auth, AI SDK, PostHog, migrator, documentação OpenAPI, Ajv), e o cold start me
 rodar de hora em hora e o de staging ficou desligado. Conta no pior caso: de cerca de 25 h para
 0,5 h de Active CPU por mês só com os checks. O Langfuse e os exporters OTLP continuam no boot
 (cerca de 0,6 s; motivo no `design.md` da mudança).
-
-Pendência (mantenedor): reativar a conta na Vercel; o apply dos checks e alertas sai no próximo run
-do job `grafana` do `ops.yml` depois do merge.
 
 ## Vercel desativada (2026-11-25)
 
@@ -486,9 +507,8 @@ ligados), e o push em `main` só implanta o staging quando muda o runtime ou o p
 (30 deploys de 2026-11-17 a 2026-12-01, inclusive de commits só de CI e docs, cada um com smoke e
 system test).
 
-Pendência (mantenedor): retomada dos projetos quando a Vercel liberar, por volta de 2026-12-25
-(30 dias desde o estouro; [vercel-paused.md](runbooks/vercel-paused.md#retomar)), conferindo o
-`vercel-usage` verde e a cobertura subindo depois dela.
+Em 2026-12-25 os dois projetos voltaram a responder, sem suporte e sem `resume`
+([registro](runbooks/vercel-paused.md#registro)).
 
 ## Advisories de dependências (2026-12-04)
 
