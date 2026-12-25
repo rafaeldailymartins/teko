@@ -1,14 +1,14 @@
 {
   "format": 1,
-  "corpusVersion": 14,
+  "corpusVersion": 17,
   "snapshot": {
-    "manifestKey": "snapshots/14/manifest.json",
-    "corpusVersion": 14,
-    "createdAt": "2026-11-19T00:28:59.044Z",
+    "manifestKey": "snapshots/17/manifest.json",
+    "corpusVersion": 17,
+    "createdAt": "2026-12-16T04:05:22.376Z",
     "migration": "1d624ec6e1058528ab9886c81622c94aaedafdbcc4819f76cb5bfb5cc68fd7f7",
-    "manifestSha256": "4cce5565e1aad789b4950fc1ddf721742c9bf2ce04abf97d0c912de5b9d01988"
+    "manifestSha256": "84955abd15268348f3952e0a45cff9073edb3b3a531b5a4b3c1d4b85a95cf3c6"
   },
-  "updatedAt": "2026-11-18",
+  "updatedAt": "2026-12-16",
   "sources": {
     "cte/consolidado": {
       "sha256": "7045318c7c2f8502b01cf15a077487e7a62858f51c11fcbdeb5b6ec788c2df31",
@@ -191,9 +191,9 @@
       "publishedOn": "2023-03-16"
     },
     "rcte/consolidado": {
-      "sha256": "c3dba65d23f41a230f68b508fc8529d3a7f86d5ea31a2177e7e6dc5f248a6f2f",
-      "versionLabel": "RCTE consolidado até o Decreto nº 10.986, de 16.09.26",
-      "publishedOn": "2026-09-16"
+      "sha256": "c62186d4e1618ea835eb96356b5cfabd8bce28237c6f49718df042862d702585",
+      "versionLabel": "RCTE consolidado até o Decreto nº 11.023, de 11.12.26",
+      "publishedOn": "2026-12-11"
     },
     "tabelas-go/5-1-1": {
       "sha256": "6dab80030aeb4c55ebe7c3e45f9d1c05b0a557243319cc602dcffc847dda38ad",
@@ -268,24 +268,24 @@
     },
     "rcte": {
       "family": "rcte",
-      "provisions": 7044,
-      "chunks": 8454,
-      "pending": 270,
-      "versions": 8724
+      "provisions": 7041,
+      "chunks": 8462,
+      "pending": 281,
+      "versions": 8743
     },
     "tabela-go-5-1-1": {
       "family": "tabelas-go",
-      "provisions": 645,
-      "chunks": 869,
+      "provisions": 648,
+      "chunks": 872,
       "pending": 0,
-      "versions": 869
+      "versions": 872
     },
     "tabela-go-5-2": {
       "family": "tabelas-go",
-      "provisions": 287,
-      "chunks": 355,
+      "provisions": 305,
+      "chunks": 373,
       "pending": 0,
-      "versions": 355
+      "versions": 373
     },
     "tabela-go-5-3": {
       "family": "tabelas-go",
