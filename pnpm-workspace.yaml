@@ -6,12 +6,6 @@ packages:
 catalogMode: strict
 savePrefix: ""
 minimumReleaseAge: 10080 # 7 dias, coerente com o cooldown do Dependabot
-# Exceções só para correção de segurança, por versão exata e com prazo: o Dependabot também ignora o
-# minimumReleaseAge em security updates. Motivo no adendo de 2026-12-04 da ADR 0002; saem depois que
-# a versão completar 7 dias (cross-spawn@7.1.2 em 2026-12-06, minimatch@11.0.10 em 2026-12-07).
-minimumReleaseAgeExclude:
-  - cross-spawn@7.1.2
-  - minimatch@11.0.10
 trustPolicy: no-downgrade
 # Sem trustPolicyExclude no workspace da aplicação: a única exceção (chokidar@4.0.3, do steiger)
 # saiu com o steiger (ADR 0032). Exceções novas são por versão exata e justificadas no ADR 0002.
@@ -65,6 +59,19 @@ overrides:
   engine.io@<6.6.13: 6.6.13
   fast-xml-parser@<5.12.1: 5.12.1
   mongoose@<9.12.2: 9.12.2
+  # mongodb via mongoose (GHSA-qmhq-mh7j-xr7c critical, GHSA-77w5-j825-v4qm high e
+  # GHSA-c5cf-gf4q-92vj moderate) e hono via @hono/node-server (GHSA-fchq-xxfc-3c5m, low).
+  mongodb@<7.9.0: 7.9.1
+  hono@<4.13.26: 4.13.26
+  # GHSA-42h4-gpjh-8xhf e GHSA-67qx-9g9r-35qr (high) e 4 moderate. Via htmlparser2 (parser da
+  # ingestão e web). Só a linha 4: não há correção na 3.
+  domutils@>=4.0.0 <4.1.0: 4.1.2
+  # GHSA-wp8c-jm64-5g84 (high). Via streamdown > rehype-raw (markdown das respostas) e promptfoo.
+  parse5@>=7.0.0 <8.1.1: 8.1.1
+  # GHSA-p4f5-76q4-ffq7 (critical, dev server exposto na rede). Via vitest; só testes.
+  vite@>=8.3.0 <8.3.7: 8.3.8
+  # GHSA-rfgr-cjwv-66j6 (moderate). Via @hey-api/openapi-ts; só no codegen do web.
+  semver@>=7.0.0 <7.8.6: 7.8.6
   # GHSA-52cp-r559-cp3m, GHSA-5p4m-2wfm-xmqj e GHSA-2883-xcg3-v3hh (high, CPU quadrática). Via
   # @hey-api/openapi-ts > @hey-api/json-schema-ref-parser (js-yaml 4.2.0); só no codegen do web.
   "@hey-api/json-schema-ref-parser>js-yaml": 4.3.2
@@ -86,17 +93,6 @@ overrides:
   promptfoo>pdf-parse: "-"
   promptfoo>@aws/bedrock-token-generator: "-"
   promptfoo>@modelcontextprotocol/server-filesystem: "-"
-
-# Advisories sem versão corrigida, conferidos como não exploráveis aqui. Cada um tem prazo de revisão
-# no osv-scanner.toml da raiz e motivo no adendo de 2026-11-17 da ADR 0002; saem quando o upstream
-# publicar a correção.
-audit:
-  ignore:
-    # GHSA-fc5q-39xc-vjpf (high): ReDoS no picomatch <=4.0.7 com extglob repetido de um ramo só, sem
-    # versão corrigida. Aqui o padrão é sempre do próprio código: next-intl > @parcel/watcher (vigia
-    # de arquivos do extrator, só no build; o web é export estático), knip > tinyglobby e outros
-    # globbers de desenvolvimento.
-    - GHSA-fc5q-39xc-vjpf
 
 catalog:
   # Ferramentas da raiz

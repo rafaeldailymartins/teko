@@ -498,8 +498,12 @@ transitivos: 8 na raiz, um deles crítico (`cross-spawn`, via `@vercel/functions
 `cross-spawn@7.1.2`, `minimatch@11.0.10` e `tar@8.0.5` ainda não tinham 7 dias e entraram em
 `minimumReleaseAgeExclude`, como prevê a ADR 0002 (adendo de 2026-12-04).
 
-Pendência: tirar as três versões do `minimumReleaseAgeExclude` depois de 2026-12-09, quando todas
-já tiverem 7 dias.
+Em 2026-12-25 as três exceções saíram, junto com a do `picomatch` (advisory retirado). O mesmo PR
+corrigiu os advisories publicados em dezembro (`mongodb`, `vite`, `domutils`, `parse5`, `semver`,
+`hono`, `filelock` e `transformers`). Fica uma exceção, a do `pillow`, sem versão corrigida
+(adendo de 2026-12-25 da ADR 0002).
+
+Pendência: rever a exceção do `pillow` no `osv-scanner.toml` até 2027-01-25.
 
 ## Revisão antes da F4 (2026-11-12)
 
