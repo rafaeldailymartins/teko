@@ -632,18 +632,18 @@
 
 - id: hold-recusa-cte-futuro
   question: Qual será a alíquota interna geral do ICMS prevista no Código Tributário de Goiás?
-  reference_date: "2028-03-10"
+  reference_date: "2099-03-10"
   reference_source: explicit
   locale: pt-BR
   families: [cte]
   expected:
     status: refused
-    reference_date: "2028-03-10"
+    reference_date: "2099-03-10"
     refusal_reason: out_of_coverage
   tags: [recusa, depois-do-verified-at]
   source_url: https://appasp.economia.go.gov.br/Legislacao/arquivos/Cte/CTE.htm
   source_quote: ATUALIZADO ATÉ A LEI Nº 24.608 DE 06.11.26
-  curated_by: claude-opus-5.5 (curadoria assistida por LLM; revisada pelo mantenedor)
+  curated_by: claude-opus-5.5 (curadoria assistida por LLM; revisada pelo mantenedor; data movida em 2026-12-25)
   reviewed_at: "2026-11-13"
 
 - id: hold-recusa-rcte-antes-de-1998

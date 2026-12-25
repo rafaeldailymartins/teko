@@ -120,6 +120,18 @@ describe('holdout versionado (ADR 0031)', () => {
   })
 })
 
+describe('recusas depois do verified_at', () => {
+  // O corpus-eval roda contra o corpus real, onde o verified_at avança todo dia: uma data próxima
+  // passa a ter cobertura e reprova o gate de recusa (aconteceu com 2026-12-15 na versão 17).
+  it.each([GoldenSplit.Dev, GoldenSplit.Holdout])('%s: as datas ficam em 2099', (split) => {
+    const dates = loadGolden(goldenPath(split))
+      .filter((golden) => golden.tags.includes('depois-do-verified-at'))
+      .map((golden) => golden.expected.reference_date ?? '')
+    expect(dates).not.toEqual([])
+    expect(dates.filter((date) => !date.startsWith('2099-'))).toEqual([])
+  })
+})
+
 describe('ajuste versionado (ADR 0031, adendo de 2026-11-14)', () => {
   const dev = loadGolden(goldenPath(GoldenSplit.Dev))
   const holdout = loadGolden(goldenPath(GoldenSplit.Holdout))
