@@ -825,6 +825,8 @@
 # ---------------------------------------------------------------------------------------------
 # Recusas (6): fora da cobertura indexada (antes da primeira versão, depois do verified_at
 # 2026-11-10, Anexos do RCTE antes da onda C3)
+# As datas "depois do verified_at" ficam em 2099: no corpus real o verified_at avança todo dia, e o
+# caso de 2026-12-15 passou a ter cobertura e reprovou o corpus-eval da versão 17.
 
 # Antes de toda a EFD ICMS/IPI indexada: o Guia mais antigo do staging é o 3.0.6 (leiaute 2021,
 # portal antigo, ADR 0028), e o da fixture, o 3.1.9 (leiaute 2025). O caso usava 2024-03 até
@@ -879,34 +881,34 @@
 
 - id: recusa-rcte-depois-do-verified-at
   question: O que a Receita Federal deve exigir antes de entregar a mercadoria importada ao importador goiano?
-  reference_date: "2026-12-15"
+  reference_date: "2099-12-15"
   reference_source: explicit
   locale: pt-BR
   families: [rcte]
   expected:
     status: refused
-    reference_date: "2026-12-15"
+    reference_date: "2099-12-15"
     refusal_reason: out_of_coverage
   tags: [recusa, depois-do-verified-at]
   source_url: https://appasp.economia.go.gov.br/Legislacao/arquivos/Rcte/RCTE.htm
   source_quote: CONSOLIDADO ATÉ O DECRETO Nº 10.986, DE 16.09.26.
-  curated_by: claude-opus-5.5 (curadoria assistida; revisado pelo mantenedor)
+  curated_by: claude-opus-5.5 (curadoria assistida; revisado pelo mantenedor; data movida em 2026-12-25)
   reviewed_at: "2026-11-11"
 
 - id: recusa-efd-depois-do-verified-at
   question: Como preencher o indicador de benefício no registro C197?
-  periodo_apuracao: "2027-02"
+  periodo_apuracao: "2099-02"
   reference_source: periodo_apuracao
   locale: pt-BR
   families: [efd-icms-ipi]
   expected:
     status: refused
-    reference_date: "2027-02-01"
+    reference_date: "2099-02-01"
     refusal_reason: out_of_coverage
   tags: [recusa, depois-do-verified-at]
   source_url: https://www.gov.br/sped/pt-br/assuntos/escrituracoes-digitais/efd-icms-ipi/manuais-e-documentos-tecnicos/guia-pratico-efd-versao-3-2-4.pdf
   source_quote: CAMPOS INCLUÍDOS NO LEIAUTE A PARTIR DO PERÍODO DE APURAÇÃO DE JANEIRO DE 2027.
-  curated_by: claude-opus-5.5 (curadoria assistida; revisado pelo mantenedor)
+  curated_by: claude-opus-5.5 (curadoria assistida; revisado pelo mantenedor; data movida em 2026-12-25)
   reviewed_at: "2026-11-11"
 
 - id: recusa-anexos-rcte-c3
