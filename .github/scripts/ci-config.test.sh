@@ -64,6 +64,8 @@ check "affected-paths.yml tem o grupo docs" yq_true '.docs | length > 0' .github
 # --- pnpm audit e osv-scanner fora do PR (ADR 0032): advisory novo não reprova PR sem relação ----
 check "osv-scanner no audit.yml (uv.lock incluído) e fora do security.yml" \
   bash -c "yq -e '.jobs.\"osv-scanner\".steps[] | select(.uses // \"\" | test(\"osv-scanner-action\"))' .github/workflows/audit.yml >/dev/null && grep -Fq -- '--lockfile=tools/ingest/uv.lock' .github/workflows/audit.yml && ! grep -q 'osv-scanner-action' .github/workflows/security.yml"
+check "osv-scanner usa o osv-scanner.toml da raiz também no uv.lock (--config)" \
+  grep -Fq -- '--config=osv-scanner.toml' .github/workflows/audit.yml
 check "dependency-review continua no PR (security.yml)" \
   yq_true '.jobs."dependency-review".if == "github.event_name == '"'"'pull_request'"'"'"' .github/workflows/security.yml
 check "ci.yml sem pnpm audit de advisories (só signatures, no lint)" \

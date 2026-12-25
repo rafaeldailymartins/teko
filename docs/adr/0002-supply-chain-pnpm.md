@@ -393,7 +393,10 @@ O primeiro run real do PR #1 mostrou duas coisas que a análise local não pegav
 - **`pillow` (GHSA-rr9w-vmjp-9cg9, moderate):** sem versão corrigida. O `ImageMath` derruba o processo
   ao dividir `INT32_MIN` por -1. O `pillow` só entra pelo Docling, no job `extract`, que lê
   documentos das fontes oficiais, e a busca de código nas organizações do Docling e da Hugging Face
-  não achou uso do `ImageMath`. Exceção no `osv-scanner.toml` até 2027-01-25.
+  não achou uso do `ImageMath`. Exceção no `osv-scanner.toml` até 2027-01-25. O `audit.yml`
+  passa `--config=osv-scanner.toml`: sem isso o osv-scanner só lê a configuração da pasta de cada
+  lockfile, e a exceção da raiz não vale para o `tools/ingest/uv.lock` (Context7:
+  `/google/osv-scanner`).
 
 ## Revisão (2026-11-18): sem Plano B ([ADR 0039](0039-sem-plano-b-no-render.md))
 
