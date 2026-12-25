@@ -378,6 +378,26 @@ O primeiro run real do PR #1 mostrou duas coisas que a análise local não pegav
   (`cross-spawn` em 2026-12-06, `minimatch` em 2026-12-07, `tar` em 2026-12-09). Os overrides saem quando o pacote que puxa a
   dependência trouxer a versão corrigida.
 
+## Adendo (2026-12-25): advisories de dezembro e fim das exceções de idade
+
+- **Exceções de idade encerradas:** `cross-spawn@7.1.2`, `minimatch@11.0.10` e `tar@8.0.5` passaram
+  de 7 dias, e o `minimumReleaseAgeExclude` saiu dos dois workspaces.
+- **Advisories novos, todos com correção de mais de 7 dias.** Na raiz, por override: `mongodb`
+  7.9.1 (crítico), `vite` 8.3.8 (crítico, só testes), `domutils` 4.1.2 e `parse5` 8.1.1 (high),
+  `semver` 7.8.6 (moderate) e `hono` 4.13.26 (low). No `tools/vercel-cli`: `semver` 6.3.2 e 7.8.6; com a
+  6.3.2, que tem proveniência, a exceção do `semver@6.3.1` no `trustPolicyExclude` também saiu.
+- **Python:** `filelock` 4.6.2 e `transformers` 5.27.1 (high, no `transformers serve`, que o Tekó não
+  usa). O `transformers` 5.25+ pede o `huggingface-hub` 2, que cruza major.
+- **`picomatch` (GHSA-fc5q-39xc-vjpf):** o advisory foi retirado em 2026-11-18 por não ser falha de
+  segurança. A exceção do adendo de 2026-11-17 saiu do `audit.ignore` e do `osv-scanner.toml`.
+- **`pillow` (GHSA-rr9w-vmjp-9cg9, moderate):** sem versão corrigida. O `ImageMath` derruba o processo
+  ao dividir `INT32_MIN` por -1. O `pillow` só entra pelo Docling, no job `extract`, que lê
+  documentos das fontes oficiais, e a busca de código nas organizações do Docling e da Hugging Face
+  não achou uso do `ImageMath`. Exceção no `osv-scanner.toml` até 2027-01-25. O `audit.yml`
+  passa `--config=osv-scanner.toml`: sem isso o osv-scanner só lê a configuração da pasta de cada
+  lockfile, e a exceção da raiz não vale para o `tools/ingest/uv.lock` (Context7:
+  `/google/osv-scanner`).
+
 ## Revisão (2026-11-18): sem Plano B ([ADR 0039](0039-sem-plano-b-no-render.md))
 
 O `@fastify/static`, que só o Plano B usava, saiu do `apps/api/package.json` e do catálogo.

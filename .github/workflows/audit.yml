@@ -83,6 +83,9 @@ jobs:
         run: |
           {
             echo 'args<<OSV_ARGS'
+            # Sem --config, o osv-scanner só lê o osv-scanner.toml da pasta de cada lockfile, e as
+            # exceções da raiz não valem para o uv.lock.
+            echo '--config=osv-scanner.toml'
             echo '--lockfile=pnpm-lock.yaml'
             if [[ -f tools/ingest/uv.lock ]]; then
               echo '--lockfile=tools/ingest/uv.lock'
