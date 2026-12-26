@@ -5,18 +5,18 @@ no [roteiro](roadmap.md); o desenho, em [`architecture/`](architecture/README.md
 
 ## Resumo
 
-| Fase                                    | Situação                                     |
-| --------------------------------------- | -------------------------------------------- |
-| F0 contas e governança                  | concluída, menos o primeiro PR do Dependabot |
-| F1 esqueleto, gates e spikes            | concluída em 2026-11-11                      |
-| F2 domínio de vigência, schema e busca  | concluída em 2026-11-11                      |
-| F3 ingestão C1 e C2, embeddings e watch | fechada em 2026-11-13                        |
-| Revisão antes da F4                     | concluída em 2026-11-13                      |
-| F4 API completa                         | concluída em 2026-11-14                      |
-| F5 frontend completo                    | concluída em 2026-11-15                      |
-| F6 observabilidade                      | concluída em 2026-11-17, conferência na F7   |
-| F7 deploy de staging e produção         | em andamento ([situação](#f7-situação))      |
-| F8 em diante                            | a fazer                                      |
+| Fase                                    | Situação                                         |
+| --------------------------------------- | ------------------------------------------------ |
+| F0 contas e governança                  | concluída, menos o primeiro PR do Dependabot     |
+| F1 esqueleto, gates e spikes            | concluída em 2026-11-11                          |
+| F2 domínio de vigência, schema e busca  | concluída em 2026-11-11                          |
+| F3 ingestão C1 e C2, embeddings e watch | fechada em 2026-11-13                            |
+| Revisão antes da F4                     | concluída em 2026-11-13                          |
+| F4 API completa                         | concluída em 2026-11-14                          |
+| F5 frontend completo                    | concluída em 2026-11-15                          |
+| F6 observabilidade                      | concluída em 2026-11-17, conferência na F7       |
+| F7 deploy de staging e produção         | concluída em 2026-12-25 ([provas](#f7-situação)) |
+| F8 em diante                            | a fazer                                          |
 
 ## F0: contas e governança
 
@@ -63,7 +63,8 @@ As rotas `/api/_spike/*` e a `TEKO_SPIKE_SENSITIVE` saíram do código; os workf
 saem com a ADR 0032. As env vars Config da F1 do projeto de staging foram gravadas à mão (a F7
 automatiza).
 
-Riscos residuais (ADR 0003): SIGTERM e cold start não medidos com rigor; WAF na F7.
+Riscos residuais (ADR 0003): SIGTERM não medido com rigor. O cold start e o WAF foram
+fechados na [F7](#f7-situação).
 
 ## F2: domínio de vigência, schema e busca híbrida
 
@@ -392,30 +393,26 @@ Staging e produção no ar na Vercel desde 2026-11-18 (produção na `v0.1.0-rc.
 2026-11-25 a 2026-12-25 pela [desativação da conta](#vercel-desativada-2026-11-25). Provas do
 [DoD](roadmap.md#f7-deploy-de-staging-e-produção):
 
-| Item                                 | Prova                                                                                                                                                                                                                                                                                        |
-| ------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Stream de 90 s                       | spike (b) da F1 ([ADR 0003](adr/0003-f1-spikes.md)), aceito pelo mantenedor em 2026-12-25                                                                                                                                                                                                    |
-| 308 dos domínios `teko-api*`         | smoke de cada deploy; conferido de fora em 2026-12-25 nos dois domínios                                                                                                                                                                                                                      |
-| Falha simulada com rollback          | [51859164427](https://github.com/rafaeldailymartins/teko/actions/runs/51859164427), 2026-12-25: o domínio voltou à deployment anterior em 12 s; o deploy seguinte ([51860044262](https://github.com/rafaeldailymartins/teko/actions/runs/51860044262)) foi promovido com o system test verde |
-| Promote de deployment mais antiga    | 2026-11-19, na produção: `rc.2` e de volta ao `rc.3`, cerca de 2 s cada (#157)                                                                                                                                                                                                               |
-| Atestação                            | 2026-11-19: o sha256 do tarball do `rc.3` é o da `meta.artifactSha256` em produção                                                                                                                                                                                                           |
-| Nenhuma Sensitive no output          | gitleaks do pack, em todo deploy                                                                                                                                                                                                                                                             |
-| Kill switch no staging               | 2026-11-18 ([registro](runbooks/budget-kill-switch.md#exercício-no-staging-dod-da-f7))                                                                                                                                                                                                       |
-| Purge semanal                        | 2026-11-18 por dispatch ([44380274305](https://github.com/rafaeldailymartins/teko/actions/runs/44380274305)) e pelo cron (último em 2026-12-20)                                                                                                                                              |
-| System test com passkey              | em todo deploy do staging                                                                                                                                                                                                                                                                    |
-| `teko-landing-production`            | ligado; 100% desde a volta da Vercel, em 2026-12-25                                                                                                                                                                                                                                          |
-| Mesmo `trace_id` (F6)                | 2026-12-25: pergunta do system test no Tempo e no Langfuse; erro de teste no navegador, no Tempo e no PostHog                                                                                                                                                                                |
-| 100 perguntas, 100 traces (F6)       | [prova local da F6](evals/dod-f6-2026-11-17.md), 100 de 100, aceita pelo mantenedor em 2026-12-25 (o staging tem teto de 50 perguntas por dia)                                                                                                                                               |
-| Source maps (F6)                     | 2026-12-25: os 4 quadros do erro de teste resolvidos para o arquivo e a linha originais                                                                                                                                                                                                      |
-| Neon sem aumento (F6)                | nenhum check invoca a Function; o staging gasta cerca de 0,05 CU-h por dia                                                                                                                                                                                                                   |
-| Langfuse abaixo de 35k units (F6)    | projeção em 0 em 2026-12-25                                                                                                                                                                                                                                                                  |
-| `grafana-apply` e sinais de RAG (F6) | job diário verde; painel com dados do staging em 2026-12-25                                                                                                                                                                                                                                  |
-
-Falta:
-
-- p95 do cold start com o resume do Neon (de 3,2 s a 3,9 s nas amostras até aqui, limite de 10 s);
-- redeploy do tarball de um release, com o mantenedor
-  ([runbook](runbooks/deploy.md#redeploy-do-tarball-de-um-release)).
+| Item                                 | Prova                                                                                                                                                                                                                                                                                          |
+| ------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Stream de 90 s                       | spike (b) da F1 ([ADR 0003](adr/0003-f1-spikes.md)), aceito pelo mantenedor em 2026-12-25                                                                                                                                                                                                      |
+| 308 dos domínios `teko-api*`         | smoke de cada deploy; conferido de fora em 2026-12-25 nos dois domínios                                                                                                                                                                                                                        |
+| Falha simulada com rollback          | [51859164427](https://github.com/rafaeldailymartins/teko/actions/runs/51859164427), 2026-12-25: o domínio voltou à deployment anterior em 12 s; o deploy seguinte ([51860044262](https://github.com/rafaeldailymartins/teko/actions/runs/51860044262)) foi promovido com o system test verde   |
+| Promote de deployment mais antiga    | 2026-11-19, na produção: `rc.2` e de volta ao `rc.3`, cerca de 2 s cada (#157)                                                                                                                                                                                                                 |
+| Redeploy do tarball de um release    | 2026-12-25, no staging, com o `v0.1.0-rc.3` ([registro](runbooks/deploy.md#redeploy-do-tarball-de-um-release))                                                                                                                                                                                 |
+| Cold start com o resume do Neon      | 2026-12-25, `/api/v1/coverage` em produção: p95 de 4,0 s em 20 amostras, uma a cada 9 min (limite de 10 s). 19 ficaram entre 3,1 s e 4,0 s; a outra deu 24,2 s porque o pedido levou 22 s para chegar à Vercel, com a rede do computador ocupada por um envio. O Neon religou o compute nas 20 |
+| Atestação                            | 2026-11-19: o sha256 do tarball do `rc.3` é o da `meta.artifactSha256` em produção                                                                                                                                                                                                             |
+| Nenhuma Sensitive no output          | gitleaks do pack, em todo deploy                                                                                                                                                                                                                                                               |
+| Kill switch no staging               | 2026-11-18 ([registro](runbooks/budget-kill-switch.md#exercício-no-staging-dod-da-f7))                                                                                                                                                                                                         |
+| Purge semanal                        | 2026-11-18 por dispatch ([44380274305](https://github.com/rafaeldailymartins/teko/actions/runs/44380274305)) e pelo cron (último em 2026-12-20)                                                                                                                                                |
+| System test com passkey              | em todo deploy do staging                                                                                                                                                                                                                                                                      |
+| `teko-landing-production`            | ligado; 100% desde a volta da Vercel, em 2026-12-25                                                                                                                                                                                                                                            |
+| Mesmo `trace_id` (F6)                | 2026-12-25: pergunta do system test no Tempo e no Langfuse; erro de teste no navegador, no Tempo e no PostHog                                                                                                                                                                                  |
+| 100 perguntas, 100 traces (F6)       | [prova local da F6](evals/dod-f6-2026-11-17.md), 100 de 100, aceita pelo mantenedor em 2026-12-25 (o staging tem teto de 50 perguntas por dia)                                                                                                                                                 |
+| Source maps (F6)                     | 2026-12-25: os 4 quadros do erro de teste resolvidos para o arquivo e a linha originais                                                                                                                                                                                                        |
+| Neon sem aumento (F6)                | nenhum check invoca a Function; o staging gasta cerca de 0,05 CU-h por dia                                                                                                                                                                                                                     |
+| Langfuse abaixo de 35k units (F6)    | projeção em 0 em 2026-12-25                                                                                                                                                                                                                                                                    |
+| `grafana-apply` e sinais de RAG (F6) | job diário verde; painel com dados do staging em 2026-12-25                                                                                                                                                                                                                                    |
 
 ## Sem plataforma reserva (2026-11-18)
 

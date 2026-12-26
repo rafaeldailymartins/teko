@@ -81,7 +81,8 @@ gh run download <run-id> --repo rafaeldailymartins/teko --name vercel-output-pro
 (cd "$TMPD" && sha256sum --check --strict output.tgz.sha256); echo "exit=$?"
 gh attestation verify "$TMPD/output.tgz" --repo rafaeldailymartins/teko \
   --signer-workflow rafaeldailymartins/teko/.github/workflows/deploy.yml; echo "exit=$?"
-mkdir -p "$TMPD/deploy/.vercel" && tar -xzf "$TMPD/output.tgz" -C "$TMPD/deploy/.vercel"
+# O projeto tem `apps/api` como Root Directory: sem essa pasta, a CLI recusa o deploy.
+mkdir -p "$TMPD/deploy/.vercel" "$TMPD/deploy/apps/api" && tar -xzf "$TMPD/output.tgz" -C "$TMPD/deploy/.vercel"
 cd "$TMPD/deploy"
 VERCEL_ORG_ID=<time> VERCEL_PROJECT_ID=prj_Oe6xdCbPyqiwfNcz1n2KvsCP09as \
   vercel deploy --prebuilt --prod --skip-domain --archive=tgz \
@@ -93,6 +94,16 @@ Depois: smoke da URL única (`bash .github/scripts/deploy-smoke.sh production de
 precisa bater com a `meta.artifactSha256` da deployment (`vercel inspect <url>`). Env vars e
 migrações são as de hoje, não as do release: confira se o código antigo ainda é compatível com o
 schema (expand/contract) antes.
+
+**Exercício no staging (2026-12-25, DoD da F7):** o tarball do `v0.1.0-rc.3` (run
+[44433676197](https://github.com/rafaeldailymartins/teko/actions/runs/44433676197)) passou no
+sha256 e na atestação e subiu com o `VERCEL_PROJECT_ID` do `tekoia-staging`. A
+`meta.artifactSha256` bateu, o promote levou 3 s e o smoke canônico passou nas 13 checagens. Sem o
+`VERCEL_AUTOMATION_BYPASS_SECRET` na máquina, a URL única foi conferida só em `/healthz` e
+`/api/v1/coverage`, por um link temporário da Vercel. O envio levou 20 min pela conexão do
+mantenedor. Depois, um deploy normal
+([51867290433](https://github.com/rafaeldailymartins/teko/actions/runs/51867290433)) devolveu a
+versão de `main`.
 
 ## Quando o deploy falha
 
