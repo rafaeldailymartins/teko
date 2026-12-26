@@ -45,7 +45,7 @@ docs, mensagens), no estilo do que já existe: frases diretas, sem jargão desne
 ## Gates antes do push
 
 - `pnpm verify`: camada rápida (lint, typecheck, `typecheck:scripts`, knip, `lint:deps`,
-  `lint:monorepo`, dup, type-coverage, `api:check`, `spec:validate`, `check-lockfile`, `test:unit`). O pre-push roda a versão afetada.
+  `lint:monorepo`, dup, type-coverage, `api:check`, `db:check`, `spec:validate`, `check-lockfile`, `test:unit`). O pre-push roda a versão afetada.
 - `pnpm verify:full` antes de PR que toca integração, ingestão, build ou CI: soma integração
   (Testcontainers, Docker ligado), `test:scripts`, build, os testes de shell do CI
   (`verify:ci`), o Python (`verify:python`) e o audit (`verify:audit`). Os dois chamam `pnpm` de

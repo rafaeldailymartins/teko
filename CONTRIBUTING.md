@@ -234,7 +234,7 @@ Two root scripts run the gates locally (they call `pnpm` again, so `pnpm` must b
 `corepack enable` or a shim):
 
 - **`pnpm verify`**, the fast layer (about a minute with a warm Turbo cache): Biome, the lockfile
-  guard, sherif, OpenSpec, jscpd, knip, the root scripts' typecheck and, through one `turbo run`,
+  guard, sherif, OpenSpec, jscpd, knip, the drizzle-kit snapshot check, the root scripts' typecheck and, through one `turbo run`,
   typecheck, dependency-cruiser, type-coverage and unit tests in every package. Run it before every
   PR.
 - **`pnpm verify:full`**: `verify` plus the root scripts' tests, integration tests and build
