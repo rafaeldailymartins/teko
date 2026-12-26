@@ -50,4 +50,4 @@ if [[ "$status" -ge 3 || ! -s "$out/$target.json" ]]; then
   cat "$out/$target.log"
   exit 1
 fi
-node scripts/zap-gate.ts "$out/$target.json" --title "ZAP baseline ($target)"
+node scripts/zap-gate.ts --target "$target"

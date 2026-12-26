@@ -7,14 +7,21 @@
  * Exceção pede o id da regra, o motivo e, se quiser, o host e o começo do caminho das URLs. Exceção
  * que não casou com nenhum alerta sai no resumo, para ser removida.
  *
- * Uso: node scripts/zap-gate.ts <relatorio.json> --title <texto>
+ * Uso: node scripts/zap-gate.ts --target stack|staging (lê reports/zap/<alvo>.json; nenhum caminho vem
+ * da linha de comando, `scripts/lib/cli-guards.ts`)
  */
 import { appendFileSync, readFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { exit } from 'node:process'
 import { parseArgs } from 'node:util'
 
-const EXCEPTIONS_FILE = join(resolve(import.meta.dirname, '..'), 'infra/ci/zap/excecoes.json')
+const REPO_ROOT = resolve(import.meta.dirname, '..')
+const EXCEPTIONS_FILE = join(REPO_ROOT, 'infra/ci/zap/excecoes.json')
+/** Relatório de cada alvo, gravado pelo `infra/ci/zap/baseline.sh`. */
+const REPORTS: ReadonlyMap<string, string> = new Map([
+  ['stack', join(REPO_ROOT, 'reports/zap/stack.json')],
+  ['staging', join(REPO_ROOT, 'reports/zap/staging.json')],
+])
 
 /** `riskcode` do ZAP. */
 const RISK = ['informativo', 'baixo', 'médio', 'alto'] as const
@@ -144,20 +151,17 @@ export function evaluate(
 }
 
 function main(): number {
-  const { values, positionals } = parseArgs({
-    options: { title: { type: 'string', default: 'ZAP baseline' } },
-    allowPositionals: true,
-    strict: true,
-  })
-  const [report] = positionals
+  const { values } = parseArgs({ options: { target: { type: 'string' } }, strict: true })
+  const target = values.target ?? ''
+  const report = REPORTS.get(target)
   if (report === undefined) {
-    console.error('uso: zap-gate.ts <relatorio.json> [--title <texto>]')
+    console.error('uso: zap-gate.ts --target stack|staging')
     return 2
   }
   const { pass, summary } = evaluate(
     parseReport(JSON.parse(readFileSync(report, 'utf8'))),
     parseExceptions(JSON.parse(readFileSync(EXCEPTIONS_FILE, 'utf8'))),
-    values.title,
+    `ZAP baseline (${target})`,
   )
   const text = `${summary.join('\n')}\n`
   console.log(text)

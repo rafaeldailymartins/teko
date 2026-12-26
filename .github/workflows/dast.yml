@@ -76,13 +76,15 @@ jobs:
       - name: ZAP baseline na stack
         run: bash infra/ci/zap/baseline.sh stack
 
-      - name: Vulnerabilidades na imagem da API (Grype, high ou acima)
+      - name: Vulnerabilidades na imagem da API (Grype, high ou acima com correção)
         if: ${{ !cancelled() }}
         uses: anchore/scan-action@11983a512817154c80a9db660c1a184be7513ed6 # v7.4.3
         with:
           image: teko-api:ci
           fail-build: true
           severity-cutoff: high
+          # Como no deploy.yml: sem correção publicada pela distribuição, não há o que atualizar.
+          only-fixed: true
           output-format: table
 
       - name: Relatório do ZAP
