@@ -10,8 +10,10 @@ rules:
     ignore:
       - audit.yml
       - ci.yml
+      - dast.yml
       - deploy.yml
       - e2e.yml
+      - evals.yml
       - ingest.yml
       - mutation.yml
       - neon-rehearsal.yml
