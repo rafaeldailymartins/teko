@@ -71,7 +71,7 @@ export interface SecretTarget {
 
 export type Target = 'staging' | 'production'
 
-/** Onde cada URL vai, por projeto (plano: CI/CD > Environments e segredos). */
+/** Onde cada URL vai, por projeto (docs/architecture/ci-cd-e-ambientes.md, "Environments e segredos"). */
 export const SECRET_TARGETS: Readonly<
   Record<Target, Readonly<Record<RoleName, readonly SecretTarget[]>>>
 > = {

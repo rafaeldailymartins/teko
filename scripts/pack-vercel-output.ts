@@ -1,7 +1,7 @@
 /**
  * Empacota o `.vercel/output` (Build Output API gerado por `vercel build`) num tarball
  * determinístico, verificado e com sha256, para atestar no CI e depois implantar com
- * `vercel deploy --prebuilt` (Deploy e rollback, passo 4 do plano; também usado no spike F1 (b)).
+ * `vercel deploy --prebuilt` (docs/architecture/ci-cd-e-ambientes.md).
  *
  * O repositório é público e o tarball vira artifact (staging) ou asset do release (produção), que
  * qualquer um baixa. Por isso, antes de empacotar:
