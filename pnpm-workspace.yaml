@@ -166,7 +166,7 @@ catalog:
   "@fastify/otel": 0.21.4
   # Erros da API no PostHog Error Tracking (F6, add-error-tracking, ADR 0037): MIT, com proveniência
   # SLSA; 5.68+ tinha menos de 7 dias.
-  posthog-node: 5.67.0
+  posthog-node: 6.9.0
 
   # Langfuse (F6, add-llm-tracing-langfuse): o processor entra no mesmo provider do OTel 2.x (peers
   # @opentelemetry/core e sdk-trace-base ^2, exporter OTLP < 0.300) e cria as observations do
@@ -223,4 +223,4 @@ catalog:
   "@simplewebauthn/browser": 13.3.0 # cerimônia WebAuthn da passkey no web (a mesma do plugin do Better Auth), carregada sob demanda
   # Analytics de produto (F6): só por import() depois do consentimento, no adapter de src/lib/analytics.
   # Apache-2.0 AND MIT, com proveniência SLSA; 1.448+ tinha menos de 7 dias.
-  posthog-js: 1.447.3
+  posthog-js: 1.467.2
