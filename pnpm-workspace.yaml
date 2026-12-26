@@ -113,7 +113,7 @@ catalog:
 
   # Testes e qualidade
   vitest: 5.1.2
-  "@vitest/coverage-v8": 5.1.0
+  "@vitest/coverage-v8": 5.1.2
   fast-check: 4.11.1
   "@fast-check/vitest": 0.5.0
   "@stryker-mutator/core": 10.1.1
