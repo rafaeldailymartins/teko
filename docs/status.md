@@ -389,8 +389,9 @@ sem ler valores) e segue. Segredos nunca passam pelo chat: o mantenedor grava ca
 
 ## F7: deploy de staging e produção
 
-Staging e produção no ar na Vercel desde 2026-11-18 (produção na `v0.1.0-rc.3`), parados de
-2026-11-25 a 2026-12-25 pela [desativação da conta](#vercel-desativada-2026-11-25). Provas do
+Staging e produção no ar na Vercel desde 2026-11-18 (produção na `v0.1.0-rc.4` desde
+2026-12-25, run [51882316295](https://github.com/rafaeldailymartins/teko/actions/runs/51882316295)),
+parados de 2026-11-25 a 2026-12-25 pela [desativação da conta](#vercel-desativada-2026-11-25). Provas do
 [DoD](roadmap.md#f7-deploy-de-staging-e-produção):
 
 | Item                                 | Prova                                                                                                                                                                                                                                                                                          |
@@ -432,7 +433,7 @@ migrações, que promove o snapshot do `corpus/corpus.lock.json` conferido pelo 
 não faz nada com a produção já nele ou à frente dele e para o deploy antes da Vercel numa recusa.
 
 O lock foi reexportado em 2026-11-18 (#154), e a produção recebeu a versão 14 no `v0.1.0-rc.3`. Em
-2026-12-25 o lock passou à versão 17 (#170), que chega à produção no próximo release.
+2026-12-25 o lock passou à versão 17 (#170), que chegou à produção no `v0.1.0-rc.4`.
 
 ## Staging suspenso pelo Neon (2026-11-18)
 
