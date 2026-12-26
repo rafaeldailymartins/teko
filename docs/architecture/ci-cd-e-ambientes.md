@@ -76,8 +76,11 @@ da ADR 0038; [Deploy e rollback](#deploy-e-rollback)).
 ## Dependabot
 
 - `target-branch` = branch padrão, semanal (segunda, 06:00 America/Sao_Paulo), `cooldown` de 7 dias
-  (14 em major); grupos por família (prod e dev minor-patch, OTel, Langfuse, TanStack, testing);
-  `ignore` de major em `@opentelemetry/*` e `@fastify/otel` até o Langfuse suportar OTel 3.
+  (14 em major); grupos por família (prod e dev minor-patch, OTel, PostHog, Langfuse, TanStack,
+  testing); `ignore` de major em `@opentelemetry/*` e `@fastify/otel` até o Langfuse suportar OTel 3.
+- Sobem à parte: o Docling com o torch, num grupo próprio, porque obriga a reextrair os PDFs do corpus
+  ([ADR 0011](../adr/0011-docling-e-parser-rcte.md)); e a imagem do pgvector, à mão, junto com a versão
+  do Neon.
 - Ecossistemas: npm (`/`, `tools/vercel-cli`, `tools/posthog-cli`), `github-actions` (`/` e `.github/actions/*`), `uv`
   (`tools/ingest`), `docker` e `docker-compose`.
 - `commit-message` com prefixo `chore` e escopo (`chore(deps): …`, `chore(deps-dev): …`).

@@ -44,12 +44,12 @@ describe('createPosthogErrorReporter', () => {
     await reporter.flush()
 
     expect(calls).toHaveLength(1)
-    const [error, distinctId, properties] = calls[0] ?? []
+    const [error, sent] = calls[0] ?? []
     expect(error).toBeInstanceOf(ScrubbedError)
     expect((error as Error).message).toBe('falhou com [CPF]')
-    expect(distinctId).toBe(TRACE_ID)
-    expect(properties).toEqual({
-      $process_person_profile: false,
+    expect(sent?.distinctId).toBe(TRACE_ID)
+    expect(sent?.options).toEqual({ process_person_profile: false })
+    expect(sent?.properties).toEqual({
       trace_id: TRACE_ID,
       http_method: 'POST',
       http_route: '/api/v1/questions',
@@ -138,6 +138,7 @@ describe('onlyExceptions', () => {
     const event = {
       event: '$exception',
       distinctId: TRACE_ID,
+      options: { process_person_profile: false },
       properties: {
         trace_id: TRACE_ID,
         $exception_list: [
@@ -160,6 +161,7 @@ describe('onlyExceptions', () => {
         'y',
       ],
     })
+    expect(onlyExceptions(event)?.options).toEqual({ process_person_profile: false })
     expect(frame.context_line).toBeDefined()
   })
 })
@@ -178,7 +180,7 @@ describe('com o posthog-node de verdade (fetch falso)', () => {
       disableGeoip: true,
       disableCompression: true,
       fetch,
-      before_send: onlyExceptions,
+      beforeSend: onlyExceptions,
     })
     const reporter = createPosthogErrorReporter({
       projectKey: 'phc_x',
@@ -201,5 +203,8 @@ describe('com o posthog-node de verdade (fetch falso)', () => {
     expect(sent).toContain(TRACE_ID)
     expect(sent).toContain('[EMAIL]')
     expect(sent).toContain('teko@abc1234')
+    expect(sent).toContain('"process_person_profile":false')
+    expect(sent).toContain('"$geoip_disable":true')
+    expect(sent).not.toContain('"context_line"')
   })
 })
