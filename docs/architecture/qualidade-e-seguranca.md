@@ -74,7 +74,8 @@ integração que citam o requisito.
 
 **Camada rápida (`pnpm verify`, pre-push e PR):** Biome sem warnings, typecheck, knip (com o passe
 `--production`), dependency-cruiser, sherif, jscpd (3%, `min-tokens` 70), type-coverage ≥ 99%
-`--strict`, `spec:validate`, guarda do lockfile e testes unitários. **Completa (`pnpm verify:full`):**
+`--strict`, `spec:validate`, `db:check` (snapshots no formato do drizzle-kit), guarda do lockfile e
+testes unitários. **Completa (`pnpm verify:full`):**
 mais integração, testes dos scripts, build, Python, os testes de shell do CI e o audit.
 
 **dependency-cruiser** (`apps/api/.dependency-cruiser.cjs`): `domain` só importa `zod` e

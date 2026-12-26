@@ -78,7 +78,10 @@ describe('seededVector e readEmbeddingFixture', () => {
     expect(() => readEmbeddingFixture(bad)).toThrow()
   })
 
-  it('a fixture versionada cobre todos os chunks da fixture e as perguntas do golden', async () => {
+  // Lê o corpus de fixture inteiro: passa de 5 s com a máquina carregada.
+  it('a fixture versionada cobre todos os chunks da fixture e as perguntas do golden', {
+    timeout: 30_000,
+  }, async () => {
     const { fixtureTexts } = await import('../../../../evals/scripts/fixtures-embed.ts')
     const real = readEmbeddingFixture('test/fixtures/corpus/embeddings.json.gz')
     expect(real.dimensions).toBe(1024)

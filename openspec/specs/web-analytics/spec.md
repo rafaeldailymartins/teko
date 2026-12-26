@@ -77,7 +77,6 @@ escopo.
 - **WHEN** uma resposta do cache termina sem os metadados do `finish`
 - **THEN** o `answer_completed` leva o provedor como família e nenhum `trace_id`
 
-
 ### Requirement: trace_id da resposta nos eventos
 
 Os eventos que vêm de uma resposta da API (`clarification_shown`, `answer_refused`,

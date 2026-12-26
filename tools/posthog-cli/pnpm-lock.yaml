@@ -9,14 +9,15 @@ importers:
   .:
     devDependencies:
       '@posthog/cli':
-        specifier: 0.19.0
-        version: 0.19.0
+        specifier: 0.20.2
+        version: 0.20.2
 
 packages:
 
-  '@posthog/cli@0.19.0':
-    resolution: {integrity: sha512-2fh0UepeCIjyW9MJR0lpMfxaGIgQMj30nI8Nn+wR78Rghk9kJMolxwmh2XaQkOKws4IpuV3y3G2dF2BW8D22iQ==}
+  '@posthog/cli@0.20.2':
+    resolution: {integrity: sha512-cBWCiuCvR18Y6Y9v81o5NgeNylDXr32qBeQYmEl/DvxDxVelbuquY+YHGdVwWUKzwqBm9jZdzYHIVZwdvDXm1w==}
     engines: {node: '>=14.14', npm: '>=6'}
+    deprecated: 'posthog-cli is retiring. Move to hog: https://posthog.com/docs/cli/migrating'
     hasBin: true
 
   detect-libc@2.1.2:
@@ -25,7 +26,7 @@ packages:
 
 snapshots:
 
-  '@posthog/cli@0.19.0':
+  '@posthog/cli@0.20.2':
     dependencies:
       detect-libc: 2.1.2
 

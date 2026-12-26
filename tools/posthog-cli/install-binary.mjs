@@ -30,15 +30,15 @@ const MARKER = join(BIN_DIR, '.installed')
 
 /** Versão do `package.json` (a mesma do lockfile) e o artefato de cada plataforma suportada. */
 const PINNED = {
-  version: '0.19.0',
+  version: '0.20.2',
   artifacts: {
     'linux-x64': {
       name: 'posthog-cli-x86_64-unknown-linux-gnu.tar.gz',
-      sha256: '6d753ad8eafef0c2a4cf3d64d59dca7ad8236688a812f58c4496cc482016d6b3',
+      sha256: '850f28c97701191530ab3874ff561dc00199810045d68388bfa83128ee764461',
     },
     'win32-x64': {
       name: 'posthog-cli-x86_64-pc-windows-msvc.zip',
-      sha256: '0570725c3df10342b5623a80d84a4e9c6c0a3682a4612656a5f007462ec4477d',
+      sha256: '8d3b6be6ac57a9e5d50367392bc1caeec078af0aa9df3d4a7ed77d1d1af04109',
     },
   },
 }

@@ -73,7 +73,7 @@ describe('PgIngestionRunRepository', () => {
             cuSeconds: null,
             dbBytes: null,
             report: { bulk: true },
-            startedAt: new Date(),
+            startedAt: '2026-11-10 12:00:00+00', // o driver entrega o texto do Postgres; o Drizzle converte
             finishedAt: null,
           },
         ]
@@ -133,7 +133,7 @@ describe('PgIngestionRunRepository', () => {
       cuSeconds: null,
       dbBytes: null,
       report,
-      startedAt: new Date(),
+      startedAt: '2026-11-10 12:00:00+00', // o driver entrega o texto do Postgres; o Drizzle converte
       finishedAt: null,
     })
     row = runRow('fixture', 'failed', [1])
