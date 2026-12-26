@@ -72,6 +72,16 @@ updates:
       # (ADR 0002). Reavaliar quando a Vercel voltar a publicar attestations.
       - dependency-name: "@vercel/functions"
         versions: [">3.7.6"]
+      # O mesmo motivo, no @vercel/oidc que o AI SDK traz pelo gateway desde o ai 7.1.10. Núcleo e
+      # provedores ficam na mesma base (@ai-sdk/provider-utils 5.0.94).
+      - dependency-name: ai
+        versions: [">7.1.9"]
+      - dependency-name: "@ai-sdk/react"
+        versions: [">4.0.205"]
+      - dependency-name: "@ai-sdk/google"
+        versions: [">4.0.143"]
+      - dependency-name: "@ai-sdk/groq"
+        versions: [">4.0.97"]
       # Os exportadores OTLP a partir da 0.300 já são da linha 3 do OTel, num número que o
       # Dependabot lê como minor.
       - dependency-name: "@opentelemetry/exporter-*"

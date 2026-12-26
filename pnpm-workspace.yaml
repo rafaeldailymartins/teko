@@ -143,10 +143,11 @@ catalog:
   "@better-auth/passkey": 1.7.31
   # AI SDK da Vercel (F4): cadeia de LLM (Gemini e Groq) e o schema do UI Message Stream. Núcleo e
   # provedores sempre na mesma base (@ai-sdk/provider e provider-utils iguais); todos com proveniência.
+  # Parado na 7.1.9: da 7.1.10 em diante o gateway traz um @vercel/oidc sem proveniência (ADR 0002).
   # Substitui @google/genai (sem proveniência) e groq-sdk, por decisão do mantenedor em 2026-11-14.
-  ai: 7.0.164
-  "@ai-sdk/google": 4.0.146
-  "@ai-sdk/groq": 4.0.99
+  ai: 7.1.9
+  "@ai-sdk/google": 4.0.143
+  "@ai-sdk/groq": 4.0.97
   "@vercel/functions": 3.7.6 # última com provenance SLSA + trusted publisher; 3.9+ sem provenance (ADR 0002)
 
   # Telemetria (F6, add-otel-telemetry): OTel linha 2.x (estável 2.12.x, experimental 0.223.x) e o
@@ -217,8 +218,8 @@ catalog:
   "@tanstack/react-query": 5.108.9 # cache de dados do web (F5): hooks sobre o cliente gerado do OpenAPI
   nuqs: 2.10.3 # estado em query string no export estático (q, c, ref)
   "@hey-api/openapi-ts": 0.99.0 # CLI que gera o cliente fetch, o SDK e as queries do OpenAPI da API
-  # Chat (F5): useChat sobre o transporte próprio (mesma linha do `ai`: 4.0.168 depende do ai 7.0.164).
-  "@ai-sdk/react": 4.0.168
+  # Chat (F5): useChat sobre o transporte próprio (mesma linha do `ai`: 4.0.205 depende do ai 7.1.9).
+  "@ai-sdk/react": 4.0.205
   streamdown: 2.8.3 # markdown em streaming das respostas (carregado sob demanda só no chat)
   "@streamdown/code": 2.0.1 # blocos de código do Streamdown (Shiki)
   rehype-harden: 1.1.12 # links só para a própria origem e fontes oficiais; sem imagens nem data:
