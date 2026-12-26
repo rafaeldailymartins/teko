@@ -139,6 +139,11 @@ jobs:
         if: env.HAS_CODE == 'true'
         run: pnpm api:check
 
+      # O deploy roda `drizzle-kit migrate`, que recusa snapshots de um formato antigo.
+      - name: Migrações no formato do drizzle-kit
+        if: env.HAS_CODE == 'true'
+        run: pnpm db:check
+
       # node:test nativo (Node 24): os scripts ficam fora dos pacotes do workspace.
       - name: Testes dos scripts da raiz
         if: env.HAS_CODE == 'true'
