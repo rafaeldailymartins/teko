@@ -81,6 +81,8 @@ overrides:
   # GHSA-jpvv-r467-5p4w e GHSA-qv5m-9pm6-hqp3 (moderate). Via promptfoo (fixa 2.1.5) e
   # @modelcontextprotocol/sdk; só eval, o Tekó não sobe o servidor MCP do promptfoo.
   "@hono/node-server@<2.1.6": 2.1.6
+  # 18 advisories do node-tar 7 (high). Via @fission-ai/openspec 2.x (presets, sem uso aqui).
+  tar@<8.0.5: 8.0.5
   # sharp é opcional do Next (otimização de imagens), sem uso no export estático (images.unoptimized).
   # Removido: traz binários libvips sob LGPL-3.0, fora da allowlist de licenças do dependency-review.
   next>sharp: "-"
