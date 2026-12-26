@@ -12,8 +12,8 @@ dependencies = []
 # torch/torchvision entram como dependências diretas para que `tool.uv.sources`
 # consiga apontá-los para o índice CPU do PyTorch.
 docling = [
-  "docling==2.159.1",
-  "torch==2.16.0",
+  "docling==2.146.0",
+  "torch==2.15.0",
   "torchvision==0.29.2",
 ]
 
@@ -30,7 +30,7 @@ dev = [
 ]
 
 [build-system]
-requires = ["uv_build>=0.11.29,<0.14"]
+requires = ["uv_build>=0.11.29,<0.15"]
 build-backend = "uv_build"
 
 [tool.uv]

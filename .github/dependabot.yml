@@ -168,7 +168,14 @@ updates:
       prefix: chore
       prefix-development: chore
       include: scope
+    # O Docling e o torch vêm num PR só deles: uma versão nova muda a extração, sobe a
+    # EXTRACTOR_REVISION e faz o próximo ingest reextrair os PDFs (ADR 0011).
     groups:
+      docling:
+        patterns:
+          - docling
+          - torch
+          - torchvision
       ingest-minor-patch:
         update-types: [minor, patch]
 
