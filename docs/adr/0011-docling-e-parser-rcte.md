@@ -46,6 +46,12 @@ das tabelas de registros; o V1 converteu o Guia 3.2.4 inteiro (366 páginas, 457
 erros. A conversão roda em `tools/ingest` (Python, sem segredos), e o parser `docling-guia`
 costura as tabelas que continuam depois da quebra de página.
 
+**Atualização de 2026-12-26: Docling 2.159.1, revisão 2 do extrator.** Entre as duas versões mudou a
+saída de PDF (hífen no fim da linha, sobrescritos, posição das células de tabela), então a
+`EXTRACTOR_REVISION` subiu para 2. Conferido em 20 páginas do Guia de Goiás 4.2:
+nenhuma palavra das tabelas se perdeu (parte mudou de célula) e o parser achou os mesmos tópicos. O próximo ingest reextrai os PDFs; o corpus publicado não muda até
+lá.
+
 **RCTE e CTE: parser `go-html-state-machine` em Node** (`apps/api/src/adapters/in/cli/ingest/
 parsers/`), com as regras puras de vigência em `apps/api/src/domain/corpus/validity.ts`:
 

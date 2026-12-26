@@ -56,7 +56,7 @@ pacote ou índice precisa de exceção.
 ```bash
 # Só o manifesto (sha256 do arquivo), sem converter
 uv run teko-ingest manifest guia.pdf --source-id efd-icms-ipi/guia-pratico/3.1.8 \
-  --url https://www.gov.br/sped/... --docling-version 2.146.0
+  --url https://www.gov.br/sped/... --docling-version 2.159.1
 
 # Conversão completa (requer o extra docling)
 # (só os modelos usados: layout e TableFormer; o OCR fica desligado)

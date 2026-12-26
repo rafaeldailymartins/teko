@@ -11,7 +11,7 @@ const parts = {
 } as const
 
 describe('EXTRACTOR_REVISION', () => {
-  it('a revisão 1 é a chave atual, sem sufixo (o cache gravado continua válido)', () => {
+  it('a revisão 1 é a chave sem sufixo; as seguintes entram na chave', () => {
     expect(doclingBlobKey(parts, '1-125', 1)).toBe(
       `efd-icms-ipi/guia-pratico-efd-icms-ipi/3.2.4/${'a'.repeat(64)}-p1-125.json`,
     )

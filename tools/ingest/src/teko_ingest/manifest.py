@@ -26,7 +26,7 @@ MANIFEST_SCHEMA_VERSION: Final = 1
 (ausentes = documento inteiro) e sempre gravados (``null`` para o documento inteiro).
 """
 
-EXTRACTOR_REVISION: Final = 1
+EXTRACTOR_REVISION: Final = 2
 """Revisão do extrator (versão do Docling e configuração deste pacote), gravada no manifesto.
 
 Análoga à revisão do parser (ADR 0026): sobe quando a saída do Docling para o mesmo PDF muda
@@ -36,7 +36,7 @@ pipeline Node põe a revisão na chave do store ``corpus-docling`` (``EXTRACTOR_
 ``discover`` pedir a reextração. A revisão 1 é a chave sem sufixo, a de antes da revisão existir.
 """
 
-EXTRACTOR_DOCLING_VERSION: Final = "2.146.0"
+EXTRACTOR_DOCLING_VERSION: Final = "2.159.1"
 """Versão do ``docling`` coberta por :data:`EXTRACTOR_REVISION` (conferida contra o ``uv.lock``)."""
 
 _SHA256_RE: Final = re.compile(r"[0-9a-f]{64}")
