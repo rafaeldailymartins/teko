@@ -179,7 +179,7 @@ function redirectTarget(probe: Probe): string {
     return ''
   }
   try {
-    const url = new URL(location, 'http://relativo.invalid')
+    const url = new URL(location, 'https://relativo.invalid')
     return url.host === 'relativo.invalid' ? url.pathname : `${url.origin}${url.pathname}`
   } catch {
     return '(location inválido)'
