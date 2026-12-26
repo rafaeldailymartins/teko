@@ -1,0 +1,11 @@
+# Sobreposição do perfil `carga` (bash infra/ci/up.sh carga): os tetos diários e o rate limit abertos,
+# para o k6 medir a API, o banco e o stream, não a cota. O LLM e os embeddings continuam fake: nenhuma
+# cota de verdade é gasta. A cota em si é coberta pela integração.
+services:
+  api:
+    environment:
+      QUOTA_QUESTIONS_GLOBAL_DAILY: "1000000"
+      QUOTA_QUESTIONS_PER_USER_DAILY: "1000000"
+      QUOTA_STREAM_SECONDS_DAILY: "100000000"
+      QUOTA_NEURONS_DAILY: "10000000"
+      RATE_LIMIT_PER_MINUTE: "1000"

@@ -1,0 +1,44 @@
+import { fileURLToPath } from 'node:url'
+import { describe, expect, it } from 'vitest'
+import { generationTests, judgeFor, selectCases, spread } from './generation-tests.ts'
+import { loadGolden } from './load-golden.ts'
+
+const dev = loadGolden()
+const unanswerable = loadGolden(fileURLToPath(new URL('./sem-resposta.yaml', import.meta.url)))
+
+const callsModel = (status: string) => status === 'answered' || status === 'unanswerable'
+
+describe('selectCases', () => {
+  it.each([
+    ['pr', 15, 5],
+    ['amostra', 15, 10],
+    ['completo', 44, 10],
+  ] as const)('%s: %i casos com modelo e %i no juiz', (profile, calls, judges) => {
+    const { cases, judged } = selectCases(dev, unanswerable, profile)
+    expect(cases.filter(({ expected }) => callsModel(expected.status))).toHaveLength(calls)
+    expect(judged.size).toBe(judges)
+    expect(cases.some(({ expected }) => expected.status === 'needs_clarification')).toBe(false)
+  })
+})
+
+describe('spread', () => {
+  it('espalha sem repetir', () => {
+    expect(spread([1, 2, 3, 4, 5, 6], 3)).toEqual([1, 3, 5])
+    expect(spread([1, 2], 3)).toEqual([1, 2])
+  })
+})
+
+describe('juiz', () => {
+  it('nunca é o gerador', () => {
+    expect(judgeFor('openai/gpt-oss-120b').id).toMatch(/^google:/)
+    expect(judgeFor('gemini-3.5-flash-lite').id).toMatch(/^groq:/)
+    expect(judgeFor(undefined).id).toMatch(/^groq:/)
+  })
+})
+
+describe('generationTests', () => {
+  it('todo caso tem ao menos uma asserção', async () => {
+    const tests = await generationTests()
+    expect(tests.every(({ assert }) => assert.length > 0)).toBe(true)
+  })
+})

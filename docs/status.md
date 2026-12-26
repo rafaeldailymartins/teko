@@ -16,7 +16,8 @@ no [roteiro](roadmap.md); o desenho, em [`architecture/`](architecture/README.md
 | F5 frontend completo                    | concluída em 2026-11-15                          |
 | F6 observabilidade                      | concluída em 2026-11-17                          |
 | F7 deploy de staging e produção         | concluída em 2026-12-25 ([provas](#f7-situação)) |
-| F8 em diante                            | a fazer                                          |
+| F8 evals, red team, carga e segurança   | código pronto; falta medir com LLM ([F8](#f8))   |
+| F9 em diante                            | a fazer                                          |
 
 ## F0: contas e governança
 
@@ -32,8 +33,8 @@ importa.
 
 - **F1, esqueleto, gates e spikes** (2026-11-11): resultados dos spikes na
   [ADR 0003](adr/0003-f1-spikes.md). Risco residual: o SIGTERM não foi medido com rigor. OpenSSF Best
-  Practices `passing` (projeto 16550), com a análise dinâmica `Unmet` até o ZAP da F8 e as release
-  notes `N/A` até a v0.1.0.
+  Practices `passing` (projeto 16550), com as release notes `N/A` até a v0.1.0. A análise
+  dinâmica pode passar a `Met` com o ZAP da F8 (o mantenedor marca no site).
 - **F2, domínio de vigência, schema e busca** (2026-11-11): ADRs [0009](adr/0009-vigencia-bitemporal.md),
   [0010](adr/0010-busca-hibrida-rrf.md) e [0040](adr/0040-roles-do-neon-por-sql.md). Os roles
   `teko_app` e `teko_watch` estão fora do `neon_superuser` nos dois projetos do Neon (conferido em
@@ -85,6 +86,19 @@ parados de 2026-11-25 a 2026-12-25 pela [desativação da conta](runbooks/vercel
 | Neon sem aumento (F6)                | nenhum check invoca a Function; o staging gasta cerca de 0,05 CU-h por dia                                                                                                                                                                                                                     |
 | Langfuse abaixo de 35k units (F6)    | projeção em 0 em 2026-12-25                                                                                                                                                                                                                                                                    |
 | `grafana-apply` e sinais de RAG (F6) | job diário verde; painel com dados do staging em 2026-12-25                                                                                                                                                                                                                                    |
+
+<a id="f8"></a>
+
+## F8: evals de geração, red team, desempenho e segurança
+
+As quatro mudanças entraram em 2026-12-26 ([prova do DoD](evals/dod-f8-2026-12-26.md) e
+[ADR 0020](adr/0020-estrategia-de-evals.md)). Carga, ZAP e vulnerabilidades estão medidos. A fase só
+fecha com:
+
+- **Geração e red team com o LLM real:** faltam `GEMINI_API_KEY_CI` e `GROQ_API_KEY_CI` no environment
+  `evals`. Sem elas o `evals.yml` termina verde e diz "NADA MEDIDO".
+- **Revisão dos casos sem resposta** (`apps/api/evals/datasets/sem-resposta.yaml`) pelo mantenedor.
+- **Primeira rodada de usabilidade** (SUS), que não é item do DoD.
 
 ## Depois da F7
 

@@ -58,6 +58,8 @@ Thumbs.db
 
 # Cookie da sessão de teste da stack de CI (infra/ci/up.sh, local)
 /infra/ci/.e2e.env
+/infra/ci/.load-sessions.json
+/infra/ci/.load-sessions.jsonl
 
 # Snippets do Caddy da stack de CI (gerados por scripts/caddy-static-site.ts)
 /infra/ci/.static-site.caddy

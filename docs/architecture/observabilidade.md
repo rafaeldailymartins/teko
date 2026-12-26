@@ -284,8 +284,8 @@ Grafana e do Synthetic Monitoring por `scripts/grafana-apply.ts`, no job `grafan
   janelas do `vercel metrics` acumuladas no cache do Actions) emite
   `teko_vercel_usage_ratio{resource}` (estimativa de 30 dias dos recursos de função) e o próprio
   sucesso; o `weekly-maintenance` (domingo)
-  registra o sucesso pelo `weekly-maintenance-metrics`. Contrato da fonte que chega depois:
-  `teko_prod_vuln_findings{severity}` (`prod-vuln-scan`, F8).
+  registra o sucesso pelo `weekly-maintenance-metrics`. O `prod-vuln-scan` (diário) emite
+  `teko_prod_vuln_findings{severity}`, com zero nas severidades sem achado, e o próprio sucesso.
 - **Alertas por e-mail:** 5xx > 2% em 10 min; p95 de `POST /api/v1/questions` ou TTFT p95 > 3 s;
   429 por provedor > 20% em 15 min; `teko_quota_used_ratio` > 0,7; CU-h > 70% pró-rata;
   `teko_neon_data_transfer_ratio` > 0,5 e > 0,8 (transferência pública do Neon; a guarda do
@@ -308,6 +308,7 @@ Grafana e do Synthetic Monitoring por `scripts/grafana-apply.ts`, no job `grafan
 | `quota-exhausted.md`    | existe   | qual cota estourou; reduzir tetos e amostragens por env                                                                                                       |
 | `neon-suspended.md`     | existe   | CU-h e transferência (achar o fluxo culpado); `LLM_KILL_SWITCH`; esperar o ciclo do Neon; projeto novo com o corpus pelo snapshot                             |
 | `ops-alerts.md`         | existe   | cobertura sem verificação, jobs do `ops.yml` sem sucesso, achado do `prod-vuln-scan`, check sintético falhando, recusa fora do normal                         |
+| `feedback-triage.md`    | existe   | triagem mensal do 👎 na fila do Langfuse e o destino de cada caso                                                                                             |
 | `vercel-paused.md`      | existe   | diagnóstico; esperar os 30 dias com aviso no README e no status e **retomar à mão** (`vercel project resume` ou a API `unpause`); nunca Pro nem segunda conta |
 | `deploy.md`             | existe   | fluxo do deploy `--prebuilt`, release, redeploy e rotação de segredos                                                                                         |
 | `budget-kill-switch.md` | existe   | limiares 50/75/85/95%; `LLM_KILL_SWITCH` com redeploy; regra 1 do WAF; exercício no staging e volta pelo dispatch do `ops.yml`                                |

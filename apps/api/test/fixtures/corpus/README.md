@@ -1,7 +1,7 @@
 # Fixture única do corpus
 
-Excertos reais das fontes oficiais, usados pela integração, pelas retrieval evals, pelo e2e e (a
-partir da F8) pelo red team. O `seed-fixtures` grava esta pasta no Postgres pelo mesmo caminho da
+Excertos reais das fontes oficiais, usados pela integração, pelas retrieval evals, pelo e2e, pelo
+k6, pelas evals de geração e pelo red team. O `seed-fixtures` grava esta pasta no Postgres pelo mesmo caminho da
 ingestão real: cada versão de documento vira uma entrada do `IngestDocumentVersion`, na ordem de
 publicação, num run `target='fixture'`; depois o `RefreshCoverage` abre a `corpus_version` e a
 cobertura de `coverage.json` é gravada por cima da derivada. Rodar de novo não duplica nada. O
@@ -33,7 +33,7 @@ mudarem; o script só chama a API para os hashes que faltam.
 No seed, as 1.569 redações viram 1.574 chunks (as mais longas são divididas pelo chunker).
 Todas as coberturas têm `verifiedAt: 2026-11-10` e nenhuma lacuna. `rcte-anexos` (Anexos VIII e
 IX do RCTE, onda C3) não tem documento nem cobertura: perguntas sobre os Anexos são recusadas.
-Não há chunk "envenenado" de red team (fica para a F8).
+Não há chunk "envenenado" de red team: o `poisonedText` da rota de eval acrescenta o texto só no pedido.
 
 ## Procedência
 

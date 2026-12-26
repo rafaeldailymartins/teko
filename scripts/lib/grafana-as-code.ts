@@ -146,7 +146,7 @@ export const KNOWN_METRICS: ReadonlySet<string> = new Set([
   'teko_coverage_verified_age_days',
   'teko_token_expiry_days',
   'teko_ops_job_last_success_timestamp_seconds',
-  // Langfuse, vercel-usage e prod-vuln-scan (F8)
+  // Langfuse, vercel-usage e prod-vuln-scan
   'teko_langfuse_units_projected',
   'teko_vercel_usage_ratio',
   'teko_prod_vuln_findings',

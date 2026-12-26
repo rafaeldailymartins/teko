@@ -26,10 +26,16 @@ rag:
   - apps/api/test/fixtures/corpus/**
   - packages/shared/src/vigencia/**
 
-# Geração: prompts e adapters de LLM (dispara as generation evals).
+# Geração: prompts, adapters de LLM e as próprias evals de geração (dispara as generation evals, que
+# gastam cota: o resto de apps/api/evals fica de fora).
 llm:
   - apps/api/src/application/prompts/**
   - apps/api/src/adapters/out/llm/**
+  - apps/api/evals/generation/**
+  - apps/api/evals/asserts/generation.ts
+  - apps/api/evals/datasets/generation-tests.ts
+  - apps/api/evals/providers/answer.ts
+  - .github/workflows/evals.yml
 
 # Documentação: nada aqui é entrada de build, teste ou gate de código. A chave `docs` diz se algum
 # destes arquivos mudou; a chave derivada `code` diz se mudou algum arquivo FORA deles. Um PR só de

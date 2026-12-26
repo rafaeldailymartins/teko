@@ -2,8 +2,8 @@
 #
 # Todos os workflows chamados rodam SEMPRE: o filtro de caminhos é feito por dentro, a partir do
 # job `affected`, e os jobs não afetados terminam como `skipped`. A lista de workflows
-# está em docs/architecture/ci-cd-e-ambientes.md; o mutation.yml só roda à noite (ADR 0032), e o
-# evals.yml (perfil `pr`, se llm afetado) entra na F8. Ao adicionar um: (1) novo job com `uses:` e
+# está em docs/architecture/ci-cd-e-ambientes.md; o mutation.yml só roda à noite (ADR 0032).
+# Ao adicionar um: (1) novo job com `uses:` e
 # `with: { affected: ... }`; (2) incluí-lo em `needs` do `ci-gate`; (3) se o job inteiro puder ser
 # pulado por um `if:`, incluí-lo em `allowed-skips`.
 name: PR gate
@@ -110,12 +110,27 @@ jobs:
     with:
       affected: ${{ needs.affected.outputs.json }}
 
+  # Evals de geração (15 casos) quando o prompt ou os adapters de LLM mudam. As chaves vêm do
+  # environment `evals`, que o próprio evals.yml declara; em PR de fork ou sem elas, nada é medido.
+  evals:
+    name: evals
+    needs: affected
+    uses: ./.github/workflows/evals.yml
+    permissions:
+      contents: read
+    with:
+      affected: ${{ needs.affected.outputs.json }}
+    # Segredo de environment num workflow reutilizável: o chamador precisa repassar pelo nome.
+    secrets:
+      GEMINI_API_KEY_CI: ${{ secrets.GEMINI_API_KEY_CI }}
+      GROQ_API_KEY_CI: ${{ secrets.GROQ_API_KEY_CI }}
+
   ci-gate:
     name: ci-gate
     # `!cancelled()` e não `always()`: um run cancelado (push novo no PR) não deve publicar um
     # `ci-gate` verde ou vermelho por cima do run que o substituiu.
     if: ${{ !cancelled() }}
-    needs: [affected, ci, security, perf, e2e]
+    needs: [affected, ci, security, perf, e2e, evals]
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions: {}
@@ -130,9 +145,8 @@ jobs:
         with:
           jobs: ${{ toJSON(needs) }}
           # Jobs que podem terminar como `skipped` sem reprovar o gate. Nenhum job deste workflow é
-          # condicional: o filtro por escopo acontece dentro de ci.yml, perf.yml e e2e.yml. Mas o
-          # perf.yml e o e2e.yml só têm jobs filtrados: num PR sem o escopo deles (só corpus/ ou
-          # docs), todos pulam e o GitHub reporta o workflow chamado inteiro como `skipped`. Falha
-          # continua sendo `failure`. O ci.yml sempre roda o lint e não entra aqui. O evals.yml
-          # (F8) entra nesta lista.
-          allowed-skips: '["perf", "e2e"]'
+          # condicional: o filtro por escopo acontece dentro dos workflows chamados. Mas o
+          # perf.yml, o e2e.yml e o evals.yml só têm jobs filtrados: num PR sem o escopo deles (só
+          # corpus/ ou docs), todos pulam e o GitHub reporta o workflow chamado inteiro como
+          # `skipped`. Falha continua sendo `failure`. O ci.yml sempre roda o lint e não entra aqui.
+          allowed-skips: '["perf", "e2e", "evals"]'

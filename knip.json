@@ -4,13 +4,15 @@
   "ignoreBinaries": ["uv"],
   "workspaces": {
     ".": {
-      "entry": ["scripts/*.ts!", "scripts/**/*.test.ts"]
+      "entry": ["scripts/*.ts!", "scripts/**/*.test.ts", "infra/ci/k6/{smoke,load}.ts"],
+      "ignoreDependencies": ["k6"]
     },
     "apps/api": {
       "entry": [
         "evals/providers/*.ts",
         "evals/asserts/*.ts",
         "evals/datasets/golden-tests.ts",
+        "evals/datasets/generation-tests.ts",
         "evals/scripts/*.ts"
       ],
       "project": ["src/**/*.ts!", "test/**/*.ts", "evals/**/*.ts"],

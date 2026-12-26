@@ -133,7 +133,7 @@ teko/
 ```
 
 Há três pacotes JS (`@teko/web`, `@teko/api`, `@teko/shared`). Cada um tem os próprios
-testes; o promptfoo fica em `apps/api/evals`, e o k6 entra na F8. O `.vercel/` é gerado no CI, fica no
+testes; o promptfoo fica em `apps/api/evals`, e o k6 e o ZAP em `infra/ci`. O `.vercel/` é gerado no CI, fica no
 `.gitignore` e só sai dali no tarball filtrado do deploy.
 
 **Versões.** Vale o `catalog` do `pnpm-workspace.yaml`, com release de pelo menos 7 dias e

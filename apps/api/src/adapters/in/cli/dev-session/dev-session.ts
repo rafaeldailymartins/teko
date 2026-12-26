@@ -97,8 +97,31 @@ export interface DevSessionArgs {
   readonly country: string
 }
 
-/** `--email`, `--name` e `--country` (padrões: o usuário de desenvolvimento, Brasil). */
-export function parseDevSessionArgs(args: readonly string[]): DevSessionArgs {
+/** Os argumentos da CLI: o usuário e quantos criar. */
+export interface DevSessionCommand extends DevSessionArgs {
+  readonly count: number
+}
+
+/** Teto do `--count`: o k6 da stack de CI usa dezenas de usuários; mais que isso é engano. */
+const MAX_SESSIONS = 500
+
+/**
+ * O e-mail do usuário `index` (a partir de 1) quando `--count` pede vários: `load@x` vira
+ * `load+1@x`, `load+2@x`. Com um só, o próprio e-mail.
+ */
+export function sessionEmail(args: DevSessionCommand, index: number): string {
+  if (args.count === 1) {
+    return args.email
+  }
+  const at = args.email.lastIndexOf('@')
+  return `${args.email.slice(0, at)}+${String(index)}${args.email.slice(at)}`
+}
+
+/**
+ * `--email`, `--name` e `--country` (padrões: o usuário de desenvolvimento, Brasil) e `--count`
+ * (padrão 1): quantos usuários criar, cada um com a sua sessão.
+ */
+export function parseDevSessionArgs(args: readonly string[]): DevSessionCommand {
   try {
     const { values } = parseArgs({
       args: [...args],
@@ -106,13 +129,21 @@ export function parseDevSessionArgs(args: readonly string[]): DevSessionArgs {
         email: { type: 'string', default: 'dev@teko.localhost' },
         name: { type: 'string', default: 'Dev Tekó' },
         country: { type: 'string', default: 'BR' },
+        count: { type: 'string', default: '1' },
       },
       strict: true,
     })
     if (!/^[A-Z]{2}$/.test(values.country)) {
       throw new Error('--country deve ser ISO 3166-1 alpha-2 (ex.: BR)')
     }
-    return { email: values.email, name: values.name, country: values.country }
+    const count = Number(values.count)
+    if (!Number.isInteger(count) || count < 1 || count > MAX_SESSIONS) {
+      throw new Error(`--count deve ser um inteiro de 1 a ${String(MAX_SESSIONS)}`)
+    }
+    if (count > 1 && !values.email.includes('@')) {
+      throw new Error('--count exige um --email com @')
+    }
+    return { email: values.email, name: values.name, country: values.country, count }
   } catch (error) {
     throw Object.assign(new Error(error instanceof Error ? error.message : String(error)), {
       exitCode: EXIT_USAGE,

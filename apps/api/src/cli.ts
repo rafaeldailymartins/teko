@@ -3,7 +3,7 @@ import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
 import { isoDateInTimeZone } from '@teko/shared/vigencia'
-import { parseDevSessionArgs } from '#adapters/in/cli/dev-session/dev-session.ts'
+import { parseDevSessionArgs, sessionEmail } from '#adapters/in/cli/dev-session/dev-session.ts'
 import {
   type EvalFixtureDeps,
   runEvalFixtureExport,
@@ -71,8 +71,8 @@ import {
  *   família nos dois bancos, com as mesmas URLs do `teko_watch`, para a métrica
  *   `teko_coverage_verified_age_days`.
  *
- * - `seed-dev-session [--email …] [--name …] [--country BR]`: usuário com onboarding e sessão
- *   do Better Auth direto no banco, para o login local e o e2e (só development e ci).
+ * - `seed-dev-session [--email …] [--name …] [--country BR] [--count 1]`: usuário com onboarding e
+ *   sessão do Better Auth direto no banco, para o login local, o e2e e o k6 (só development e ci).
  *
  * - `maintenance purge [--allow-missing-schema]`: expurgo da manutenção semanal
  *   (`PurgeExpiredData`) sobre `DATABASE_URL` (role `teko_app`); imprime as contagens em JSON. Com a
@@ -103,7 +103,7 @@ const USAGE = [
   '     cli snapshot export [--corpus-version <n>] | snapshot promote (--lock <arquivo> | --manifest <chave> | --corpus-version <n>)',
   '     cli eval-fixture export --from staging --out <dir> [--fixture <dir>]',
   '     cli coverage-age --out <arquivo.json>',
-  '     cli seed-dev-session [--email <e-mail>] [--name <nome>] [--country <ISO>]',
+  '     cli seed-dev-session [--email <e-mail>] [--name <nome>] [--country <ISO>] [--count <n>]',
   '     cli maintenance purge [--allow-missing-schema]',
   '     cli openapi export [--out <arquivo>]',
 ].join('\n')
@@ -297,14 +297,17 @@ async function runSeedDevSession(args: readonly string[]): Promise<number> {
   const options = parseDevSessionArgs(args)
   const seeder = createDevSessionSeeder(loadCliEnv())
   try {
-    const session = await seeder.seed(options)
-    print(
-      JSON.stringify({
-        userId: session.userId,
-        cookie: `${session.cookieName}=${session.cookieValue}`,
-        expiresAt: session.expiresAt.toISOString(),
-      }),
-    )
+    // Uma linha de JSON por sessão (uma só sem `--count`).
+    for (let index = 1; index <= options.count; index += 1) {
+      const session = await seeder.seed({ ...options, email: sessionEmail(options, index) })
+      print(
+        JSON.stringify({
+          userId: session.userId,
+          cookie: `${session.cookieName}=${session.cookieValue}`,
+          expiresAt: session.expiresAt.toISOString(),
+        }),
+      )
+    }
     return 0
   } finally {
     await seeder.close()

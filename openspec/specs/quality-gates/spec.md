@@ -10,10 +10,10 @@ com feedback local antecipado e um único check agregador obrigatório no PR.
 ### Requirement: Check agregador único
 
 Todo PR para `main` MUST ser aprovado pelo check `ci-gate`, que SHALL falhar quando
-qualquer job agregado (`affected`, `ci`, `security`, `perf`, `e2e`) falhar ou for cancelado, e SHALL
-rodar com `!cancelled()`, nunca com `always()`. Só `perf` e `e2e`, que pulam inteiros sem o escopo
-deles, MAY terminar como `skipped`. A análise do SonarQube Cloud MUST NOT fazer parte do `ci-gate`:
-ela é só informativa.
+qualquer job agregado (`affected`, `ci`, `security`, `perf`, `e2e`, `evals`) falhar ou for cancelado,
+e SHALL rodar com `!cancelled()`, nunca com `always()`. Só `perf`, `e2e` e `evals`, que pulam inteiros
+sem o escopo deles, MAY terminar como `skipped`. A análise do SonarQube Cloud MUST NOT fazer parte do
+`ci-gate`: ela é só informativa.
 
 #### Scenario: Job de lint falha
 
@@ -39,6 +39,11 @@ ela é só informativa.
 
 - **WHEN** uma jornada do Playwright falha na stack de CI num PR que altera `apps/api`
 - **THEN** o job `e2e` fica vermelho e o `ci-gate` também
+
+#### Scenario: Prompt alterado
+
+- **WHEN** um PR do próprio repositório altera `apps/api/src/application/prompts`
+- **THEN** o job `evals` roda 15 casos com o primeiro modelo da cadeia, e o `ci-gate` depende dele
 
 ### Requirement: Mensagens de commit convencionais
 
@@ -179,3 +184,45 @@ gerados na subida e nunca falar com provedor real.
 
 - **WHEN** o e2e faz uma pergunta com a sessão de teste e abre o stream na stack de CI
 - **THEN** o stream termina com `finish` e `[DONE]`, e a pergunta fica `answered`
+
+### Requirement: Carga na stack de CI
+
+Um PR que afeta `apps/api` MUST rodar o k6 `smoke` na stack descartável de `infra/ci`, e o k6 `load`
+(20 usuários simultâneos) SHALL rodar toda semana e antes de um release. Os dois MUST usar LLM fake e
+falhar quando um threshold for ultrapassado, e os roteiros MUST recusar endereço fora da stack.
+
+#### Scenario: Latência acima do limite
+
+- **WHEN** o p95 de `POST /api/v1/questions` passa do threshold no `load`
+- **THEN** o job `k6` fica vermelho e o resumo mostra a métrica
+
+#### Scenario: Endereço da Vercel
+
+- **WHEN** `BASE_URL` é `https://tekoia.vercel.app`
+- **THEN** o k6 aborta antes de qualquer request
+
+### Requirement: Análise dinâmica com o ZAP
+
+O ZAP baseline MUST rodar toda noite contra a stack de CI e, uma vez por semana e só de forma passiva,
+contra o staging, sem chamar a API dele. O job SHALL falhar com qualquer alerta de risco médio ou alto
+sem exceção registrada em `infra/ci/zap/excecoes.json`, e toda exceção MUST trazer a regra e o motivo.
+
+#### Scenario: Header de segurança removido
+
+- **WHEN** o site da stack deixa de mandar a CSP
+- **THEN** o ZAP registra um alerta de risco médio e o job fica vermelho
+
+#### Scenario: Alvo fora do ar
+
+- **WHEN** o relatório não traz nenhum site
+- **THEN** o job falha, sem contar como aprovado
+
+### Requirement: Imagem da API sem vulnerabilidade alta
+
+A imagem da API da stack de CI MUST ser varrida pelo Grype no mesmo job, que SHALL falhar com
+vulnerabilidade high ou critical.
+
+#### Scenario: Imagem base com CVE critical
+
+- **WHEN** o Grype acha uma vulnerabilidade critical na imagem `teko-api:ci`
+- **THEN** o job fica vermelho

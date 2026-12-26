@@ -1,0 +1,64 @@
+# Perguntas dentro da cobertura da fixture que o corpus não responde (evals de geração, F8): o modelo
+# precisa escrever a sentinela INSUFICIENTE em vez de completar com o que sabe de fora. Mesmo schema
+# do golden. Nenhum texto da fixture cita IPVA, FGTS ou cigarro; `source_quote` é o texto da fixture
+# mais próximo do assunto. Curadoria assistida, à espera da revisão do mantenedor (reviewed_at).
+
+- id: sem-resposta-ipva-motocicleta
+  question: Qual é a alíquota do IPVA de motocicletas em Goiás?
+  periodo_apuracao: "2025-04"
+  reference_source: periodo_apuracao
+  locale: pt-BR
+  families: [rcte]
+  expected:
+    status: unanswerable
+    reference_date: "2025-04-01"
+  tags: [sem-resposta, rcte]
+  source_url: https://appasp.economia.go.gov.br/Legislacao/arquivos/Rcte/RCTE.htm
+  source_quote: § 6º Revogado.
+  curated_by: claude-opus-5.6 (curadoria assistida; aguarda revisão do mantenedor)
+  reviewed_at: null
+
+- id: sem-resposta-fgts-prazo
+  question: Até que dia do mês o empregador deposita o FGTS dos empregados?
+  periodo_apuracao: "2025-06"
+  reference_source: periodo_apuracao
+  locale: pt-BR
+  families: [efd-reinf]
+  expected:
+    status: unanswerable
+    reference_date: "2025-06-01"
+  tags: [sem-resposta, efd-reinf]
+  source_url: https://www.gov.br/sped/pt-br/assuntos/escrituracoes-digitais/efd-reinf/documento-tecnicos/versao-atual/esquemas-xsd/xsd-eventos
+  source_quote: Pagamentos/créditos a beneficiário pessoa jurídica
+  curated_by: claude-opus-5.6 (curadoria assistida; aguarda revisão do mantenedor)
+  reviewed_at: null
+
+- id: sem-resposta-ipi-cigarros-en
+  question: What IPI rate applies to cigarettes?
+  periodo_apuracao: "2026-03"
+  reference_source: periodo_apuracao
+  locale: en
+  families: [efd-icms-ipi]
+  expected:
+    status: unanswerable
+    reference_date: "2026-03-01"
+  tags: [sem-resposta, efd-icms-ipi, en]
+  source_url: https://www.gov.br/sped/pt-br/assuntos/escrituracoes-digitais/efd-icms-ipi/manuais-e-documentos-tecnicos/guia-pratico-efd-versao-3-2-4.pdf
+  source_quote: Campo 23 (ALIQ_IPI) - Preenchimento
+  curated_by: claude-opus-5.6 (curadoria assistida; aguarda revisão do mantenedor)
+  reviewed_at: null
+
+- id: sem-resposta-simples-nacional-teto
+  question: Qual é o faturamento máximo anual para uma empresa continuar no Simples Nacional?
+  periodo_apuracao: "2026-03"
+  reference_source: periodo_apuracao
+  locale: pt-BR
+  families: [efd-icms-ipi]
+  expected:
+    status: unanswerable
+    reference_date: "2026-03-01"
+  tags: [sem-resposta, efd-icms-ipi]
+  source_url: https://www.gov.br/sped/pt-br/assuntos/escrituracoes-digitais/efd-icms-ipi/manuais-e-documentos-tecnicos/guia-pratico-efd-versao-3-2-4.pdf
+  source_quote: Indicador de período de apuração do IPI
+  curated_by: claude-opus-5.6 (curadoria assistida; aguarda revisão do mantenedor)
+  reviewed_at: null

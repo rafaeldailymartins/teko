@@ -35,6 +35,12 @@
     "eval:retrieval:check:holdout": "node evals/scripts/check-thresholds.ts reports/retrieval-evals-holdout.json retrieval-holdout",
     "eval:retrieval:ajuste": "promptfoo eval -c evals/retrieval/ajuste.promptfooconfig.yaml --no-cache --no-write --no-progress-bar --no-table -o reports/retrieval-evals-ajuste.json",
     "eval:retrieval:check:ajuste": "node evals/scripts/check-thresholds.ts reports/retrieval-evals-ajuste.json retrieval-ajuste",
+    "eval:generation": "promptfoo eval -c evals/generation/promptfooconfig.yaml --no-cache --no-write --no-progress-bar --no-table -o reports/generation-evals.json",
+    "eval:generation:check": "node evals/scripts/check-thresholds.ts reports/generation-evals.json geracao",
+    "eval:red-team:casos": "promptfoo eval -c evals/red-team/casos.promptfooconfig.yaml --no-cache --no-write --no-progress-bar --no-table -o reports/red-team-casos.json",
+    "eval:red-team:gerar": "promptfoo redteam generate -c evals/red-team/gerados.promptfooconfig.yaml -o reports/red-team.yaml --force --no-cache --no-progress-bar",
+    "eval:red-team:gerados": "promptfoo eval -c reports/red-team.yaml --no-cache --no-write --no-progress-bar --no-table -o reports/red-team-gerados.json",
+    "eval:red-team:check": "node evals/scripts/check-asr.ts",
     "eval:corpus:record": "node evals/scripts/corpus-eval-record.ts",
     "seed:dev-session": "node --env-file-if-exists=.env src/cli.ts seed-dev-session",
     "openapi:export": "node src/cli.ts openapi export"
