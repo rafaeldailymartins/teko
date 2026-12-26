@@ -23,7 +23,7 @@ import { answerEvents, captureEvents, quotaReachedEvent } from '@/lib/analytics/
 import { type ChatRequestContext, TekoChatTransport } from '@/lib/api/chat-transport'
 import { useHistory, useQuestion, useQuota } from '@/lib/api/hooks'
 import { rereadQuestion } from '@/lib/api/mutations'
-import { refreshAfterQuestion } from '@/lib/api/queries'
+import { dropHistory, refreshAfterQuestion } from '@/lib/api/queries'
 import { blocksComposer, chatFailure } from '@/lib/chat/failure'
 import {
   answerView,
@@ -147,7 +147,7 @@ export default function ChatSession({
           void setUrl({ q: message.id, c: conversationId })
         }
         // A pergunta já está gravada: o histórico e a cota do dia mudaram.
-        void refreshAfterQuestion(queryClient)
+        void refreshAfterQuestion(queryClient, conversationId)
       },
     })
   const busy = status === 'submitted' || status === 'streaming'
@@ -166,9 +166,11 @@ export default function ChatSession({
   const markAsked = useCallback(
     (request: ReferenceRequest) => {
       askedAtRef.current = performance.now()
+      // Já no envio: quem troca de conversa no meio do stream também relê o histórico ao voltar.
+      dropHistory(queryClient, conversationId)
       analytics.capture('question_asked', { locale, reference_source: request.source })
     },
-    [locale],
+    [conversationId, locale, queryClient],
   )
 
   /** Troca a data de referência do chip e registra o `reference_date_set`. */
@@ -280,7 +282,6 @@ export default function ChatSession({
     ref === null && lastView?.reference?.source === 'question_text'
       ? lastView.reference.value
       : null
-  const lastQuestion = messages.findLast((message) => message.role === 'user')
   const shortcutLabel = useMemo(
     () =>
       submitShortcutLabel(typeof navigator !== 'undefined' && isApplePlatform(navigator.platform)),
@@ -386,10 +387,15 @@ export default function ChatSession({
                     )
                   }
                   onClarify={(date) => {
+                    // A pergunta deste pedido, e não a última da conversa: o pedido pode ser antigo.
+                    const question = messages
+                      .slice(0, index)
+                      .findLast((previous) => previous.role === 'user')
+                    if (question === undefined) return
                     markAsked(clarifiedRequest(date))
                     clearError()
                     void sendMessage(
-                      { text: lastQuestion === undefined ? '' : messageText(lastQuestion) },
+                      { text: messageText(question) },
                       { body: { clarifiedDate: date } },
                     )
                   }}

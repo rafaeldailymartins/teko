@@ -176,7 +176,7 @@ import {
 /**
  * Raiz de composição: o único módulo que conhece todas as camadas. A fiação é manual e tipada;
  * os adapters de plataforma vêm de `config/platform.ts` (`RUNTIME_TARGET`), e os de saída
- * (Postgres, embeddings; LLM a partir da F4) entram aqui.
+ * (Postgres, embeddings, LLM) entram aqui.
  */
 
 /** Teto do embedding da pergunta antes de degradar para `lexical_only`. */
@@ -907,8 +907,8 @@ export function createContainer(env: Env, overrides: ContainerOverrides = {}): C
       termsVersion: env.TERMS_VERSION,
     })
     auth = createAuth(env, database)
-    // Apagamento nos terceiros: os traces do Langfuse (pelo `userId` em hash) com as chaves de
-    // runtime; o PostHog entra com o add-error-tracking.
+    // Apagamento nos terceiros: os traces do Langfuse (pelo `userId` em hash), com as chaves de
+    // runtime. O PostHog fica de fora: os eventos dele não levam o id do usuário.
     const langfuse = langfuseSettings(env)
     privacy = createPrivacyUseCases({
       accounts: createPgAccountRepository(database.pool),

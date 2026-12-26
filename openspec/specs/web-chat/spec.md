@@ -107,7 +107,7 @@ escolhido vai como `periodo_apuracao`, data exata como `explicit`, e a escolha d
 #### Scenario: Esclarecimento
 
 - **WHEN** a API responde `needs_clarification` com duas datas candidatas
-- **THEN** a UI mostra um botão por data, e a escolhida reenvia a pergunta com `source: 'clarified'`
+- **THEN** a UI mostra um botão por data, e a escolhida reenvia a pergunta daquele pedido, mesmo que haja outras depois dela, com `source: 'clarified'`
 
 ### Requirement: Data usada visível e na URL
 
@@ -145,6 +145,16 @@ com os nomes legíveis das famílias, e a recusa SHALL mostrar o motivo. `quota_
 - **THEN** a linha mostra "Somente busca lexical" e "Modelo de reserva", e "Resposta em cache" fica
   na dica da linha
 
+### Requirement: Recusa sem o texto do stream
+
+Uma recusa que chega depois do texto MUST descartar da tela o texto e as citações já recebidos: sem
+citação válida, a resposta não tem fundamento.
+
+#### Scenario: Recusa depois do texto
+
+- **WHEN** o stream traz texto e termina com a recusa por falta de citação válida
+- **THEN** a resposta mostra só o motivo da recusa, como ao reabrir a conversa
+
 ### Requirement: Markdown seguro
 
 A resposta MUST ser renderizada com Streamdown, sem HTML cru como elemento, sem imagens e com links
@@ -174,6 +184,16 @@ fechar pelo botão "Fechar a citação" e por `Esc`, devolvendo o foco ao chip.
 
 - **WHEN** o painel está aberto no desktop e o usuário tecla `Esc` com o foco no chip
 - **THEN** o painel fecha e o histórico volta ao lado da conversa
+
+### Requirement: Avisos do painel por citação
+
+O aviso de copiado do painel de citação MUST valer só para a citação copiada, e o de reportado SHALL
+valer só para a resposta reportada.
+
+#### Scenario: Copiar e passar para a próxima
+
+- **WHEN** o usuário copia a citação S1 e tecla `]`
+- **THEN** a S2 aparece sem o aviso de copiada
 
 ### Requirement: Linha do tempo e O que mudou no painel de citação
 
@@ -225,12 +245,18 @@ sugestão SHALL gravar o período em `ref` e levar o foco ao composer.
 Abrir o chat com `c=<conversationId>` MUST reler as perguntas da conversa
 (`GET /api/v1/questions?conversationId=`) e mostrar todas, em ordem; quando o `c` muda por fora da
 conversa em andamento (histórico, botão voltar), o chat SHALL trocar de conversa e fechar a citação
-aberta. "Nova conversa", no painel de histórico, MUST levar ao chat vazio mantendo a data escolhida.
+aberta. "Nova conversa", no painel de histórico, MUST levar ao chat vazio mantendo a data escolhida. Uma
+pergunta nova MUST descartar o histórico em cache da conversa, já no envio.
 
 #### Scenario: Conversa do histórico
 
 - **WHEN** o usuário abre uma conversa com duas perguntas pelo histórico
 - **THEN** o chat mostra as duas perguntas e as duas respostas, sem a abertura
+
+#### Scenario: Volta à conversa depois de uma pergunta nova
+
+- **WHEN** o usuário faz mais uma pergunta, abre outra conversa e volta à primeira
+- **THEN** o chat relê a conversa e mostra também a pergunta nova
 
 ### Requirement: Rolagem que respeita a leitura
 

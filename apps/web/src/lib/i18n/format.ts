@@ -1,4 +1,4 @@
-import { DISPLAY_TIME_ZONE, type Locale } from '@teko/shared/i18n'
+import type { Locale } from '@teko/shared/i18n'
 import {
   formatPeriodoApuracao,
   type IsoDate,
@@ -18,8 +18,6 @@ import {
  *   fuso: é formatada a partir da meia-noite UTC com `timeZone: 'UTC'`, para não virar o dia
  *   anterior no Brasil. O estilo `numeric` (`01/05/2008`, `05/01/2008`) é o das vigências, dos
  *   badges e do chat; `long`, `medium` e `short` seguem o `dateStyle` do Intl.
- * - **Instante** (`createdAt`, horário de uma pergunta) é exibido no fuso de exibição do app
- *   (`America/Sao_Paulo`), o mesmo do `timeZone` do next-intl.
  * - **Período de apuração** (`AAAA-MM`) tem a forma numérica `MM/AAAA` em todos os idiomas (é a do
  *   SPED e a que o usuário digita) e uma forma por extenso no idioma da UI.
  */
@@ -66,22 +64,6 @@ export function formatIsoDate(
   return formatterFor(locale, dateStyle, DATE_OPTIONS[dateStyle]).format(utcDate(date))
 }
 
-/**
- * Intervalo fechado entre duas datas de calendário, com a forma compacta do locale
- * (`1–31 de maio de 2008`). Para um intervalo de vigência semiaberto, passe o último dia incluído.
- */
-export function formatIsoDateRange(
-  locale: Locale,
-  start: IsoDate,
-  endInclusive: IsoDate,
-  dateStyle: DateStyle = 'long',
-): string {
-  return formatterFor(locale, dateStyle, DATE_OPTIONS[dateStyle]).formatRange(
-    utcDate(start),
-    utcDate(endInclusive),
-  )
-}
-
 /** Limites exibidos de um intervalo `[from, to)`, na forma numérica: o fim é o último dia incluído. */
 export interface ValidityBounds {
   readonly from: string | null
@@ -94,19 +76,6 @@ export function formatValidityBounds(locale: Locale, interval: ValidityInterval)
     from: interval.from === null ? null : formatIsoDate(locale, interval.from, 'numeric'),
     to: last === null ? null : formatIsoDate(locale, last, 'numeric'),
   }
-}
-
-/** Instante (ISO 8601 com fuso) no fuso de exibição, com data e hora. */
-export function formatInstant(locale: Locale, instant: string | Date): string {
-  const value = typeof instant === 'string' ? new Date(instant) : instant
-  if (Number.isNaN(value.getTime())) {
-    throw new RangeError(`Instante inválido: ${JSON.stringify(instant)}`)
-  }
-  return formatterFor(locale, 'instant', {
-    dateStyle: 'medium',
-    timeStyle: 'short',
-    timeZone: DISPLAY_TIME_ZONE,
-  }).format(value)
 }
 
 /**

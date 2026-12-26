@@ -24,6 +24,8 @@
 
 [🇧🇷 Português](README.md) · [🇺🇸 English](README.en.md)
 
+### 🔗 [tekoia.vercel.app](https://tekoia.vercel.app)
+
 </div>
 
 ## 💡 Sobre
@@ -36,6 +38,16 @@ EFD ICMS/IPI, a EFD-REINF e as regras de Goiás (RCTE e EFD-GO).
 
 > 🌱 **Por que "Tekó"?** É uma palavra de origem tupi-guarani ligada ao "modo de ser", ao jeito de
 > viver de um povo. Aqui, é o jeito certo de ler a lei: no tempo em que ela valia.
+
+## 📸 Capturas
+
+**Página inicial**: a mesma pergunta em dois períodos, cada resposta com a redação que valia na data
+
+![Página inicial do Tekó](docs/screenshots/landing.pt-BR.png)
+
+**Cobertura**: as fontes indexadas, com os períodos cobertos e a última verificação
+
+![Página de cobertura do Tekó](docs/screenshots/coverage.pt-BR.png)
 
 ## ✨ Como funciona
 
@@ -53,25 +65,25 @@ EFD ICMS/IPI, a EFD-REINF e as regras de Goiás (RCTE e EFD-GO).
 ## 🚦 Status
 
 > [!NOTE]
-> **Desenvolvimento inicial.** O esqueleto do monorepo, os gates de qualidade, a infraestrutura
-> local e os spikes de plataforma estão prontos (fases F0 e F1), assim como o domínio de vigência,
-> o schema do corpus e a busca híbrida, avaliados sobre uma fixture de textos reais (fase F2).
-> A ingestão das fontes oficiais (EFD ICMS/IPI, EFD-Reinf, RCTE, CTE, EFD-GO e tabelas de Goiás),
-> os embeddings e o monitoramento diário de mudanças estão implementados, e o corpus completo já
-> está no staging (fase F3). A próxima fase traz a API completa. Nada está publicado e as respostas
-> ainda não são utilizáveis. O andamento fica em [`docs/status.md`](docs/status.md) e as próximas
-> fases em [`docs/roadmap.md`](docs/roadmap.md).
+> **No ar, em versão candidata.** O Tekó está publicado em
+> [tekoia.vercel.app](https://tekoia.vercel.app) como candidato à `v0.1.0`, com o corpus completo
+> (EFD ICMS/IPI, EFD-Reinf, RCTE, CTE, EFD-GO e tabelas de Goiás), chat com citações, histórico,
+> login e observabilidade. As fases F0 a F7 estão concluídas; a próxima, a F8, reforça segurança,
+> carga e avaliação das respostas antes da `v0.1.0`. O andamento fica em
+> [`docs/status.md`](docs/status.md) e as próximas fases em [`docs/roadmap.md`](docs/roadmap.md).
 
 ## 🧱 Stack
 
-| Camada         | Tecnologia                                                                                                                                         |
-| -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 🖥️ Web         | Next.js 16 com export estático servido pela Vercel na mesma origem da API, React 19, Tailwind CSS 4, next-intl (pt-BR e en)                        |
-| ⚙️ API         | Fastify 5 em Node.js 24, arquitetura hexagonal, contratos Zod compartilhados via `@teko/shared`; uma única Vercel Function (Fluid compute, `gru1`) |
-| 🗄️ Dados       | PostgreSQL 18 + pgvector (Neon em `aws-sa-east-1`; Docker localmente), Drizzle ORM com `pg`, busca híbrida com RRF                                 |
-| 🤖 IA          | Embeddings BGE-M3 (Cloudflare Workers AI), Gemini no plano gratuito com fallback no Groq                                                           |
-| 📥 Ingestão    | Python com Docling (TableFormer `ACCURATE`) para os PDFs e o WS de Tabelas Externas do SPED; artefatos no GitHub Releases                          |
-| 🧰 Ferramentas | pnpm 12 com política estrita de supply chain, Turborepo, Biome, Vitest, Stryker, promptfoo, OpenSpec, lefthook, git-cliff                          |
+| Camada             | Tecnologia                                                                                                                                         |
+| ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 🖥️ Web             | Next.js 16 com export estático servido pela Vercel na mesma origem da API, React 19, Tailwind CSS 4, next-intl (pt-BR e en)                        |
+| ⚙️ API             | Fastify 5 em Node.js 24, arquitetura hexagonal, contratos Zod compartilhados via `@teko/shared`; uma única Vercel Function (Fluid compute, `gru1`) |
+| 🗄️ Dados           | PostgreSQL 18 + pgvector (Neon em `aws-sa-east-1`; Docker localmente), Drizzle ORM com `pg`, busca híbrida com RRF                                 |
+| 🔑 Login           | Better Auth: GitHub, Google, passkey e e-mail e senha                                                                                              |
+| 🤖 IA              | Embeddings BGE-M3 (Cloudflare Workers AI), reranker BGE, Gemini no plano gratuito com fallback no Groq                                             |
+| 📥 Ingestão        | Python com Docling (TableFormer `ACCURATE`) para os PDFs e o WS de Tabelas Externas do SPED; artefatos no GitHub Releases                          |
+| 📈 Observabilidade | OpenTelemetry com Grafana Cloud, Langfuse para os traces de LLM e PostHog para erros e, com consentimento, uso                                     |
+| 🧰 Ferramentas     | pnpm 12 com política estrita de supply chain, Turborepo, Biome, Vitest, Stryker, promptfoo, OpenSpec, lefthook, git-cliff                          |
 
 ## 🏗️ Arquitetura
 
@@ -86,7 +98,8 @@ Navegador ── tekoia.vercel.app (mesma origem) ──┬── site estático
 - Site e API ficam no mesmo projeto da Vercel, em dois ambientes: `tekoia` (produção) e
   `tekoia-staging`.
 - O GitHub Actions constrói e atesta o artefato e publica com `vercel deploy --prebuilt`; não há
-  integração Git. O porquê está nas ADRs [0004](docs/adr/0004-vercel-hobby-api.md) e 0029.
+  integração Git. O porquê está nas ADRs [0004](docs/adr/0004-vercel-hobby-api.md) e
+  [0029](docs/adr/0029-web-e-api-na-mesma-origem.md).
 - Não há plataforma reserva: se a Vercel pausar o projeto, o Tekó fica fora do ar até voltar
   ([ADR 0039](docs/adr/0039-sem-plano-b-no-render.md)).
 - O desenho completo, por área, está em [`docs/architecture/`](docs/architecture/).
@@ -115,8 +128,8 @@ OpenSpec e todos os gates.
 ## ✅ Gates de qualidade
 
 Tudo abaixo reprova o PR (ou o nightly) em vez de só avisar. O check `ci-gate` agrega os jobs de PR
-e é obrigatório para entrar no tronco. O que é caro (mutação, auditoria de dependências, evals de
-geração) roda no nightly, no agendado ou antes do release.
+e é obrigatório para entrar no tronco. O que é caro (mutação, auditoria de dependências) roda no
+nightly, no agendado ou antes do deploy.
 
 | Gate                       | Ferramenta                                                                                                                                 |
 | -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -125,12 +138,13 @@ geração) roda no nightly, no agendado ou antes do release.
 | 🧹 Código morto e monorepo | knip, sherif, jscpd                                                                                                                        |
 | 🔤 Tipos                   | `tsc` estrito e type-coverage ≥ 99%; pyright na ingestão                                                                                   |
 | 🧪 Cobertura               | Vitest: ≥ 95% de linhas no domínio e na aplicação da API e no `shared`, ≥ 80% nos adapters e na web                                        |
+| 🎭 Ponta a ponta           | Playwright e axe sobre a stack completa em Docker; system test no staging depois do deploy                                                 |
 | 🧬 Mutação                 | Stryker no nightly, score mínimo de 70                                                                                                     |
 | 🔎 Recuperação             | retrieval evals (promptfoo) sobre a fixture real: recall@10 ≥ 0,9, MRR ≥ 0,7; vigência, recusa, clarificação e data de referência sem erro |
 | ⚡ Desempenho              | `sql-perf` da busca híbrida sobre 100 mil chunks: sem Seq Scan e mediana abaixo de 150 ms                                                  |
 | 🗃️ Migrações               | `migration-guard`: só expand/contract, migração publicada é imutável                                                                       |
 | 🔐 Segurança               | CodeQL, Semgrep, gitleaks, osv-scanner, zizmor, dependency review                                                                          |
-| 📦 Supply chain            | pnpm com release de pelo menos 7 dias e proveniência                                                                                       |
+| 📦 Supply chain            | pnpm com release de pelo menos 7 dias e proveniência; artefato de deploy com SBOM e atestação                                              |
 | 📐 Specs                   | `openspec validate --all --strict`                                                                                                         |
 
 ## 🔒 Segurança
@@ -140,7 +154,7 @@ numa issue pública. Injeção de prompt e vazamento de dados via RAG estão no 
 
 ## 💸 Custo zero e uso não comercial
 
-O Tekó roda só em planos gratuitos, sem cartão cadastrado em nenhum serviço. A API usa o plano
+O Tekó roda só em planos gratuitos, sem cartão cadastrado em nenhum serviço. O site e a API usam o plano
 Hobby da Vercel, que é para uso pessoal e não comercial: o projeto continua gratuito e MIT, sem
 anúncios, links de afiliado, planos pagos ou serviços pagos ligados ao deploy. Doações são
 bem-vindas.

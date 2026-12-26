@@ -26,7 +26,7 @@ export async function recordViolations(page: Page): Promise<void> {
   })
 }
 
-/** As violações aplicadas (o Trusted Types está em report-only até a v0.1.0 e não reprova). */
+/** As violações aplicadas (o Trusted Types está em report-only até a v0.2.0 e não reprova). */
 export async function enforcedViolations(page: Page): Promise<Violation[]> {
   const all = await page.evaluate(
     () => (window as unknown as { __cspViolations: Violation[] }).__cspViolations,

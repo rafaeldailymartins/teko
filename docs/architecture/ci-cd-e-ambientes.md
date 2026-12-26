@@ -63,8 +63,8 @@ Versão única do produto, SemVer `vX.Y.Z`, sincronizada nos `package.json` e no
      `.vercel/output`, `drizzle-kit migrate` na produção, release imutável com o tarball, o SBOM e
      a atestação, `promote-corpus`, `vercel deploy --prebuilt` + `promote` e smoke de produção
      (falha → rollback).
-4. **Hotfix** é um release patch a partir de `main`. O `prod-vuln-scan` diário (high/critical)
-   dispara o mesmo fluxo.
+4. **Hotfix** é um release patch a partir de `main`. O `prod-vuln-scan` diário (F8, high/critical)
+   vai disparar o mesmo fluxo.
 
 **Até a F9** ([ADR 0038](../adr/0038-release-minimo-da-f7.md)): o `release.yml` mínimo só recebe a
 versão (SemVer, pré-release aceita), confere o último deploy de staging do SHA de `main`
@@ -89,40 +89,41 @@ Comum a todos: `permissions: {}` no topo, harden-runner como primeiro passo, che
 sem cancelamento em deploy, setup em `.github/actions/setup` (pnpm, Node 24, `--frozen-lockfile`),
 cache do Turbo salvo só em push no tronco.
 
-| Workflow             | Gatilho                                              | Conteúdo                                                                                                                         |
-| -------------------- | ---------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| `pr-gate.yml`        | PR                                                   | `affected` → `ci.yml`, `security.yml`, `perf.yml` (perfil `pr`), `e2e.yml` (F4), `evals.yml` (perfil `pr`, F8) → `ci-gate`       |
-| `ci.yml`             | `workflow_call`; push no tronco                      | camada rápida, integração, build e guards, `migration-guard`, Python, retrieval evals (se `rag`/`ingest`), Sonar informativo     |
-| `codeql.yml`         | PR, push no tronco, semanal                          | `Analyze (*)`                                                                                                                    |
-| `pr-hygiene.yml`     | PR                                                   | `pr-title`, `dco`, labeler (o `gitflow-guard` saiu com o trunk-based)                                                            |
-| `security.yml`       | `workflow_call`; push; agendado                      | Semgrep, gitleaks, zizmor, dependency-review (PR); `pnpm audit` e osv-scanner no `audit.yml`, fora do PR                         |
-| `scorecard.yml`      | push no tronco, semanal                              | `publish_results: true`                                                                                                          |
-| `mutation.yml`       | nightly                                              | Stryker em `apps/api` e `packages/shared`, só se houver commit novo desde o último run verde                                     |
-| `perf.yml`           | `workflow_call` (perfil `pr`); pré-release           | `sql-perf` (gate), bench e autocannon (informativos), k6 `smoke` (PR) e `load` (pré-release)                                     |
-| `e2e.yml`            | `workflow_call` (PR, se web ou api); nightly         | stack de CI (`infra/ci/up.sh`), Playwright Chromium + mobile (F4); axe e jornadas de interface (F5)                              |
-| `evals.yml`          | `workflow_call`; nightly; semanal                    | `generation` e `redteam` (environment `evals`, F8)                                                                               |
-| `ingest.yml`         | dispatch; `workflow_call` do `source-watch`          | discover → extract → load → corpus-eval → lock-pr; modo `eval-only` ([ingestão](ingestao-e-avaliacao.md#ingestyml))              |
-| `source-watch.yml`   | cron diário                                          | `detect` (environment `staging`) e `mark-coverage` (environment `corpus-watch`)                                                  |
-| `deploy.yml`         | push no tronco → staging; tag `v*` → produção        | um só `.vercel/output` (estático + Function) por ambiente: build, tarball, scan, attest, migrate, env sync, WAF, deploy, smoke   |
-| `neon-rehearsal.yml` | `workflow_call` (deploy de produção); dispatch       | branch efêmero do `teko-prod`, `drizzle-kit migrate`, extensões e exclusão do branch (environment `release-rehearsal`)           |
-| `smoke.yml`          | `workflow_call`; dispatch                            | smoke canônico (`scripts/smoke.ts`), inputs `environment` e `expected-sha`, sem environment; o rollback fica no deploy           |
-| `system-test.yml`    | `workflow_call`; dispatch; só `main`                 | system test do staging (Playwright, `apps/web/system/`), environment `staging`, segredo `SYSTEM_TEST_PASSKEY`                    |
-| `release.yml`        | dispatch                                             | F7: tag `v*` pela App se o staging do SHA está verde (ADR 0038); F9: PR de release, `release-gate` e release imutável            |
-| `ops.yml`            | cron diário, semanal e de 10 min (environment `ops`) | cotas e CU-h, expiração de tokens, Grafana e modelos do Langfuse as code, `vercel-usage`, `prod-vuln-scan`, `weekly-maintenance` |
-
-Os workflows `spike-*.yml` da F1 saem (ADR 0032).
+| Workflow                | Gatilho                                        | Conteúdo                                                                                                                                                                                                    |
+| ----------------------- | ---------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `pr-gate.yml`           | PR                                             | `affected` → `ci.yml`, `security.yml`, `perf.yml` (perfil `pr`), `e2e.yml` (F4), `evals.yml` (perfil `pr`, F8) → `ci-gate`                                                                                  |
+| `ci.yml`                | `workflow_call`; push no tronco                | camada rápida, integração, build e guards, `migration-guard`, Python, retrieval evals (se `rag`/`ingest`), Sonar informativo                                                                                |
+| `codeql.yml`            | PR, push no tronco, semanal                    | `Analyze (*)`                                                                                                                                                                                               |
+| `pr-hygiene.yml`        | PR                                             | `pr-title`, `dco`, labeler (o `gitflow-guard` saiu com o trunk-based)                                                                                                                                       |
+| `security.yml`          | `workflow_call`; push; agendado                | Semgrep, gitleaks, zizmor, dependency-review (PR); `pnpm audit` e osv-scanner no `audit.yml`, fora do PR                                                                                                    |
+| `scorecard.yml`         | push no tronco, semanal                        | `publish_results: true`                                                                                                                                                                                     |
+| `mutation.yml`          | nightly                                        | Stryker em `apps/api` e `packages/shared`, só se houver commit novo desde o último run verde                                                                                                                |
+| `perf.yml`              | `workflow_call` (perfil `pr`); dispatch        | `sql-perf` (gate); o k6 entra na F8                                                                                                                                                                         |
+| `e2e.yml`               | `workflow_call` (PR, se web ou api); nightly   | stack de CI (`infra/ci/up.sh`), Playwright Chromium + mobile (F4); axe e jornadas de interface (F5)                                                                                                         |
+| `evals.yml`             | `workflow_call`; nightly; semanal              | `generation` e `redteam` (environment `evals`, F8)                                                                                                                                                          |
+| `ingest.yml`            | dispatch; `workflow_call` do `source-watch`    | neon-transfer → discover → extract → load → corpus-eval → lock-pr; modo `eval-only` ([ingestão](ingestao-e-avaliacao.md#ingestyml))                                                                         |
+| `source-watch.yml`      | cron diário                                    | `detect` (environment `staging`), `mark-coverage` (environment `corpus-watch`), `ingest` (se houver mudança) e `watch-errors`                                                                               |
+| `deploy.yml`            | push no tronco → staging; tag `v*` → produção  | um só `.vercel/output` (estático + Function) por ambiente: build, tarball, scan, attest, migrate, env sync, WAF, deploy, smoke                                                                              |
+| `neon-rehearsal.yml`    | `workflow_call` (deploy de produção); dispatch | branch efêmero do `teko-prod`, `drizzle-kit migrate`, extensões e exclusão do branch (environment `release-rehearsal`)                                                                                      |
+| `smoke.yml`             | `workflow_call`; dispatch                      | smoke canônico (`scripts/smoke.ts`), inputs `environment` e `expected-sha`, sem environment; o rollback fica no deploy                                                                                      |
+| `system-test.yml`       | `workflow_call`; dispatch; só `main`           | system test do staging (Playwright, `apps/web/system/`), environment `staging`, segredo `SYSTEM_TEST_PASSKEY`                                                                                               |
+| `release.yml`           | dispatch                                       | F7: tag `v*` pela App se o staging do SHA está verde (ADR 0038); F9: PR de release, `release-gate` e release imutável                                                                                       |
+| `ops.yml`               | cron diário, semanal e de 10 min               | cotas e CU-h, expiração de tokens, Grafana e modelos do Langfuse as code, `vercel-usage` (environment `ops`); `coverage-age` (`corpus-watch`); `weekly-maintenance` (`maintenance`); `prod-vuln-scan` na F8 |
+| `audit.yml`             | push no tronco, diário e todo deploy           | `pnpm audit` (raiz e CLIs isoladas) e osv-scanner                                                                                                                                                           |
+| `sonar.yml`             | `workflow_call` (`pr-gate.yml` e `ci.yml`)     | análise informativa do SonarQube Cloud                                                                                                                                                                      |
+| `corpus-eval-label.yml` | rótulo `corpus-eval` num PR do repositório     | dispara o `ingest.yml` em `eval-only` com o SHA do PR                                                                                                                                                       |
 
 ## Environments e segredos
 
-| Environment         | Ref permitido              | Proteção             | Segredos / vars                                                                                                                                                                                                                     |
-| ------------------- | -------------------------- | -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `staging`           | `main`                     | nenhuma              | `VERCEL_TOKEN` (90 dias), `VERCEL_AUTOMATION_BYPASS_SECRET`, vars `VERCEL_ORG_ID`/`VERCEL_PROJECT_ID` (`tekoia-staging`), `NEON_STAGING_MIGRATE_URL`, `NEON_API_KEY_STAGING`, `CF_ACCOUNT_ID`/`CF_AI_TOKEN`, passkey do system test |
-| `production`        | tag `v*`                   | revisor (mantenedor) | equivalentes de produção (`VERCEL_TOKEN` próprio, bypass, `VERCEL_PROJECT_ID` do `tekoia`), `NEON_PROD_MIGRATE_URL`                                                                                                                 |
-| `maintenance`       | `main`                     | nenhuma              | `NEON_PROD_APP_URL` e `NEON_STAGING_APP_URL` (`teko_app`)                                                                                                                                                                           |
-| `release-rehearsal` | tag `v*`                   | nenhuma              | `NEON_API_KEY_PROD` (project-scoped), `NEON_PROD_PROJECT_ID`                                                                                                                                                                        |
-| `evals`             | todas (forks sem segredos) | nenhuma              | `GEMINI_API_KEY_CI`, `GROQ_API_KEY_CI` (projeto Google de CI, sem billing)                                                                                                                                                          |
-| `corpus-watch`      | `main`                     | nenhuma              | `NEON_PROD_WATCH_URL` e `NEON_STAGING_WATCH_URL` (`teko_watch`)                                                                                                                                                                     |
-| `ops`               | `main`                     | nenhuma              | API keys do Neon, `GRAFANA_SA_TOKEN`, chaves de admin do Langfuse, `VERCEL_USAGE_TOKEN` (distinto dos de deploy), vars dos projetos e das expirações                                                                                |
+| Environment         | Ref permitido              | Proteção             | Segredos / vars                                                                                                                                                                                                                                                                                                                                                     |
+| ------------------- | -------------------------- | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `staging`           | `main`                     | nenhuma              | `VERCEL_TOKEN`, `VERCEL_AUTOMATION_BYPASS_SECRET`, vars `VERCEL_ORG_ID`/`VERCEL_PROJECT_ID` (`tekoia-staging`), `NEON_STAGING_MIGRATE_URL`, `NEON_API_KEY_STAGING`, `CF_ACCOUNT_ID`/`CF_AI_TOKEN`, `SYSTEM_TEST_PASSKEY`; PostHog: `POSTHOG_CLI_API_KEY` e vars `POSTHOG_CLI_PROJECT_ID`, `NEXT_PUBLIC_POSTHOG_ERRORS_KEY` e `POSTHOG_PROJECT_KEY` (`source-watch`) |
+| `production`        | tag `v*`                   | revisor (mantenedor) | equivalentes de produção (`VERCEL_TOKEN` próprio, bypass, `VERCEL_PROJECT_ID` do `tekoia`), `NEON_PROD_MIGRATE_URL`; PostHog: `POSTHOG_CLI_API_KEY` e vars `POSTHOG_CLI_PROJECT_ID`, `NEXT_PUBLIC_POSTHOG_ERRORS_KEY` e `NEXT_PUBLIC_POSTHOG_KEY`                                                                                                                   |
+| `maintenance`       | `main`                     | nenhuma              | `NEON_PROD_APP_URL` e `NEON_STAGING_APP_URL` (`teko_app`)                                                                                                                                                                                                                                                                                                           |
+| `release-rehearsal` | tag `v*`                   | nenhuma              | `NEON_API_KEY_PROD` (project-scoped), `NEON_PROD_PROJECT_ID`                                                                                                                                                                                                                                                                                                        |
+| `evals`             | todas (forks sem segredos) | nenhuma              | `GEMINI_API_KEY_CI`, `GROQ_API_KEY_CI` (projeto Google de CI, sem billing)                                                                                                                                                                                                                                                                                          |
+| `corpus-watch`      | `main`                     | nenhuma              | `NEON_PROD_WATCH_URL` e `NEON_STAGING_WATCH_URL` (`teko_watch`)                                                                                                                                                                                                                                                                                                     |
+| `ops`               | `main`                     | nenhuma              | API keys do Neon, `GRAFANA_SA_TOKEN`, chaves de admin do Langfuse, `VERCEL_USAGE_TOKEN` (distinto dos de deploy), vars dos projetos e das expirações                                                                                                                                                                                                                |
 
 - Os artefatos de ingestão usam o `GITHUB_TOKEN` com `contents: write` só nos jobs que gravam
   (ADR 0030); não há PAT de terceiros no environment `staging`.
@@ -153,7 +154,7 @@ não recebe nenhum segredo; [runbook](../runbooks/deploy.md)):
 3. `scripts/pack-vercel-output.ts`: tarball determinístico, sem `.vercel/.env*` nem
    `project.json`, gitleaks nele e sha256;
 4. SBOM (syft) e Grype; `actions/attest` (provenance e SBOM); o tarball sobe como artifact
-   (staging) ou asset do release (produção);
+   `vercel-output-<ambiente>` (30 dias no staging, 90 na produção); o asset do release entra na F9;
 5. no job `deploy`: sha256 e `gh attestation verify` do tarball antes de qualquer escrita, depois
    `drizzle-kit migrate` na URL direta, conferindo `extversion` e `pg_settings`
    (`.github/scripts/neon-extensions-check.sh`); na produção, o `promote-corpus` (`cli snapshot
@@ -187,8 +188,8 @@ arquivos).
 
 **Rollback.** `vercel promote` da deployment certa (a que estava no ar ou uma mais antiga). O
 `vercel rollback` escolhe a deployment de produção criada antes da atual, mesmo uma que nunca foi
-promovida, e por isso só entra quando não há deployment anterior conhecida. A âncora de longo prazo é o tarball atestado
-do release (`gh attestation verify` + `vercel deploy --prebuilt`). Env vars não voltam junto. O
+promovida, e por isso só entra quando não há deployment anterior conhecida. Até a F9, a âncora é o artifact atestado
+do run (90 dias; `gh attestation verify` + `vercel deploy --prebuilt`); depois, o tarball do release. Env vars não voltam junto. O
 corpus tem rollback próprio ([ingestão](ingestao-e-avaliacao.md#snapshot-promoção-e-rollback)).
 
 ### Smoke

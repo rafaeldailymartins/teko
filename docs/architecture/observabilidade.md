@@ -1,6 +1,6 @@
 # Observabilidade
 
-Chega na F6. Três destinos: Grafana Cloud (traces, logs, métricas e alertas), Langfuse Cloud
+Três destinos: Grafana Cloud (traces, logs, métricas e alertas), Langfuse Cloud
 (traces de LLM e custo por consulta) e PostHog (produto e Error Tracking, ADR 0037). Nada depende
 de timer de exportação: a instância da Vercel pausa entre requisições.
 
@@ -197,7 +197,7 @@ consentimento e não gravam nada no navegador.
   `NEXT_PUBLIC_POSTHOG_ERRORS_KEY` e `NEXT_PUBLIC_TEKO_RELEASE` no build.
 - **Source maps:** `.map` do web (`productionBrowserSourceMaps`) e da API (tsdown), chunk ids
   injetados offline por `scripts/sourcemaps.ts inject` (stack de CI e deploy) e enviados por
-  `scripts/sourcemaps.ts upload` no deploy da F7 (composite `.github/actions/posthog-sourcemaps`,
+  `scripts/sourcemaps.ts upload` no deploy (composite `.github/actions/posthog-sourcemaps`,
   com `POSTHOG_CLI_API_KEY` e `POSTHOG_CLI_PROJECT_ID`). O `posthog-cli` fica em
   `tools/posthog-cli`, com o binário conferido por sha256. Nenhum host serve os `.map`.
 - **CSP e Trusted Types:** `report-uri` e `report-to posthog` ao endpoint `/report/?token=<chave>`
@@ -280,12 +280,12 @@ Grafana e do Synthetic Monitoring por `scripts/grafana-apply.ts`, no job `grafan
   `teko_neon_compute_hours`, `teko_neon_cu_hours_ratio` e `teko_neon_data_transfer_ratio` por `project`,
   `teko_coverage_verified_age_days` por `family`, `teko_token_expiry_days` por `token` e
   `teko_ops_job_last_success_timestamp_seconds` por `ops_job`. O job `langfuse` (uma vez por dia)
-  emite `teko_langfuse_units_projected` e o próprio sucesso. O `vercel-usage` (F7, a cada 10 min,
+  emite `teko_langfuse_units_projected` e o próprio sucesso. O `vercel-usage` (a cada 10 min,
   janelas do `vercel metrics` acumuladas no cache do Actions) emite
   `teko_vercel_usage_ratio{resource}` (estimativa de 30 dias dos recursos de função) e o próprio
   sucesso; o `weekly-maintenance` (domingo)
   registra o sucesso pelo `weekly-maintenance-metrics`. Contrato da fonte que chega depois:
-  `teko_prod_vuln_findings{severity}` (`prod-vuln-scan`, F7).
+  `teko_prod_vuln_findings{severity}` (`prod-vuln-scan`, F8).
 - **Alertas por e-mail:** 5xx > 2% em 10 min; p95 de `POST /api/v1/questions` ou TTFT p95 > 3 s;
   429 por provedor > 20% em 15 min; `teko_quota_used_ratio` > 0,7; CU-h > 70% pró-rata;
   `teko_neon_data_transfer_ratio` > 0,5 e > 0,8 (transferência pública do Neon; a guarda do
@@ -303,14 +303,14 @@ Grafana e do Synthetic Monitoring por `scripts/grafana-apply.ts`, no job `grafan
 | Runbook                 | Situação | Conteúdo                                                                                                                                                      |
 | ----------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `neon-roles.md`         | existe   | criação dos roles `teko_app` e `teko_watch` e das URLs por environment                                                                                        |
-| `rollback-corpus.md`    | ADR 0031 | repromover um snapshot antigo como `corpus_version` nova                                                                                                      |
+| `rollback-corpus.md`    | existe   | repromover um snapshot antigo como `corpus_version` nova                                                                                                      |
 | `provider-outage.md`    | existe   | breaker e fallback; `LLM_KILL_SWITCH`; troca de modelos por env; 5xx, latência e embeddings fora do ar                                                        |
 | `quota-exhausted.md`    | existe   | qual cota estourou; reduzir tetos e amostragens por env                                                                                                       |
 | `neon-suspended.md`     | existe   | CU-h e transferência (achar o fluxo culpado); `LLM_KILL_SWITCH`; esperar o ciclo do Neon; projeto novo com o corpus pelo snapshot                             |
 | `ops-alerts.md`         | existe   | cobertura sem verificação, jobs do `ops.yml` sem sucesso, achado do `prod-vuln-scan`, check sintético falhando, recusa fora do normal                         |
 | `vercel-paused.md`      | existe   | diagnóstico; esperar os 30 dias com aviso no README e no status e **retomar à mão** (`vercel project resume` ou a API `unpause`); nunca Pro nem segunda conta |
-| `vercel-deploy.md`      | F7       | fluxo do deploy `--prebuilt`, WAF, Deployment Protection, opt-out de Model Training                                                                           |
+| `deploy.md`             | existe   | fluxo do deploy `--prebuilt`, release, redeploy e rotação de segredos                                                                                         |
 | `budget-kill-switch.md` | existe   | limiares 50/75/85/95%; `LLM_KILL_SWITCH` com redeploy; regra 1 do WAF; exercício no staging e volta pelo dispatch do `ops.yml`                                |
-| `release-rollback.md`   | F7       | `vercel rollback` + `promote`; redeploy do tarball do release com `gh attestation verify`                                                                     |
-| `secret-rotation.md`    | F7       | tokens da Vercel (90 dias) e bypass; Sensitive + redeploy; chaves de LLM                                                                                      |
+| `rollback.md`           | existe   | volta para a deployment anterior com `promote`                                                                                                                |
+| `system-test.md`        | existe   | system test do staging e a passkey de teste                                                                                                                   |
 | `quotas.md`             | existe   | RPD reais lidos no AI Studio e no Groq                                                                                                                        |

@@ -331,6 +331,39 @@ describe('POST /api/v1/questions/:id/stream', () => {
     expect(second.json()).toMatchObject({ code: 'stream_busy' })
   })
 
+  it('um stream por usuário: outra pergunta aceita antes espera o stream em andamento', async () => {
+    const { app } = await startApp()
+    const { cookie, userId } = await newUser()
+    const first = await acceptedId(app, cookie, `${GOYAZES} (fila 1)`)
+    const second = await acceptedId(app, cookie, `${GOYAZES} (fila 2)`)
+    const started = (interval: string) =>
+      owner.query(
+        `UPDATE app.questions SET status = 'streaming', stream_started_at = now() - $2::interval
+         WHERE id = $1 AND user_id = $3`,
+        [first, interval, userId],
+      )
+    await started('5 seconds')
+    const blocked = await streamOf(app, cookie, second)
+    expect(blocked.statusCode).toBe(409)
+    expect(blocked.json()).toMatchObject({ code: 'stream_busy' })
+    // A recusada continua pendente: abre quando o outro stream passa do teto (ou termina).
+    await started('5 minutes')
+    expect((await streamOf(app, cookie, second)).statusCode).toBe(200)
+  })
+
+  it('dois claims simultâneos do mesmo usuário: só um abre o stream', async () => {
+    const { app } = await startApp({ STREAM_MAX_SECONDS: '1' })
+    const { cookie } = await newUser()
+    const ids = [
+      await acceptedId(app, cookie, `${GOYAZES} (paralela 1) [[fault:slow]]`),
+      await acceptedId(app, cookie, `${GOYAZES} (paralela 2) [[fault:slow]]`),
+    ]
+    const statuses = await Promise.all(
+      ids.map(async (id) => (await streamOf(app, cookie, id)).statusCode),
+    )
+    expect(statuses.sort()).toEqual([200, 409])
+  })
+
   it('pergunta de outro usuário → 404', async () => {
     const { app } = await startApp()
     const alice = await newUser()

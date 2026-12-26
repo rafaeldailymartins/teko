@@ -50,20 +50,6 @@ function dateFromParts(day: string, month: string, year: string, pivot: number):
   }
 }
 
-/**
- * Converte o período inclusivo da fonte em meio-aberto: `[first, last + 1)`. `last: null` = em
- * vigor. Devolve `null` quando o período é vazio ou invertido (`last < first`).
- */
-export function inclusiveToHalfOpen(first: IsoDate, last: IsoDate | null): ValidityInterval | null {
-  if (last === null) {
-    return Object.freeze({ from: first, to: null })
-  }
-  if (last < first) {
-    return null
-  }
-  return Object.freeze({ from: first, to: addDays(last, 1) })
-}
-
 /** `effectiveFrom` anterior à data do ato alterador: efeito retroativo. */
 export function isRetroactive(effectiveFrom: IsoDate, actDate: IsoDate | null): boolean {
   return actDate !== null && effectiveFrom < actDate

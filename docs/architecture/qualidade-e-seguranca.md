@@ -31,12 +31,12 @@ pré-release (ADR 0032). Nenhum gate de PR pode ficar vermelho num merge: o `ci-
 | Sistema             | Playwright, projeto `playwright.system.config.ts` (`apps/web/system/`), passkey virtual    | após deploy de staging (`system-test.yml`)           | bloqueia o release (`staging-verified`)               |
 | Smoke               | `scripts/smoke.ts` (Node, sem dependências): URL única e domínio canônico                  | após cada deploy (`smoke.yml` no canônico)           | falha → rollback                                      |
 | Contrato            | OpenAPI × `uiMessageChunkSchema` × cliente gerado                                          | PR                                                   | verde                                                 |
-| Desempenho          | `sql-perf` (gate); Vitest bench e autocannon (informativos)                                | PR em `api`/`rag`                                    | plano de execução e teto relativo ao runner           |
-| Carga               | k6 na stack de CI: `smoke.ts` e `load.ts`                                                  | PR em `api` (smoke); pré-release (load)              | thresholds k6                                         |
+| Desempenho          | `sql-perf` (gate)                                                                          | PR em `api`/`rag`                                    | plano de execução e teto relativo ao runner           |
+| Carga               | k6 na stack de CI: `smoke.ts` e `load.ts` (F8)                                             | PR em `api` (smoke); pré-release (load)              | thresholds k6                                         |
 | Cobertura           | v8 por pacote, thresholds do Vitest                                                        | PR                                                   | thresholds abaixo                                     |
 | Mutação             | StrykerJS em `apps/api` e `packages/shared`                                                | nightly, só com commit novo desde o último run verde | break 70                                              |
 | Segurança           | ver o pipeline abaixo                                                                      | PR, push, agendado, deploy                           | ver o pipeline                                        |
-| Red team LLM        | promptfoo, plugins locais                                                                  | semanal, pré-release                                 | ASR ≤ 5%; 0% em extração, PII e policy                |
+| Red team LLM        | promptfoo, plugins locais (F8)                                                             | semanal, pré-release                                 | ASR ≤ 5%; 0% em extração, PII e policy                |
 | Usabilidade         | axe e teclado no e2e; rodada moderada                                                      | PR (automático); 1 rodada antes da v0.1.0            | axe zero; SUS registrado (meta ≥ 80 depois da v0.1.0) |
 
 **Cortados na revisão de 2026-11-12:** playwright-bdd gerado do OpenSpec (e o `spec-trace`),
@@ -95,20 +95,20 @@ lista de escopos de commit fica num só lugar, lido pelo `pr-title`; não há ho
 
 ## Segurança
 
-| Controle            | Ferramenta                                                                                                                                      | Gatilho                                | Gate                                                        |
-| ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------- | ----------------------------------------------------------- |
-| SAST                | CodeQL (`javascript-typescript`, `python`; `security-extended`)                                                                                 | PR, push, semanal                      | high bloqueia (ruleset)                                     |
-| Regras próprias     | Semgrep CE por digest, `.semgrep/teko.yml`                                                                                                      | PR                                     | `--error`                                                   |
-| Segredos            | secret scanning + push protection; gitleaks                                                                                                     | PR, pre-commit                         | qualquer achado                                             |
-| SCA no PR           | `dependency-review-action` (`fail-on-severity: low`, runtime, allowlist de licenças); `pnpm audit signatures`; Socket                           | PR                                     | qualquer achado                                             |
-| SCA fora do PR      | `pnpm audit --prod` + osv-scanner (`pnpm-lock.yaml`, `uv.lock`), no `audit.yml`                                                                 | push em `main`, diário, todo deploy    | job vermelho; no deploy, bloqueia                           |
-| Bundle de runtime   | Grype sobre o SBOM (syft) do `.vercel/output` e da imagem da stack de CI                                                                        | build, diário sobre produção e staging | high/critical bloqueiam o deploy e disparam hotfix em 24 h  |
-| SBOM e proveniência | `pnpm sbom` + syft; `actions/attest` (provenance no tarball, depois SBOM)                                                                       | deploy e release                       | `gh attestation verify` antes do `vercel deploy --prebuilt` |
-| Workflows           | SHAs pinados, `permissions: {}`, harden-runner (`audit` → `block`), `persist-credentials: false`, zizmor, actionlint; sem `pull_request_target` | PR                                     | bloqueia                                                    |
-| DAST                | ZAP baseline na stack de CI; ZAP baseline passivo semanal no staging                                                                            | nightly, semanal, pré-release          | high ou medium falha                                        |
-| Headers reais       | smoke (CSP, HSTS, nosniff, cookies, `no-store` em `/api`, sem `x-vercel-cache: HIT` em `/api`)                                                  | após deploy                            | rollback                                                    |
-| Artefato de deploy  | `scripts/pack-vercel-output.ts`: tarball determinístico sem `.vercel/.env*` nem `project.json`, gitleaks nele                                   | todo deploy                            | bloqueia                                                    |
-| Scorecard           | `scorecard-action` + bestpractices.dev                                                                                                          | push em `main`, semanal                | ≥ 7 (v0.1.0), ≥ 8 (v0.2.0)                                  |
+| Controle            | Ferramenta                                                                                                                                                                                           | Gatilho                                 | Gate                                                        |
+| ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------- | ----------------------------------------------------------- |
+| SAST                | CodeQL (`javascript-typescript`, `python`; `security-extended`)                                                                                                                                      | PR, push, semanal                       | high bloqueia (ruleset)                                     |
+| Regras próprias     | Semgrep CE por digest, `.semgrep/teko.yml`                                                                                                                                                           | PR                                      | `--error`                                                   |
+| Segredos            | secret scanning + push protection; gitleaks                                                                                                                                                          | PR, pre-commit                          | qualquer achado                                             |
+| SCA no PR           | `dependency-review-action` (`fail-on-severity: low`, runtime, allowlist de licenças); `pnpm audit signatures`; Socket                                                                                | PR                                      | qualquer achado                                             |
+| SCA fora do PR      | `pnpm audit --prod` + osv-scanner (`pnpm-lock.yaml`, `uv.lock`), no `audit.yml`                                                                                                                      | push em `main`, diário, todo deploy     | job vermelho; no deploy, bloqueia                           |
+| Bundle de runtime   | Grype sobre o SBOM (syft) do `.vercel/output`                                                                                                                                                        | build do deploy; varredura diária na F8 | high/critical bloqueiam o deploy e disparam hotfix em 24 h  |
+| SBOM e proveniência | syft; `actions/attest` (provenance no tarball, depois SBOM)                                                                                                                                          | deploy e release                        | `gh attestation verify` antes do `vercel deploy --prebuilt` |
+| Workflows           | SHAs pinados, `permissions: {}`, harden-runner (`block` nos que têm segredo de serviço ou publicam; `audit` nos demais), `persist-credentials: false`, zizmor, actionlint; sem `pull_request_target` | PR                                      | bloqueia                                                    |
+| DAST                | ZAP baseline na stack de CI; ZAP baseline passivo semanal no staging (F8)                                                                                                                            | nightly, semanal, pré-release           | high ou medium falha                                        |
+| Headers reais       | smoke (CSP, HSTS, nosniff, cookies, `no-store` em `/api`, sem `x-vercel-cache: HIT` em `/api`)                                                                                                       | após deploy                             | rollback                                                    |
+| Artefato de deploy  | `scripts/pack-vercel-output.ts`: tarball determinístico sem `.vercel/.env*` nem `project.json`, gitleaks nele                                                                                        | todo deploy                             | bloqueia                                                    |
+| Scorecard           | `scorecard-action` + bestpractices.dev                                                                                                                                                               | push em `main`, semanal                 | ≥ 7 (v0.1.0), ≥ 8 (v0.2.0)                                  |
 
 O CodeQL não analisa `actions` desde 2026-11-13: zizmor e actionlint cobrem os workflows. O ZAP API scan fica para depois da v0.1.0.
 
@@ -119,12 +119,12 @@ fetch externo só pelo `SafeFetcher`.
 **Política de vulnerabilidades em produção.**
 
 1. pnpm com `minimumReleaseAge: 10080`, `trustPolicy: no-downgrade`, `blockExoticSubdeps`,
-   `strictDepBuilds` e `allowBuilds` revisado; o CI falha se o SBOM listar menos de 100 pacotes.
+   `strictDepBuilds` e `allowBuilds` revisado.
 2. Security updates do Dependabot miram o branch padrão; `pnpm audit --fix` grava `overrides` quando
    preciso.
 3. **High e critical** no bundle ou no lockfile de produção disparam um release patch em até 24 h;
-   as demais severidades entram no próximo release. Exceções só em `osv-scanner.toml` e
-   `.grype.yaml`, com `reason`, prova de caminho não alcançável e `ignoreUntil` ≤ 30 dias.
+   as demais severidades entram no próximo release. Exceções só em `osv-scanner.toml`,
+   com `reason`, prova de caminho não alcançável e `ignoreUntil` de cerca de 30 dias.
 4. Runtime: Node 24.x gerenciado pela Vercel (o `process.version` vai para o OTel); o projeto
    controla o bundle, varrido pelo Grype.
 
@@ -175,7 +175,7 @@ fetch externo só pelo `SafeFetcher`.
   redigida. Detalhes no [`ropa.md`](../privacy/ropa.md).
 - **Vercel como operador:** opt-out de Model Training obrigatório (ADR 0004), pergunta crua nunca
   no stdout.
-- **DSR:** `GET /me/export` e `DELETE /me` (cascade no Postgres e `TraceErasurePort`; o PostHog
+- **DSR:** `GET /me/export` e `DELETE /me` (cascade no Postgres e `ErasurePort`; o PostHog
   não tem o que apagar, porque os eventos não se ligam à conta), SLA de 15 dias. Uma conversa sai sozinha por `DELETE /conversations/:id`
   (perguntas e feedback na hora; os contadores de uso ficam, e a cota não volta). Por causa do `cookieCache` do Better Auth, uma sessão
   revogada pode valer por até 5 min no cookie; as rotas de DSR leem a sessão do banco e a janela

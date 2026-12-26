@@ -89,7 +89,7 @@ const ZOD_COMPILERS_FACTORY = {
  *  6. checagem de `Origin` e `content-type` nos métodos que mudam estado em `/api/v1/*` (web e
  *     API na mesma origem, sem CORS, ADR 0029);
  *  7. rate limit com store compartilhado (só quando há store; ver `HttpOptions.rateLimit`);
- *  8. Better Auth (F4);
+ *  8. Better Auth;
  *  9. Swagger + Scalar em `/api/docs` (fora de produção);
  * 10. rotas (as de eval só com `APP_ENV=ci`);
  * 11. error handler RFC 9457 (registrado antes de tudo para valer em todos os escopos), que manda

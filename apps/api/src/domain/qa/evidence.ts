@@ -1,5 +1,4 @@
-import type { IsoDate, ValidityInterval } from '@teko/shared/vigencia'
-import { containsDate } from '@teko/shared/vigencia'
+import type { ValidityInterval } from '@teko/shared/vigencia'
 
 /**
  * Evidência devolvida pela busca híbrida: um chunk com a vigência da redação (`chunks.valid_during`)
@@ -33,11 +32,6 @@ export interface Evidence {
   readonly lexicalRank: number | null
   readonly semanticRank: number | null
   readonly referenceRank: number | null
-}
-
-/** Invariante da busca: toda evidência está em vigor na data de referência. */
-export function isValidAt(evidence: Evidence, date: IsoDate): boolean {
-  return containsDate(evidence.validity, date)
 }
 
 /** Maior RRF da lista (0 se vazia), comparado com `MIN_EVIDENCE_RRF` para recusar sem LLM. */

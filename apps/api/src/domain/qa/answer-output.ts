@@ -104,7 +104,3 @@ export function sanitizeAnswerMarkdown(text: string): string {
 export function renderAnswerMarkdown(text: string): string {
   return sanitizeAnswerMarkdown(toCitationLinks(sanitizeAnswerMarkdown(text)))
 }
-
-export function leaksCanary(text: string, canary: string): boolean {
-  return text.includes(canary)
-}

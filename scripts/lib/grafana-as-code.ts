@@ -63,7 +63,7 @@ export interface DashboardSpec {
   readonly panels: readonly PanelSpec[]
 }
 
-/** De onde vem a métrica da regra: só `api`, `ops` e `synthetic` existem na F6. */
+/** De onde vem a métrica da regra: `f7` são os jobs de uso da Vercel e de vulnerabilidades. */
 type AlertSource = 'api' | 'ops' | 'synthetic' | 'langfuse' | 'f7'
 
 export interface AlertRuleSpec {
@@ -146,7 +146,7 @@ export const KNOWN_METRICS: ReadonlySet<string> = new Set([
   'teko_coverage_verified_age_days',
   'teko_token_expiry_days',
   'teko_ops_job_last_success_timestamp_seconds',
-  // Langfuse (mudança add-llm-tracing-langfuse) e F7 (vercel-usage, prod-vuln-scan)
+  // Langfuse, vercel-usage e prod-vuln-scan (F8)
   'teko_langfuse_units_projected',
   'teko_vercel_usage_ratio',
   'teko_prod_vuln_findings',
@@ -253,7 +253,7 @@ export type RunbookIndex = ReadonlyMap<string, ReadonlySet<string> | null>
 
 /**
  * Runbooks aceitos nos links: os que existem em `docs/runbooks/` (com as âncoras explícitas, que
- * não dependem de como o GitHub gera o slug de títulos com acento) e os previstos (F7) na tabela
+ * não dependem de como o GitHub gera o slug de títulos com acento) e os previstos na tabela
  * "Runbooks" de `docs/architecture/observabilidade.md`.
  */
 export function knownRunbooks(repoRoot: string): RunbookIndex {

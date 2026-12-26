@@ -66,7 +66,7 @@ data do run em `America/Sao_Paulo`.
 
 #### Scenario: Banco ainda sem o schema corpus
 
-- **WHEN** o banco de produção ainda não recebeu a primeira promoção do corpus e o `UPDATE` falha com SQLSTATE `42P01` ou `3F000`
+- **WHEN** um dos bancos não tem o schema `corpus` e o `UPDATE` falha com SQLSTATE `42P01` ou `3F000`
 - **THEN** o `mark-coverage` registra um aviso para esse banco, marca os demais e não reprova o job; qualquer outro erro reprova o job com a causa do Postgres no log
 
 ### Requirement: Lacuna a partir da data de efeito

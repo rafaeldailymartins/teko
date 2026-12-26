@@ -26,11 +26,11 @@ sem tráfego novo:
 
 Os valores são preenchidos pelo mantenedor na conta real; "—" é ainda não lido.
 
-| Provedor | Modelo (env)                                     | RPM | RPD | TPM | Lido em |
-| -------- | ------------------------------------------------ | --- | --- | --- | ------- |
-| Gemini   | `GEMINI_MODEL_PRIMARY` (`gemini-3.5-flash-lite`) | —   | —   | —   | —       |
-| Gemini   | `GEMINI_MODEL_FALLBACK` (`gemini-3.6-flash`)     | —   | —   | —   | —       |
-| Groq     | `GROQ_MODEL` (`openai/gpt-oss-120b`)             | —   | —   | —   | —       |
+| Provedor | Modelo (env)                                     | RPM | RPD | TPM   | Lido em    |
+| -------- | ------------------------------------------------ | --- | --- | ----- | ---------- |
+| Gemini   | `GEMINI_MODEL_PRIMARY` (`gemini-3.5-flash-lite`) | —   | —   | —     | —          |
+| Gemini   | `GEMINI_MODEL_FALLBACK` (`gemini-3.6-flash`)     | 5   | 20  | —     | 2026-11-14 |
+| Groq     | `GROQ_MODEL` (`openai/gpt-oss-120b`)             | —   | —   | 8.000 | 2026-11-14 |
 
 ## Outras cotas conferidas à mão
 

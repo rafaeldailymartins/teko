@@ -1,14 +1,11 @@
 # Gate único de PR. O check obrigatório dos rulesets é o job `ci-gate`.
 #
 # Todos os workflows chamados rodam SEMPRE: o filtro de caminhos é feito por dentro, a partir do
-# job `affected`, e os jobs não afetados terminam como `skipped`. Cada workflow entra aqui na fase
-# que o cria (ver "CI/CD, Git Flow e ambientes > Workflows" no plano):
-#   - F1: ci.yml, security.yml (este arquivo)
-#   - F2: perf.yml (perfil `pr`: sql-perf). O mutation.yml saiu do PR (ADR 0032): só noturno.
-#   - F4: e2e.yml (stack de CI; o job só roda com web ou api afetados).
-#   - evals.yml (perfil `pr`, se llm afetado) entra na F8. Ao adicionar um deles: (1) novo job com `uses:` e `with: { affected: ... }`;
-#     (2) incluí-lo em `needs` do `ci-gate`; (3) se o job inteiro puder ser pulado por um `if:`,
-#     incluí-lo em `allowed-skips`.
+# job `affected`, e os jobs não afetados terminam como `skipped`. A lista de workflows
+# está em docs/architecture/ci-cd-e-ambientes.md; o mutation.yml só roda à noite (ADR 0032), e o
+# evals.yml (perfil `pr`, se llm afetado) entra na F8. Ao adicionar um: (1) novo job com `uses:` e
+# `with: { affected: ... }`; (2) incluí-lo em `needs` do `ci-gate`; (3) se o job inteiro puder ser
+# pulado por um `if:`, incluí-lo em `allowed-skips`.
 name: PR gate
 
 on:

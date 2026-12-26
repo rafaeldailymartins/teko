@@ -61,6 +61,16 @@ cache SHALL ser gravados antes do `finish`.
 - **WHEN** o stream de uma pergunta já foi aberto e o cliente pede outro
 - **THEN** a API responde 409 `stream_busy`
 
+### Requirement: Um stream por usuário
+
+O claim MUST recusar com 409 `stream_busy`, sem mudar a pergunta, enquanto outra pergunta do mesmo
+usuário estiver em stream.
+
+#### Scenario: Duas perguntas do mesmo usuário
+
+- **WHEN** duas perguntas foram aceitas e o cliente abre o stream da segunda com o da primeira em andamento
+- **THEN** a segunda recebe 409 `stream_busy`, continua `pending` e pode ser aberta quando a primeira terminar
+
 ### Requirement: Teto, desconexão e falhas do stream
 
 O stream MUST ter teto próprio de `min(STREAM_MAX_SECONDS, prazo − agora − 20 s)`; estourado, SHALL

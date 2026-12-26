@@ -75,5 +75,5 @@ chave.
   da ADR 0034). Agora: cota diária (`quotaId` com `PerDay`) abre até a meia-noite do Pacífico; outro 429
   abre pelo `retry-after` ou pelo `retryDelay` e, sem nenhum dos dois, por 60 s.
 - **Projetos separados:** as chaves do Gemini do staging e da produção devem vir de projetos
-  diferentes do Google Cloud, para o staging não gastar a cota da produção (pendência do
-  mantenedor para a F7).
+  diferentes do Google Cloud, para o staging não gastar a cota da produção (feito em
+  2026-11-17).

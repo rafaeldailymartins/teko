@@ -5,9 +5,7 @@ import { Family } from './family.ts'
 import {
   buildStableKey,
   InvalidStableKeyError,
-  isSameOrDescendant,
   isStableKey,
-  parentStableKey,
   parseStableKey,
   STABLE_KEY_MAX_LENGTH,
   type StableKeySegment,
@@ -87,7 +85,7 @@ describe('parseStableKey', () => {
   })
 })
 
-describe('buildStableKey, parentStableKey e isSameOrDescendant', () => {
+describe('buildStableKey', () => {
   it('monta a chave com o prefixo da jurisdição da família', () => {
     expect(
       buildStableKey(Family.Rcte, [
@@ -101,19 +99,6 @@ describe('buildStableKey, parentStableKey e isSameOrDescendant', () => {
     expect(() => buildStableKey(Family.Rcte, [{ kind: 'art', value: 'x' }])).toThrow(
       InvalidStableKeyError,
     )
-  })
-
-  it('o pai tira o último segmento; o primeiro nível não tem pai', () => {
-    expect(parentStableKey('go:rcte:art:76:par:6:inc:II')).toBe('go:rcte:art:76:par:6')
-    expect(parentStableKey('go:rcte:art:76:par:6')).toBe('go:rcte:art:76')
-    expect(parentStableKey('go:rcte:art:76')).toBeNull()
-  })
-
-  it('descendente é a própria chave ou um prefixo de segmentos completos', () => {
-    expect(isSameOrDescendant('go:rcte:art:76', 'go:rcte:art:76')).toBe(true)
-    expect(isSameOrDescendant('go:rcte:art:76:par:6', 'go:rcte:art:76')).toBe(true)
-    expect(isSameOrDescendant('go:rcte:art:760', 'go:rcte:art:76')).toBe(false)
-    expect(isSameOrDescendant('go:rcte:art:7', 'go:rcte:art:76')).toBe(false)
   })
 })
 
@@ -135,15 +120,5 @@ describe('propriedades', () => {
     expect(parsed.family).toBe(family)
     expect(parsed.segments).toEqual(segments)
     expect(buildStableKey(parsed.family, parsed.segments)).toBe(key)
-  })
-
-  test.prop([
-    fc.constantFrom(Family.Rcte, Family.Cte),
-    fc.array(segmentArb, { minLength: 2, maxLength: 5 }),
-  ])('toda chave é descendente do pai', (family, segments) => {
-    const key = buildStableKey(family, segments)
-    const parent = parentStableKey(key)
-    expect(parent).not.toBeNull()
-    expect(isSameOrDescendant(key, parent ?? '')).toBe(true)
   })
 })

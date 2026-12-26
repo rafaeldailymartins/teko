@@ -116,8 +116,8 @@ export async function runCoverageMark(
       }
     } catch (error) {
       if (isMissingCorpusSchema(error)) {
-        // A produção só recebe o schema `corpus` na primeira promoção (F7); até lá não há o que
-        // marcar. Aviso no resumo do Actions, sem reprovar o job.
+        // Banco novo só recebe o schema `corpus` na primeira migração; até lá não há o que marcar.
+        // Aviso no resumo do Actions, sem reprovar o job.
         log(
           `::warning title=coverage-mark::${target.name}: sem o schema corpus (banco ainda não ` +
             'migrado), nada a marcar',

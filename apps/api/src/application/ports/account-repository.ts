@@ -37,7 +37,7 @@ export interface AccountRepository {
   delete(userId: string): Promise<boolean>
 }
 
-/** Apagamento nos sistemas de terceiros (PostHog e Langfuse, a partir da F6). */
+/** Apagamento nos sistemas de terceiros (hoje, só o Langfuse). */
 export interface ErasurePort {
   readonly name: string
   eraseUser(userId: string): Promise<void>

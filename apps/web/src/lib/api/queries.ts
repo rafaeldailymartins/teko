@@ -127,11 +127,24 @@ export function conversationsQuery() {
 }
 
 /**
+ * Descarta o histórico em cache da conversa: uma pergunta nova o deixa incompleto, e a conversa
+ * reaberta precisa lê-lo de novo.
+ */
+export function dropHistory(client: QueryClient, conversationId: string): void {
+  client.removeQueries({ queryKey: historyQuery(conversationId).queryKey, exact: true })
+}
+
+/**
  * Depois de cada pergunta (respondida, recusada, com erro ou parada: a API já a gravou), a lista
  * de conversas ganha a conversa nova ou sobe a atual, e a cota do dia muda. Sem isso, o painel de
- * histórico só mostraria a pergunta depois de recarregar a página.
+ * histórico só mostraria a pergunta depois de recarregar a página. O histórico da própria conversa
+ * sai do cache.
  */
-export async function refreshAfterQuestion(client: QueryClient): Promise<void> {
+export async function refreshAfterQuestion(
+  client: QueryClient,
+  conversationId: string,
+): Promise<void> {
+  dropHistory(client, conversationId)
   await Promise.all([
     client.invalidateQueries({ queryKey: conversationsQuery().queryKey }),
     client.invalidateQueries({ queryKey: quotaQuery().queryKey }),
@@ -154,9 +167,9 @@ function isQuestionOf(query: Query, conversationId: string, ids: ReadonlySet<str
  * certa. A cota não muda: excluir não devolve perguntas.
  */
 export async function forgetConversation(client: QueryClient, conversationId: string) {
-  const historyKey = historyQuery(conversationId).queryKey
-  const ids = new Set(client.getQueryData(historyKey)?.items.map((item) => item.id) ?? [])
-  client.removeQueries({ queryKey: historyKey, exact: true })
+  const history = client.getQueryData(historyQuery(conversationId).queryKey)
+  const ids = new Set(history?.items.map((item) => item.id) ?? [])
+  dropHistory(client, conversationId)
   client.removeQueries({ predicate: (query) => isQuestionOf(query, conversationId, ids) })
   const listKey = conversationsQuery().queryKey
   client.setQueryData(listKey, (data) =>

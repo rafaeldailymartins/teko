@@ -207,7 +207,7 @@
       "severity": "warning",
       "runbook": "budget-kill-switch.md",
       "summary": "{{ $labels.resource }} em {{ humanizePercentage $value }} da cota do Hobby (30 dias)",
-      "description": "Primeiro limiar da guarda de uso (50%). Fonte: job vercel-usage do ops.yml (F7).",
+      "description": "Primeiro limiar da guarda de uso (50%). Fonte: job vercel-usage do ops.yml.",
       "source": "f7",
       "rangeSeconds": 172800
     },
@@ -222,7 +222,7 @@
       "severity": "critical",
       "runbook": "budget-kill-switch.md",
       "summary": "{{ $labels.resource }} em {{ humanizePercentage $value }} da cota do Hobby (30 dias)",
-      "description": "Segundo limiar (75%); o kill switch de geração entra em 85%. Fonte: job vercel-usage do ops.yml (F7).",
+      "description": "Segundo limiar (75%); o kill switch de geração entra em 85%. Fonte: job vercel-usage do ops.yml.",
       "source": "f7",
       "rangeSeconds": 172800
     },
@@ -252,7 +252,7 @@
       "severity": "critical",
       "runbook": "ops-alerts.md#prod-vuln-scan",
       "summary": "{{ $value }} achado(s) {{ $labels.severity }} nas dependências de produção",
-      "description": "Fonte: job prod-vuln-scan do ops.yml (F7), que também dispara o release patch.",
+      "description": "Fonte: job prod-vuln-scan do ops.yml (F8, ainda não existe), que também vai disparar o release patch.",
       "source": "f7",
       "rangeSeconds": 172800
     },
@@ -265,7 +265,7 @@
       "threshold": 30,
       "for": "0s",
       "severity": "warning",
-      "runbook": "secret-rotation.md",
+      "runbook": "deploy.md#rotacao-de-segredos",
       "summary": "{{ $labels.token }} vence em {{ $value }} dias",
       "description": "Datas da variável TOKEN_EXPIRY_DATES do environment ops (os tokens da Vercel duram 90 dias).",
       "source": "ops",

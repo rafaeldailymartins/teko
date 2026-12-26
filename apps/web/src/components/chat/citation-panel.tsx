@@ -42,19 +42,24 @@ export function CitationPanel({ selection, onStep }: CitationPanelProps) {
   const intervalText = useIntervalText()
   const titleId = useId()
   const [today] = useState<IsoDate>(() => isoDateInTimeZone(new Date()))
-  const [copied, setCopied] = useState(false)
+  const [copiedKey, setCopiedKey] = useState<string | null>(null)
   const report = useMutation({ mutationFn: submitFeedback })
   const citation = selectedCitation(selection)
 
   if (citation === null) return null
   const { questionId } = selection
   const total = selection.citations.length
+  // O painel continua montado ao trocar de citação: "copiado" e "reportado" valem só para a citação
+  // e a resposta em que aconteceram.
+  const citationKey = `${questionId ?? ''}|${citation.id}`
+  const copied = copiedKey === citationKey
+  const reported = report.isSuccess && report.variables.questionId === questionId
 
   async function copy(): Promise<void> {
     if (citation === null) return
     const validity = t('validity', { range: intervalText(citation.validity) })
     await navigator.clipboard?.writeText(citationReference(citation, validity))
-    setCopied(true)
+    setCopiedKey(citationKey)
   }
 
   return (
@@ -149,7 +154,7 @@ export function CitationPanel({ selection, onStep }: CitationPanelProps) {
             variant="ghost"
             size="sm"
             className="justify-start"
-            disabled={report.isPending || report.isSuccess}
+            disabled={report.isPending || reported}
             onClick={() =>
               report.mutate({
                 questionId,
@@ -164,7 +169,7 @@ export function CitationPanel({ selection, onStep }: CitationPanelProps) {
         )}
       </div>
       <p role="status" className="text-muted-foreground text-sm empty:hidden">
-        {report.isSuccess ? t('reported') : copied ? t('copied') : ''}
+        {reported ? t('reported') : copied ? t('copied') : ''}
       </p>
 
       {/* A chave zera o "O que mudou" aberto ao trocar de citação com `[`/`]`. */}

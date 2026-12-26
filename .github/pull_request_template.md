@@ -10,7 +10,7 @@ O título do PR vira a mensagem do squash: use Conventional Commits, por exemplo
 
 ## Mudança OpenSpec
 
-<!-- Ex.: openspec/changes/add-validity-domain. Use "n/a" só para chore/ci/docs sem efeito em spec. -->
+<!-- Ex.: openspec/changes/add-validity-domain. Use "n/a" quando nenhum requisito de openspec/specs/ muda. -->
 
 ## Como foi verificado
 

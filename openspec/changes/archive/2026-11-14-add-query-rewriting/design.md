@@ -3,7 +3,7 @@
 ## Context
 
 A busca (ADR 0010, 0027) usa a pergunta como veio. O `corpus-eval` de 2026-11-14
-([registro](../../../docs/evals/mrr-f4-2026-11-14.md)) mostrou que tradução automática (`m2m100`)
+([registro](../../../../docs/evals/mrr-f4-2026-11-14.md)) mostrou que tradução automática (`m2m100`)
 e contexto do pai no léxico não fecham o vão de vocabulário.
 
 ## Decisions

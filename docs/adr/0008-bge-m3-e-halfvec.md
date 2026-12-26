@@ -10,7 +10,7 @@ decision-makers: Rafael Daily Santos Martins
 ## Contexto e problema
 
 A busca híbrida (ADR 0010) precisa de um braço semântico em português, com perguntas também em
-inglês, sobre um corpus de dezenas de milhares de chunks, dentro do Neon Free (0,5 GB por projeto)
+inglês, sobre um corpus de dezenas de milhares de chunks, dentro do Neon Free (1 GB por projeto)
 e sem serviço pago. O uso já está descrito nas ADRs 0010 (busca) e 0027 (reranker); falta registrar
 a escolha do modelo e do formato de armazenamento.
 

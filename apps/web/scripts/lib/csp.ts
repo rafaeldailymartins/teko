@@ -20,7 +20,7 @@ export const HEADERS_MANIFEST_FILE = '.teko-headers.json'
  */
 export const MAX_CSP_BYTES = 6 * 1024
 
-/** Trusted Types em observação até a v0.1.0 (enforce depois de 14 dias sem violação no staging). */
+/** Trusted Types em observação (report-only) até a v0.2.0 (enforce depois de 14 dias sem violação no staging). */
 export const TRUSTED_TYPES_REPORT_ONLY = "require-trusted-types-for 'script'"
 
 /**

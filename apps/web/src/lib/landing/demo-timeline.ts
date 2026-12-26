@@ -168,8 +168,3 @@ export function buildDemoSteps(
 export function finalStepIndex(steps: readonly DemoStep[]): number {
   return Math.max(0, steps.length - 2)
 }
-
-/** Duração de uma volta inteira do roteiro, em milissegundos. */
-export function loopDuration(steps: readonly DemoStep[]): number {
-  return steps.reduce((total, step) => total + step.hold, 0)
-}

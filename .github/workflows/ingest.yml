@@ -1,5 +1,4 @@
-# Ingestão do corpus no staging (plano: "Ingestão, vigência e avaliação"; mudanças OpenSpec
-# add-embedding-pipeline e add-docling-pdf-extraction).
+# Ingestão do corpus no staging (docs/architecture/ingestao-e-avaliacao.md).
 #
 #   neon-transfer (staging) → discover (staging) → docling-models → extract (matriz, sem segredos)
 #     → load (staging) → corpus-eval (staging) → lock-pr (App teko-release-bot) → summary
@@ -20,8 +19,8 @@
 #   corpus/sources.yaml e grava `<out>/plan.json` + `<out>/extract-matrix.json` (os PDFs/XLSX sem
 #   `docling.json` no store corpus-docling, já divididos por `page_range`). Os arquivos seguem como
 #   o artifact `ingest-downloads`.
-# - docling-models: garante o cache dos modelos do Docling (`docling-<hash do uv.lock>`); é o único
-#   job que grava o cache, para os itens da matriz não disputarem o save.
+# - docling-models: garante o cache dos modelos do Docling (`docling-<hash do uv.lock>-layout-tableformer`);
+#   é o único job que grava o cache, para os itens da matriz não disputarem o save.
 # - extract: um job por item, `teko-ingest convert` (tools/ingest) → artifact
 #   `docling-<sha256>[-p<início>-<fim>]`. Sem segredos e sem environment; HF_HUB_OFFLINE garante
 #   que o Docling só usa os modelos do cache.
@@ -31,7 +30,7 @@
 #   orçamento de neurons do dia acabou: o job termina verde com status `budget_exhausted` e o
 #   próximo run retoma pelo embedding_cache.
 # - corpus-eval: retrieval evals (promptfoo, provider in-process) contra o staging, com embeddings
-#   e reranker reais do Workers AI e o role teko_app, nos conjuntos dev e holdout do golden. O
+#   e reranker reais do Workers AI e o role teko_app, nos conjuntos dev, holdout e ajuste. O
 #   registro (`corpus.eval.json`, métricas com intervalo de confiança e a corpus_version) vai para
 #   o artifact `corpus-eval`.
 # - corpus-eval-history: grava o registro no histórico (store eval-artifacts, GitHub Releases).

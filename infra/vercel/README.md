@@ -9,12 +9,12 @@ plataforma: o mesmo `apps/api/src/server.ts` roda na Vercel, na stack de CI e no
 
 Este diretório guarda o que é versionável da configuração:
 
-| Arquivo               | Conteúdo                                                                                  |
-| --------------------- | ----------------------------------------------------------------------------------------- |
-| `firewall-rules.json` | As 3 regras custom do WAF por projeto (payloads de `vercel firewall rules add --data`)    |
-| `env.production.json` | Env vars do `tekoia`: valores Config e só os **nomes** das Sensitive                      |
-| `env.staging.json`    | O mesmo para o `tekoia-staging`                                                           |
-| `README.md`           | Este checklist (aplicado na F0, reconferido à mão todo mês no relatório do `ops.yml`, F6) |
+| Arquivo               | Conteúdo                                                                               |
+| --------------------- | -------------------------------------------------------------------------------------- |
+| `firewall-rules.json` | As 3 regras custom do WAF por projeto (payloads de `vercel firewall rules add --data`) |
+| `env.production.json` | Env vars do `tekoia`: valores Config e só os **nomes** das Sensitive                   |
+| `env.staging.json`    | O mesmo para o `tekoia-staging`                                                        |
+| `README.md`           | Este checklist (aplicado na F0, reconferido à mão todo mês)                            |
 
 A configuração do projeto que vive no repositório fica em `apps/api/vercel.json` e
 `apps/api/.vercelignore`.
@@ -33,28 +33,6 @@ A configuração do projeto que vive no repositório fica em `apps/api/vercel.js
   terceiros.
 - Os dois ficam no time Hobby pessoal. Staging é um **projeto à parte**, não um Preview: cada
   projeto só recebe deploys `--prod`, e todas as env vars vão no ambiente Production do projeto.
-- Postura não comercial (Hobby): o Tekó é gratuito e MIT, sem anúncios, afiliados, patrocínio
-  exibido ou plano pago. Um link de doação é permitido (ADR 0004).
-
-## Mesma origem (ADR 0029): ações manuais do mantenedor
-
-- [x] (feito em 2026-11-13: no staging saiu o `NETLIFY_PROXY_JWS_SECRET`, o `WEB_ORIGIN` virou o
-  canônico e entrou o `RERANKER_PROVIDER`; a produção ganhou `WEB_ORIGIN` e `RERANKER_PROVIDER`;
-  `TICKET_SIGNING_KEY` e `STREAM_ORIGIN` não existiam) Nos dois projetos, apagar as env vars que saíram: Sensitive `NETLIFY_PROXY_JWS_SECRET` e
-  `TICKET_SIGNING_KEY` (se gravadas) e Config `STREAM_ORIGIN`; trocar `WEB_ORIGIN` pelo domínio
-  canônico; gravar `RERANKER_PROVIDER=workers-ai`; manter `FUNCTION_MAX_DURATION_S=120`, agora
-  obrigatória com `RUNTIME_TARGET=vercel`. Exemplo (staging):
-  `vercel env rm NETLIFY_PROXY_JWS_SECRET production --yes`,
-  `vercel env rm WEB_ORIGIN production --yes` e
-  `printf 'https://tekoia-staging.vercel.app' | vercel env add WEB_ORIGIN production`.
-- [ ] Netlify: apagar o site `tekoia` (feito em 2026-11-13) e revogar o PAT. A migração dos artefatos terminou em
-  2026-11-13 (etapa C2 da ADR 0030), então também saem o segredo `NETLIFY_AUTH_TOKEN` e a variável
-  `NETLIFY_SITE_ID` do environment `staging` do GitHub:
-  `gh secret delete NETLIFY_AUTH_TOKEN --env staging` e
-  `gh variable delete NETLIFY_SITE_ID --env staging` (feito em 2026-11-13).
-- [x] WAF: as 3 regras de `firewall-rules.json` aplicadas nos dois projetos em 2026-11-13 (API
-  `PATCH /v1/security/firewall/config`, action `rules.insert`). Conferido: `/healthz` 200,
-  `/api/xyz` 403 e `POST /` 403.
 - Postura não comercial (Hobby): o Tekó é gratuito e MIT, sem anúncios, afiliados, patrocínio
   exibido ou plano pago. Um link de doação é permitido (ADR 0004).
 
@@ -121,8 +99,8 @@ sem nenhuma API key e nenhum cartão em Billing Information.
 - [x] As 3 regras custom de cada projeto, ativas: (1) negar `/api/*` fora dos prefixos conhecidos
   (o estático passa), (2) negar métodos diferentes de GET e HEAD fora de `/api/*` e `/healthz`,
   (3) rate limit de 10 `POST` por IP em 60 s no stream (a única de rate limit do Hobby).
-- [x] Nenhuma regra com `challenge`; Attack Challenge Mode só como último recurso, pelo runbook
-  `vercel-paused.md` (o navegador resolve o desafio, mas monitores e o smoke não).
+- [x] Nenhuma regra com `challenge`; Attack Challenge Mode só como último recurso, ligado à
+  mão no dashboard (o navegador resolve o desafio, mas monitores e o smoke não).
 - [x] Aplicação: `scripts/vercel-firewall.ts --env <ambiente>` a cada deploy (`deploy.yml`, F7),
   pela API REST de firewall, comparando por nome e escrevendo só o que difere; o smoke confere o
   efeito (`GET /api/qualquer-coisa` → 403).
@@ -144,7 +122,7 @@ sem nenhuma API key e nenhum cartão em Billing Information.
 - [x] AI Gateway, integrações do marketplace e Vercel Cron desligados (todo agendamento fica no
   Actions).
 - [x] Nenhum cartão cadastrado. Estourar uma cota do Hobby bloqueia o recurso por cerca de 30 dias
-  (503 `DEPLOYMENT_PAUSED`); não há plataforma reserva (ADR 0039).
+  (503 `DEPLOYMENT_PAUSED` ou 402 `DEPLOYMENT_DISABLED`); não há plataforma reserva (ADR 0039).
 
 ## Variáveis de ambiente
 
@@ -179,8 +157,8 @@ esse projeto com `--frozen-lockfile` e chamam o binário dele. No app, o único 
 `@vercel/functions` 3.7.6 (a última versão com proveniência), confinado a
 `apps/api/src/adapters/out/platform/vercel` pelo dependency-cruiser.
 
-Fluxo do `.github/workflows/deploy.yml` (push em `main` → `tekoia-staging`; tag `v*`, criada pelo
-`release.yml` → `tekoia`), com `VERCEL_TOKEN`, `VERCEL_ORG_ID` e `VERCEL_PROJECT_ID` do environment
+Fluxo do `.github/workflows/deploy.yml` (push em `main` que muda o runtime ou o pipeline →
+`tekoia-staging`; tag `v*`, criada pelo `release.yml` → `tekoia`), com `VERCEL_TOKEN`, `VERCEL_ORG_ID` e `VERCEL_PROJECT_ID` do environment
 do GitHub. Passo a passo, falhas e rotação no [runbook de deploy](../../docs/runbooks/deploy.md);
 rollback no [runbook de rollback](../../docs/runbooks/rollback.md). O job `build` não recebe nenhum
 segredo; o job `deploy` verifica o tarball antes de qualquer escrita:
@@ -209,15 +187,17 @@ segredo; o job `deploy` verifica o tarball antes de qualquer escrita:
    efêmero do `teko-prod`);
 6. no job `deploy`: sha256 e `gh attestation verify` do tarball (assinado pelo `deploy.yml`, para o
    commit), depois as migrações (`drizzle-kit migrate` na URL direta do owner, com a checagem de
-   extensões e `pg_settings`; a primeira de produção roda aqui, depois dos roles do runbook
-   [`neon-roles.md`](../../docs/runbooks/neon-roles.md); o staging já foi migrado pelo `ingest.yml`);
+   extensões e `pg_settings`; os roles vêm do runbook
+   [`neon-roles.md`](../../docs/runbooks/neon-roles.md)) e, na produção, o `promote-corpus`
+   (`cli snapshot promote --lock`);
 7. `scripts/vercel-env-sync.ts`, `scripts/vercel-firewall.ts` e o upload dos source maps ao PostHog;
 8. extração e `vercel deploy --prebuilt --prod --skip-domain --archive=tgz --meta
    artifactSha256=<sha256> --meta gitSha=$GITHUB_SHA`;
 9. smoke da URL única com o bypass de automação (`.github/scripts/deploy-smoke.sh`, que chama o
    `scripts/smoke.ts`);
 10. `vercel promote <url>` e o smoke do domínio canônico (no staging, depois o system test); falha
-    depois do promote → `vercel rollback`.
+    depois do promote → `vercel promote` da deployment anterior (`vercel rollback` se não houver uma
+    conhecida).
 
 O `.vercel/` gerado no CI fica no `.gitignore` e nunca entra em artifact ou release além do
 tarball filtrado.
@@ -239,63 +219,9 @@ O builder zero-config do Fastify não é usado (ADR 0017): no spike F1 (b) ele c
   Por isso o `server.ts` aguarda o boot no topo do módulo, mas não aguarda o `listen` (o teste
   `apps/api/test/integration/server.test.ts` reproduz esse protocolo).
 
-## Pendências que dependem de tokens (spikes F1 (b) e (c))
+## Risco residual
 
-Registro histórico dos spikes. O proxy da Netlify, o `x-nf-sign` e o ticket do stream saíram com a
-ADR 0029; os nomes `teko-api*` abaixo são os de antes da renomeação.
-
-O `spike-api-vercel.yml` (removido em 2026-11-12, ADR 0032) rodava no environment `staging` do GitHub. Itens marcados têm resultado
-registrado; o resto continua aberto:
-
-- [x] zero-config detecta `src/server.ts` no monorepo pnpm com Root Directory `apps/api` e resolve
-  `@teko/shared` em `.ts` e os subpath imports? **Não** (run 42980171686): o `server.js` gerado
-  importa `./composition-root.ts` e a Function cai com `ERR_MODULE_NOT_FOUND` (HTTP 500
-  `FUNCTION_INVOCATION_FAILED`). Adotado o fallback do Build Output API a partir do bundle do
-  tsdown (ADR 0017);
-- [x] Install/Build Command: sem efeito, porque a Vercel não constrói mais nada (no run
-  42980171686, o `vercel build` reaproveitou a instalação do CI: "Done in 2ms using pnpm
-  v12.18.0");
-- [x] `engines.node` 24.x efetivo, `VERCEL_REGION=gru1` em runtime e o nome da Function: **sim**
-  (run 42987608534). O `/healthz` responde 200 com `env: staging`, o que só acontece com as travas
-  de boot de Node `v24.*` e `VERCEL_REGION=gru1` satisfeitas; `vercel inspect` mostra
-  `λ index (8.54MB) [gru1]`. A Function é `index` (`.vc-config.json` com `nodejs24.x`), e
-  `maxDuration`/`supportsCancellation` vão no `.vc-config.json`, não no `vercel.json`;
-- [x] env vars do `teko-api-staging`: o projeto não tinha nenhuma. As Config da F1 de
-  `env.staging.json` (`APP_ENV`, `NODE_ENV`, `RUNTIME_TARGET`, `WEB_ORIGIN`,
-  `FUNCTION_MAX_DURATION_S`, `LOG_LEVEL`) foram **gravadas à mão no spike** (2026-11-11, Config de
-  Production, `vercel env add --no-sensitive`), com aval do mantenedor; nenhuma Sensitive. O
-  `scripts/vercel-env-sync.ts` da F7 assume isso. O `teko-api` (produção) foi criado depois, só
-  com o placeholder e sem env vars (ver "Projetos");
-- [x] `under-pressure` na Vercel: com `maxEventLoopDelay: 1000`, o domínio de produção ficou em 503
-  `service_paused` depois de ~10 s de ociosidade (o congelamento da instância Fluid conta como
-  atraso do event loop). Na Vercel, o limite fica desligado (rafaeldailymartins/teko#8, ADR 0017);
-  depois disso (run 42989881707), 13 de 13 respostas 200 com até 60 s de ociosidade entre elas;
-- [x] SSE de 95 s com heartbeat de 15 s e primeiro byte atrasado em 30 s, sem corte nem buffering:
-  `start` aos 30,2 s, heartbeats a cada 15 s e `end` aos 95,2 s (run 43007922090);
-- [x] desconexão: sem `supportsCancellation`, a Function não percebe (um SSE de 60 s abandonado aos
-  15 s rodou até o fim); com ele, `request.signal` e o `close` da resposta disparam aos 14,7 s.
-  `supportsCancellation: true` passou a ser o padrão do `.vc-config.json`;
-- [x] `waitUntil` depois da resposta: a tarefa terminou 1.501 ms depois de um 202 em 2 ms;
-- [ ] SIGTERM no scale-down: não apareceu nos logs da janela de 30 min (retenção curta do Hobby);
-  risco residual, coberto pelo teto de 450 ms do encerramento;
-- [x] `promote` de uma deployment de produção anterior durante um stream ativo: o stream terminou na
-  deployment de origem, e o promote de volta funcionou. Logo depois do "Success", o domínio ainda
-  pode servir a deployment anterior por um instante. `vercel rollback` não foi rodado;
-- [x] Sensitive de teste visível em runtime (`/api/_spike/runtime`, só o tamanho; a rota e a Sensitive saíram no fechamento da F1) e fora do output por
-  construção (o build não lê env da Vercel, e o pack recusa `.env*`);
-- [x] Deployment Protection: URL única sem bypass bloqueada (HTTP 302 para o login da Vercel) e
-  domínio de produção público (200 sem bypass), no run 42987608534;
-- [x] `trustProxy` de 1 salto: a Vercel sobrescreve `x-forwarded-for` e `x-real-ip` com o IP de quem
-  conectou (um valor forjado some); no caminho proxiado, esse IP é o de saída da Netlify, que muda
-  a cada requisição (spike c, run 43009440530);
-- [x] `x-nf-client-connection-ip`: a Netlify sobrescreve o valor enviado pelo cliente, e uma chamada
-  direta à Vercel o deixa passar forjado. `NETLIFY_CLIENT_IP_TRUSTED` passou a `true`, valendo só
-  com `x-nf-sign` válido;
-- [x] `x-nf-sign`: presente e verificado com o `NETLIFY_PROXY_JWS_SECRET` (Sensitive aqui; variável
-  comum no site `tekoia`, porque o Netlify Free não tem escopo nem valor secreto). No alias
-  `develop`, `deploy_context` é `branch-deploy`. Sem cache na Netlify nem na Vercel, Cookie e
-  Set-Cookie passam, e o proxy soma 27 ms de mediana;
-- [x] regras do WAF: aplicadas em 2026-11-13 (ver acima); o smoke da F7 confere o efeito a cada deploy;
-- [ ] cold start (p95) e o pior caso de cold start + resume do Neon dentro dos 26 s do proxy: não
-  medidos com rigor (risco residual da ADR 0003); a meta de menos de 10 s numa chamada proxiada é
-  do DoD da F7.
+O SIGTERM no scale-down não apareceu nos logs dos spikes da F1 (retenção curta do Hobby). O teto de
+450 ms do encerramento na Vercel cobre o caso. Os demais resultados estão nas ADRs
+[0003](../../docs/adr/0003-f1-spikes.md) e
+[0017](../../docs/adr/0017-vercel-build-output-tsdown.md).

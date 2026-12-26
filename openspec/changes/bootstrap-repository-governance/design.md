@@ -10,7 +10,7 @@ caixa de e-mail do projeto). Ver `proposal.md` para a motivação.
 **Goals:**
 
 - Políticas que funcionam sem e-mail: tudo passa pelo GitHub.
-- Regras de branch e commit verificáveis por máquina (rulesets, commitlint, check `dco`).
+- Regras de branch e commit verificáveis por máquina (rulesets, checks `pr-title` e `dco`).
 - OpenSpec pronto para a F1 em diante, com o contexto do projeto injetado nas instruções.
 
 **Non-Goals:**
@@ -26,17 +26,16 @@ caixa de e-mail do projeto). Ver `proposal.md` para a motivação.
 - **Contributor Covenant 2.1 por referência.** O texto oficial fica no site do projeto; o arquivo
   local traz a adoção, o escopo e o canal. Alternativa: colar o texto integral; descartada para
   evitar divergência do texto canônico. (O plano cita a 3.0; a troca é só de link e versão.)
-- **Git Flow sem linear history.** Os merge commits de release e back-merge são incompatíveis com
-  histórico linear; `strict` status checks substituem a merge queue, indisponível em repositório
-  de usuário.
+- **Trunk-based com squash (ADR 0033).** Substituiu o Git Flow inicial em 2026-11-13; o `strict` dos
+  checks exigidos ficou desligado.
 - **DCO em vez de CLA.** Menor atrito para contribuidores, verificável por regex; a App de release
   inclui o próprio `Signed-off-by`.
 - **OpenSpec com `--tools claude` e `--language "Portuguese (pt-BR)"`.** O OpenSpec mantém as
   palavras normativas `SHALL`/`MUST` e os títulos estruturais em inglês; o resto em pt-BR. O
   `config.yaml` recebe o contexto (produto, stack, convenções, regra Context7) e regras por artefato.
 - **ADRs em MADR 4** em `docs/adr/`, numeradas e imutáveis depois de aceitas (uma nova ADR
-  substitui a anterior). A tabela de desvios da ADR 0001 é um resumo vivo do plano e é
-  sincronizada quando o plano muda (como na troca da VM Oracle pelo Vercel Hobby, ADR 0004). A
+  substitui a anterior). A tabela de desvios da ADR 0001 é histórica; a viva está em
+  `docs/architecture/README.md`. A
   lista temática de ADRs do plano usa 0001 a 0003 para temas diferentes dos arquivos já escritos:
   de 0004 a 0020 os números do plano valem, e os três temas deslocados recebem 0021 a 0023 (índice
   em `docs/adr/README.md`).

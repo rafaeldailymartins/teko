@@ -6,13 +6,13 @@ import type { ShutdownProfile } from './config/platform.ts'
 /**
  * Encerramento no SIGTERM, com tetos do perfil de plataforma (`config/platform.ts`):
  *
- * 1. entra em drenagem: `/healthz` passa a responder 503 (e, na F4, novos streams também);
+ * 1. entra em drenagem: `/healthz` passa a responder 503 (e novos streams também);
  * 2. espera `drainDelayMs` para o proxy da frente (o Caddy da stack de CI)
  *    ver o 503 antes de a porta fechar; na Vercel é 0;
- * 3. `app.close()`: para de aceitar conexões, responde 503 às novas e espera as ativas (na F4,
- *    os streams terminam em no máximo 100 s);
+ * 3. `app.close()`: para de aceitar conexões, responde 503 às novas e espera as ativas (os
+ *    streams terminam em no máximo 100 s);
  * 4. espera as tarefas pós-resposta (`BackgroundTasks`) por até `backgroundDrainMs`;
- * 5. libera os recursos do container (pool do Postgres a partir da F2) e, em paralelo, encerra a
+ * 5. libera os recursos do container (pool do Postgres) e, em paralelo, encerra a
  *    telemetria (flush final de traces, logs e métricas), com o mesmo teto `backgroundDrainMs`
  *    (300 ms na Vercel: cabe no `forceFlush` ≤ 400 ms do plano).
  *

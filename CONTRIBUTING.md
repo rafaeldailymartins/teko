@@ -98,9 +98,12 @@ Do not rely on `$TMPDIR` without a fallback and never write logs inside the repo
 
 The project uses trunk-based development ([ADR 0033](docs/adr/0033-trunk-based.md)):
 
-- `main` is the trunk and the default branch. **A push to `main` deploys staging.**
-- **Production ships from a `vX.Y.Z` tag**, created by the release App after the release PR is
-  merged; the release gate and the `production` environment reviewer run on the tag.
+- `main` is the trunk and the default branch. **A push to `main` that changes the
+  runtime or the deploy pipeline deploys staging** (`paths` filter in `deploy.yml`).
+- **Production ships from a `vX.Y.Z` tag**, created by the release App when the maintainer runs
+  the Release workflow (`release.yml`) with the version. It requires a green staging deploy of the
+  same commit, and the `production` environment reviewer approves the run. The release PR and the
+  full release gate arrive in F9.
 - Work branches start from `main` and use one of these prefixes: `feature/`, `fix/`, `chore/`,
   `docs/`, `refactor/`, `perf/`, `test/`, `ci/`, `build/`. Use a single level after
   the prefix (`fix/name`, not `fix/area/name`). Dependabot's `dependabot/**/*` branches are also
@@ -186,7 +189,7 @@ The supply-chain rules are documented in
 The Vercel CLI lives in `tools/vercel-cli`, a separate pnpm project (`packages: []`) with its own
 lockfile. It holds the provenance exceptions for `vercel` and `@vercel/*`, which stopped shipping
 SLSA provenance in August 2026 (ADR 0002). It is **not** part of the workspace, is not installed by
-the root `pnpm install`, and only runs in the deploy jobs of GitHub Actions:
+the root `pnpm install`, and only runs in GitHub Actions (the deploy jobs and `vercel-usage` in `ops.yml`):
 
 ```bash
 corepack pnpm --dir tools/vercel-cli install --frozen-lockfile
@@ -195,9 +198,9 @@ corepack pnpm --dir tools/vercel-cli exec vercel --version
 
 You do not need it locally: deploys happen only from CI. One deploy publishes the web's static
 export and the API together, as a Build Output API assembled by `scripts/build-vercel-output.ts`
-and deployed with `vercel deploy --prebuilt` (ADRs 0017 and 0029). The deploy workflow arrives in
-phase F7; until then nothing runs the CLI (the F1 spike workflows were removed, ADR 0032), and the
-scheduled `audit.yml` audits its tree. Never add `vercel` or `@vercel/*` exceptions to the root
+and deployed with `vercel deploy --prebuilt` (ADRs 0017 and 0029). The deploy workflow is
+`deploy.yml`; `ops.yml` (`vercel-usage`) also uses the CLI to read usage, and the scheduled
+`audit.yml` audits its tree. Never add `vercel` or `@vercel/*` exceptions to the root
 `pnpm-workspace.yaml`.
 
 ### Source maps CLI (`tools/posthog-cli`)
@@ -293,12 +296,14 @@ Jobs that run only when their scope is affected:
   `pnpm --filter @teko/api eval:retrieval && pnpm --filter @teko/api eval:retrieval:check`.
 - `perf` (API or RAG paths): `pnpm --filter @teko/api test:sql-perf` checks the query plan and a
   median under 150 ms for the hybrid search over 100k synthetic chunks (Testcontainers).
+- `e2e` (web or API paths): Playwright against the CI stack (`infra/ci/up.sh`).
 
 A PR that changes the PR gates or root configuration (`.github/workflows/ci.yml`,
 `.github/workflows/pr-gate.yml`, `.github/workflows/perf.yml`, `.github/actions`,
 `.github/scripts`, `.github/affected-paths.yml`, `turbo.json`, `package.json`,
 `pnpm-workspace.yaml`, `pnpm-lock.yaml`, `tsconfig*.json`, `biome.json`, `knip.json`,
-`lefthook.yml`, `.semgrep/`, `sonar-project.properties`, `tools/vercel-cli/`)
+`lefthook.yml`, `.semgrep/`, `sonar-project.properties`, `tools/vercel-cli/`,
+`tools/posthog-cli/`)
 runs every job, not just the affected ones. Other workflows (scheduled, hygiene, ingestion) do not:
 the `lint` job runs actionlint and `ci-config.test.sh` on every PR with code, and `ingest.yml` and
 `source-watch.yml` belong to the `ingest` group.
@@ -320,7 +325,7 @@ call the binaries directly from `./node_modules/.bin` (for example
 `pnpm install` first so those binaries exist.
 
 On a PR, the `checks-main` ruleset requires five checks: the aggregate `ci-gate` (which waits for
-`affected`, `ci`, `security` and `perf`), the two CodeQL analyses
+`affected`, `ci`, `security`, `perf` and `e2e`), the two CodeQL analyses
 (`Analyze (javascript-typescript)`, `Analyze (python)`), `pr-title` and `dco`. Workflows are
 checked by zizmor and actionlint, not by CodeQL (ADR 0032). SonarQube Cloud does **not** reach the rulesets: the `sonar` job runs
 after `ci`, outside `ci-gate`, with `continue-on-error`. Do **not** add the SonarQube Cloud App
@@ -337,7 +342,7 @@ only for the trunk.
 
 ## Non-commercial posture
 
-The API runs on Vercel's Hobby plan, which is restricted to personal, non-commercial use. Do not
+The web and the API run on Vercel's Hobby plan, which is restricted to personal, non-commercial use. Do not
 add ads, affiliate links, sponsored placements, paid features, or paid services tied to the
 deployment. Donation links are allowed. Scraping and ingestion never run inside Vercel Functions;
 they run in GitHub Actions.

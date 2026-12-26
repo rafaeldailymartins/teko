@@ -44,8 +44,8 @@ enquanto a conta caminhava para a pausa ([vercel-paused.md](vercel-paused.md#reg
 1. Actions → Ops → último run do job: a falha diz qual segredo faltou ou qual API respondeu erro.
    Sem run do `vercel-usage` em curso nem na fila, a corrente parou (run cancelado ou dispatch
    recusado): religue como em [budget-kill-switch.md](budget-kill-switch.md#corrente).
-2. Segredo vencido (tokens da Vercel duram 90 dias): `secret-rotation.md` (F7) e atualize a data
-   em `TOKEN_EXPIRY_DATES`.
+2. Segredo vencido: gere outro, grave com `gh secret set NOME --env <env>` e atualize a data em
+   `TOKEN_EXPIRY_DATES`. Sensitive da Vercel: [deploy.md](deploy.md#rotacao-de-segredos).
 3. `vercel-usage` parado é o mais grave: sem ele, o kill switch de 85% não liga sozinho
    ([budget-kill-switch.md](budget-kill-switch.md)). Até voltar, confira o uso à mão
    (Vercel → Usage) todo dia. O erro do run diz o motivo: `payment_required` (a Vercel fechou a
@@ -63,8 +63,8 @@ enquanto a conta caminhava para a pausa ([vercel-paused.md](vercel-paused.md#reg
 
 ## Achado do `prod-vuln-scan`
 
-O job diário (F7) roda o `pnpm audit --prod` e o osv-scanner no commit da produção e empurra
-`teko_prod_vuln_findings{severity}`. Achado high ou critical:
+O job chega na F8 e vai empurrar `teko_prod_vuln_findings{severity}`; até lá o alerta fica sem dados,
+e quem audita é o `audit.yml` (diário, no push e em cada deploy). Achado high ou critical:
 
 1. Leia o advisory no resumo do job e confirme se o código vulnerável é alcançável no Tekó.
 2. Corrija pelo Dependabot (PR de segurança) ou por um override exato no `pnpm-workspace.yaml`,
@@ -92,12 +92,12 @@ diz o check e `instance`, o alvo. O alerta volta a Normal na primeira execução
    `FUNCTION_INVOCATION_FAILED` ou `FUNCTION_INVOCATION_TIMEOUT`, ou 200 sem `"status":"ok"`): a
    Function não sobe ou não responde certo. O `/healthz` não toca o banco, então o Neon não explica
    a falha. Veja os logs da deployment atual na Vercel e o dashboard **Tekó · API (RED)**; se começou
-   num deploy, volte para a deployment anterior (`release-rollback.md`, F7). O `teko-api-5xx` costuma
+   num deploy, volte para a deployment anterior ([rollback.md](rollback.md)). O `teko-api-5xx` costuma
    vir junto quando há tráfego.
 4. **Queda da Vercel** (a landing falhando: ela é estática e não passa pela Function, então a falha
    é da borda ou da plataforma): confira
    [vercel-status.com](https://www.vercel-status.com/). Não há o que fazer além de acompanhar; se
-   passar de horas, siga o `vercel-paused.md` (F7).
+   passar de horas, siga o [vercel-paused.md](vercel-paused.md).
    - **503 no `/healthz`** é `DEPLOYMENT_PAUSED` (ou queda da plataforma): o
      `teko-deployment-paused` dispara já na primeira execução com 503 (a landing costuma vê-la
      primeiro), e este alerta vem até 65 min depois, porque o check só aceita 200. Siga o [vercel-paused.md](vercel-paused.md); este alerta é
@@ -107,9 +107,7 @@ diz o check e `instance`, o alvo. O alerta volta a Normal na primeira execução
    não) e [status.grafana.com](https://status.grafana.com/). Não há o que mudar no Tekó; o alerta
    some quando a sonda volta. Sonda desligada por completo não gera amostra, e o alerta fica em
    Normal (`noDataState: OK`): o painel do check mostra o buraco.
-6. **Só a landing (`teko-landing-production`):** 404 é o web de produção fora do ar ou ainda não
-   publicado; o check fica desligado (`enabled: false`) até o primeiro deploy do web de produção da
-   F7. Corpo sem `Tekó` é deploy errado na raiz.
+6. **Só a landing (`teko-landing-production`):** 404 é o web de produção fora do ar. Corpo sem `Tekó` é deploy errado na raiz.
 
 <a id="recusa-ou-lexical-only-fora-do-normal"></a>
 

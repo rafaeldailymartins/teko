@@ -175,7 +175,7 @@ credenciais da ingestão (`GITHUB_TOKEN`, `NEON_API_KEY_STAGING`), sem citar o v
 - **WHEN** a CLI roda com `BLOB_STORE=github-releases` e sem `GITHUB_TOKEN`
 - **THEN** a validação falha nomeando `GITHUB_TOKEN`
 
-#### Scenario: PAT da Netlify na Function
+#### Scenario: Backend da Netlify recusado
 
 - **WHEN** a CLI ou a API sobe com `BLOB_STORE=netlify` (o backend da Netlify saiu na etapa C2 da ADR 0030)
 - **THEN** a validação falha nomeando `BLOB_STORE`, e as variáveis `NETLIFY_*` não são mais lidas
@@ -200,7 +200,7 @@ com as demais defesas do download seguro; o `sources-watch` MUST NOT receber exc
 #### Scenario: Arquivo trocado no caminho
 
 - **WHEN** o arquivo baixado em http tem sha256 diferente do pin
-- **THEN** o `discover` registra `PinMismatchError` para a fonte e nada é gravado no Blobs
+- **THEN** o `discover` registra `PinMismatchError` para a fonte e nada é gravado no BlobStore
 
 ### Requirement: Artefatos de fonte no BlobStore
 

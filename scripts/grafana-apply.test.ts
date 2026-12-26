@@ -148,9 +148,7 @@ describe('validate (casos de erro)', () => {
     assert.ok(missing.some((error) => error.includes('nao-existe.md não existe')))
     const anchor = validate(withRule({ runbook: 'provider-outage.md#nao-existe' }), runbooks)
     assert.ok(anchor.some((error) => error.includes('sem a âncora <a id="nao-existe"></a>')))
-    // Runbook previsto para a F7 (tabela da arquitetura) é aceito, com qualquer âncora.
-    assert.equal(runbooks.get('secret-rotation.md'), null)
-    // Runbook escrito (F7, add-usage-guard): vale com as âncoras explícitas.
+    // Runbook escrito: vale com as âncoras explícitas.
     assert.ok(runbooks.get('vercel-paused.md')?.has('retomar'))
   })
 

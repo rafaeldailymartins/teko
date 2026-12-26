@@ -30,8 +30,8 @@ docs, mensagens), no estilo do que já existe: frases diretas, sem jargão desne
 
 ## Git e PRs
 
-- Trunk-based (ADR 0033): o tronco é `main`. Push em `main` vai para o staging, e a produção sai
-  por tag `v*`.
+- Trunk-based (ADR 0033): o tronco é `main`. Push em `main` que muda o runtime ou o pipeline de
+  deploy vai para o staging (filtro `paths` do `deploy.yml`), e a produção sai por tag `v*`.
 - Nunca faça push em `main`. Branch a partir de `origin/main` atualizado, com um
   prefixo permitido: `feature/`, `fix/`, `chore/`, `docs/`, `refactor/`, `perf/`, `test/`, `ci/` ou
   `build/`.
@@ -44,8 +44,8 @@ docs, mensagens), no estilo do que já existe: frases diretas, sem jargão desne
 
 ## Gates antes do push
 
-- `pnpm verify`: camada rápida (lint, typecheck, knip, `lint:deps`, `lint:monorepo`, dup,
-  type-coverage, `spec:validate`, `check-lockfile`, `test:unit`). O pre-push roda a versão afetada.
+- `pnpm verify`: camada rápida (lint, typecheck, `typecheck:scripts`, knip, `lint:deps`,
+  `lint:monorepo`, dup, type-coverage, `api:check`, `spec:validate`, `check-lockfile`, `test:unit`). O pre-push roda a versão afetada.
 - `pnpm verify:full` antes de PR que toca integração, ingestão, build ou CI: soma integração
   (Testcontainers, Docker ligado), `test:scripts`, build, os testes de shell do CI
   (`verify:ci`), o Python (`verify:python`) e o audit (`verify:audit`). Os dois chamam `pnpm` de
@@ -70,8 +70,8 @@ docs, mensagens), no estilo do que já existe: frases diretas, sem jargão desne
 - O `pnpm` pode não estar no PATH: use
   `node "C:/Program Files/nodejs/node_modules/corepack/dist/pnpm.js"` (ou `corepack pnpm`).
 - No Git Bash, `MSYS_NO_PATHCONV=1` para `vercel api` e Docker, com caminhos no formato Windows.
-- O `vercel curl` repassa ao curl todo argumento que não é dele, inclusive o `--token` global. Em
-  CI, o token vai pelo env `VERCEL_TOKEN`, e o smoke sempre passa `--protection-bypass`.
+- O smoke usa o header `x-vercel-protection-bypass`, lido do env
+  `VERCEL_AUTOMATION_BYPASS_SECRET`; em CI, o token da CLI vai pelo env `VERCEL_TOKEN`.
 - **Saída longa** (testes, build, lint, logs) vai para um arquivo no diretório temporário da
   sessão, fora do repositório, com o código de saída impresso, e depois se filtra o arquivo:
   `cmd > "$TMP/saida.txt" 2>&1; echo "exit=$?"` e `grep -a` em seguida. Nunca pipe para `head`,

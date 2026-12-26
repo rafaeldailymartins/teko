@@ -298,6 +298,17 @@ describe('SettingsView', () => {
     expect(document.querySelector('[role="dialog"]')).toBeNull()
   })
 
+  it('cancelar limpa a palavra digitada: reabrir pede a confirmação de novo', async () => {
+    await render()
+    await click(button(ptBR.settings.delete.button))
+    await type(document.querySelector('[role="dialog"] input'), 'EXCLUIR')
+    await click(button(ptBR.settings.delete.cancel))
+    await settle(300)
+    await click(button(ptBR.settings.delete.button))
+    expect(document.querySelector<HTMLInputElement>('[role="dialog"] input')?.value).toBe('')
+    expect(button(ptBR.settings.delete.confirm)?.disabled).toBe(true)
+  })
+
   it('onboarding pendente aparece na conta e abre o diálogo opcional', async () => {
     api.on('GET /api/v1/me', { ...ME, onboarding: { ...ME.onboarding, required: true } })
     await render()

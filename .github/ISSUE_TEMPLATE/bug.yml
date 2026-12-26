@@ -60,5 +60,5 @@ body:
   - type: input
     id: request-id
     attributes:
-      label: Request id
-      description: Aparece na mensagem de erro (campo `instance` do problem+json), se houver.
+      label: ID de suporte
+      description: Aparece na mensagem de erro ("ID de suporte") e no header `x-trace-id`, se houver.

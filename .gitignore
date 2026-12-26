@@ -23,6 +23,7 @@ test-results/
 playwright-report/
 blob-report/
 .lighthouseci/
+node_trace.*.log
 
 # Python (tools/ingest)
 .venv/

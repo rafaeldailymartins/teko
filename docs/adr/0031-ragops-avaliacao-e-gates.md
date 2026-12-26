@@ -180,3 +180,6 @@ Decisão do mantenedor em 2026-11-14:
   (43645163025, com a reescrita ainda ligada no eval), o MRR do holdout foi a 0,789 e o recall@10 a
   0,955: o número não se compara com os 0,654 do holdout anterior. A revisão do mantenedor pode
   trocar casos fáceis demais.
+
+**Revisão do holdout:** feita pelo mantenedor em 2026-11-13 (#74); a ressalva das consequências acima
+não vale mais.

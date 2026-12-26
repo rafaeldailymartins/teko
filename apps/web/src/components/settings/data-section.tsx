@@ -65,17 +65,17 @@ function DeleteAccountDialog({
     })
   }
 
+  /** Abrir ou fechar (também pelo "Cancelar") sempre recomeça a confirmação do zero. */
+  const changeOpen = (next: boolean) => {
+    if (!deletion.isPending) {
+      setTyped('')
+      deletion.reset()
+      onOpenChange(next)
+    }
+  }
+
   return (
-    <Dialog
-      open={open}
-      onOpenChange={(next) => {
-        if (!deletion.isPending) {
-          setTyped('')
-          deletion.reset()
-          onOpenChange(next)
-        }
-      }}
-    >
+    <Dialog open={open} onOpenChange={changeOpen}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle className="font-semibold font-serif text-xl">{t('title')}</DialogTitle>
@@ -100,7 +100,7 @@ function DeleteAccountDialog({
               type="button"
               variant="ghost"
               disabled={deletion.isPending}
-              onClick={() => onOpenChange(false)}
+              onClick={() => changeOpen(false)}
             >
               {t('cancel')}
             </Button>

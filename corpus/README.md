@@ -1,16 +1,16 @@
 # Corpus do Tekó
 
 Manifesto das fontes oficiais que a ingestão (`cli ingest`, workflow `.github/workflows/ingest.yml`)
-traz para o staging, e o estado promovível para a produção. Plano: "Corpus por ondas" e
-"Ingestão, vigência e avaliação".
+traz para o staging, e o estado promovível para a produção. Desenho:
+[ingestão e avaliação](../docs/architecture/ingestao-e-avaliacao.md).
 
-| Arquivo                                        | Conteúdo                                                                                  |
-| ---------------------------------------------- | ----------------------------------------------------------------------------------------- |
-| [`sources.yaml`](sources.yaml)                 | Fontes das ondas C1 e C2: documento, parser, URL, modo, sha256, datas e partes do Docling |
-| [`leiaute-periods.yaml`](leiaute-periods.yaml) | Períodos de leiaute (Ato COTEPE/ICMS 44/2018 e ADE Cofis), curados à mão                  |
-| [`overrides/`](overrides/README.md)            | Resoluções da revisão manual, chave `(stable_key, note_hash)`, aprovadas por PR           |
-| [`corpus.lock.json`](corpus.lock.json)         | Snapshot promovível (`corpusVersion`, manifesto no Blobs) e o sha256 de cada fonte        |
-| [`watch.yaml`](watch.yaml)                     | Páginas que o `sources-watch` monitora (frente E)                                         |
+| Arquivo                                        | Conteúdo                                                                                     |
+| ---------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| [`sources.yaml`](sources.yaml)                 | Fontes das ondas C1 e C2: documento, parser, URL, modo, sha256, datas e partes do Docling    |
+| [`leiaute-periods.yaml`](leiaute-periods.yaml) | Períodos de leiaute (Ato COTEPE/ICMS 44/2018 e ADE Cofis), curados à mão                     |
+| [`overrides/`](overrides/README.md)            | Resoluções da revisão manual, chave `(stable_key, note_hash)`, aprovadas por PR              |
+| [`corpus.lock.json`](corpus.lock.json)         | Snapshot promovível (`corpusVersion`, manifesto no GitHub Releases) e o sha256 de cada fonte |
+| [`watch.yaml`](watch.yaml)                     | Páginas que o `sources-watch` monitora                                                       |
 
 Schemas e loaders: `apps/api/src/adapters/in/cli/ingest/{sources,corpus-lock,overrides-loader}.ts`
 e `apps/api/src/domain/corpus/overrides.ts`. O teste `sources.test.ts` valida os arquivos reais.
@@ -20,14 +20,15 @@ e `apps/api/src/domain/corpus/overrides.ts`. O teste `sources.test.ts` valida os
 1. `cli ingest discover --target staging --out <dir>`: baixa cada fonte habilitada pelo
    `SafeFetcher` (só https, allowlist dos hosts de `sources.yaml`, DNS sem IP interno, ≤ 3
    redirects, ≤ 1 req/s por host), confere o sha256 das `pinned`, e grava `plan.json` e
-   `extract-matrix.json` (as partes de PDF sem `docling.json` no Blobs). Fonte `pinned` já gravada
+   `extract-matrix.json` (as partes de PDF sem `docling.json` no store `corpus-docling`). Fonte `pinned` já gravada
    no store `corpus-raw` não é baixada de novo.
 2. `teko-ingest convert` (Python, `tools/ingest`) converte cada parte com o Docling.
 3. `cli ingest load --target staging --plan <dir>/plan.json --docling-dir <dir> [--migrate]
    [--bulk] [--report <arquivo>]`: parseia, aplica os overrides, grava no staging (embeddings sob
    o orçamento diário), recalcula a cobertura, exporta o snapshot e atualiza `corpus.lock.json`.
    Código 75 = orçamento de neurons esgotado (o run seguinte retoma pelo `embedding_cache`).
-4. O PR do lock leva o snapshot à produção no release (`snapshot promote`).
+4. O PR do lock leva o snapshot à produção no deploy da tag (passo `promote-corpus`,
+   `cli snapshot promote --lock`).
 
 ## Levantamento (2026-11-11)
 

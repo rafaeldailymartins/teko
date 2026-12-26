@@ -65,3 +65,9 @@ chunks seguidos e não ocupa várias posições).
 - `apps/api/src/adapters/out/persistence/drizzle/sql/hybrid-search.ts` e
   `apps/api/test/sql-perf/hybrid-search.perf.test.ts`.
 - Mudança OpenSpec `add-hybrid-search` (F2); plano: "Busca híbrida" e "Avaliação".
+
+## Revisão (2026-11-12): reranker
+
+O `corpus-eval` no corpus real mediu a necessidade: a instrução híbrida passou a trazer 40 candidatos,
+e o reranker do Workers AI devolve os 12 primeiros ([ADR 0027](0027-reranker-workers-ai.md)). A ordem
+do RRF fica como degradação.

@@ -12,7 +12,7 @@ import type { LogSink } from './log-sink.ts'
  *
  * O `redact` remove credenciais e o texto livre das perguntas, mesmo que alguém logue o objeto
  * da requisição inteiro. Os serializers padrão do Fastify já não incluem headers; a redação é a
- * segunda barreira. Na F6 o `PiiRedactor` passa a sanear também mensagens livres.
+ * segunda barreira.
  */
 export const REDACTED = '[REDACTED]'
 

@@ -140,7 +140,7 @@ export interface Container {
    * `null` sem banco (o rate limit não é registrado).
    */
   readonly rateLimitStore: RateLimitStore | null
-  /** Teto de cada stream, descontado o prazo da invocação (F4). */
+  /** Teto de cada stream, descontado o prazo da invocação. */
   readonly streamBudget: StreamBudget
   /** Métricas de operação (`noopTelemetry` sem telemetria configurada). */
   readonly telemetry: Telemetry
