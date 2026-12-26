@@ -42,7 +42,6 @@
     "mainNav": "Main navigation",
     "palette": {
       "open": "Search",
-      "openLabel": "Open the command palette",
       "title": "Command palette",
       "description": "Search for a page or an action and press Enter.",
       "placeholder": "Search pages or actions…",
@@ -812,8 +811,6 @@
       }
     },
     "reference": {
-      "chipPeriodo": "Tax period: {value}",
-      "chipDate": "Reference date: {value}",
       "open": "Change the reference date",
       "title": "Reference date",
       "modePeriodo": "Period",
@@ -845,7 +842,6 @@
       "liveDone": "Answer ready.",
       "liveStopped": "Answer stopped.",
       "liveError": "The answer failed.",
-      "noAnswer": "This question has no saved answer.",
       "blockError": "This part could not be shown.",
       "retry": "Try again",
       "reread": "Reload the answer",

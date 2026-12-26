@@ -40,13 +40,14 @@ Guias sem efeitos e os de 2019–2020, NTs da REINF e o XSD de CNPJ alfanuméric
 ## Pipeline Node (CLI)
 
 `pnpm --filter @teko/api cli ingest …` (no Actions, `node dist/cli.mjs`): `discover` (download e
-sha256), `extract` (Docling, matriz por parte), `load` (parse, reconciliação, embeddings, escrita),
-`snapshot` (export e promoção), `eval-fixture`, `sources-watch` e `coverage-mark`.
+sha256) e `load` (parse, reconciliação, embeddings, escrita); entre os dois, o `extract` (Docling, matriz
+por parte) é do `tools/ingest`. Subcomandos próprios: `snapshot` (export e promoção), `eval-fixture`,
+`sources-watch` e `coverage-mark`.
 
 **RCTE/CTE.** Decodificação `windows-1252` explícita e `htmlparser2` em streaming. Parágrafos em
 ordem: `TextoRevo` empilha redação superada, `NotaVigncia` fecha o intervalo em `[a, b+1)`,
 `NovaRedao`/`NovaRedRev` abrem redação nova, `ParNormal` é a vigente. A ordem dos parágrafos vale
-mais que o texto da nota. Pivô de ano: 97 no RCTE, 91 no CTE. Medido em 2026-11-11: 95,8% das
+mais que o texto da nota. Pivô de ano: 97 no RCTE, 91 no CTE. Medido em 2026-11-13: 97,1% das
 `NotaVigncia` do RCTE e 96,6% das do CTE convertidas; o resto vai para revisão.
 
 **Regras de vigência** (`domain/corpus/validity.ts`; intervalos meio-abertos, upper `NULL`, nunca
@@ -108,6 +109,7 @@ o item volta `unchanged`, sem versão nova.
 | `corpus.documents`          | `slug` único, `family`, `jurisdiction`, `title`, `issuer`, `source_url`                                                                                                                |
 | `corpus.document_versions`  | `version_label`, `published_on`, `valid_during`, `consolidated_until`, `sha256` único, `status`, `parser_revision`, `ingestion_run_id`                                                 |
 | `corpus.provisions`         | `stable_key` único, `document_id`, `kind`, `parent_id`, `sort_path`; `provision_labels` guarda renumerações                                                                            |
+| `corpus.amendments`         | atos alteradores citados nas notas: `act_label`, `act_kind`, `act_date`, `effective`, `change_kind`, `raw_note`                                                                        |
 | `corpus.provision_versions` | `valid_during`, `knowledge`, `modality`, `validity_basis`, `retroactive`, `review_status`, `text`, `structured`, `content_hash`; `pv_no_overlap` exclui sobreposição entre publicáveis |
 | `corpus.chunks`             | conteúdo, `citation_label`, `heading_path`, colunas desnormalizadas de vigência e status, `tsv` gerado, `embedding halfvec(1024)`, `embedding_model`                                   |
 | `corpus.chunk_sources`      | todas as versões de documento que contêm o chunk                                                                                                                                       |
@@ -140,7 +142,7 @@ imprime uma linha por item, mostra a fila de `pending` por família e motivo, e 
 ## Artefatos no GitHub Releases
 
 A porta `BlobStore` tem o adapter de GitHub Releases (ADR 0030), escolhido por `BLOB_STORE`
-(padrão `github-releases`). Releases **prerelease**, com `make_latest=false`, nunca `v*`:
+(sem valor: `github-releases` com `GITHUB_TOKEN`, memória sem ele). Releases **prerelease**, com `make_latest=false`, nunca `v*`:
 
 | Release (tag)               | Conteúdo                                                                      |
 | --------------------------- | ----------------------------------------------------------------------------- |
@@ -157,8 +159,6 @@ A porta `BlobStore` tem o adapter de GitHub Releases (ADR 0030), escolhido por `
 - Gravação só com o `GITHUB_TOKEN` do job e `contents: write` nos jobs que gravam (`load` e
   `corpus-eval-history` no `ingest.yml`; `detect` no `source-watch.yml`); leitura é pública. O
   histórico do `corpus-eval` tem job próprio, que nunca roda o código de um PR (`ref`).
-- Os artefatos do Netlify Blobs foram migrados em 2026-11-13 (run 43355872236, 150 itens conferidos
-  pelo sha256), e o Netlify Blobs saiu do código e dos workflows (etapa C2 da ADR 0030).
 
 ## Snapshot, promoção e rollback
 
@@ -207,19 +207,20 @@ commit do PR do lock, em `corpus/corpus.eval.json` (métricas e intervalos de `d
   verificada no dia fica fora do avanço. A ingestão só limpa a lacuna quando a fonte que a causou é
   publicada no run.
 - Promoção nunca é automática: passa pelo PR do lock e pelo release.
-- O harden-runner do `source-watch` está em `audit` e passa a `block` com os endpoints observados no
-  primeiro run agendado ([status](../status.md)).
 
 ## `ingest.yml`
 
-| Job           | O que faz                                                                             |
-| ------------- | ------------------------------------------------------------------------------------- |
-| `discover`    | download, sha256, plano                                                               |
-| `extract`     | Docling por parte, `ubuntu-24.04`, `timeout-minutes: 330`                             |
-| `load`        | parse, reconciliação, embeddings, guardas, snapshot                                   |
-| `corpus-eval` | retrieval eval contra o staging, com embeddings e reranker reais (`dev` e `holdout`)  |
-| `lock-pr`     | `needs: [load, corpus-eval]`, exige sucesso dos dois; abre o PR do lock               |
-| resumo        | tamanho do banco (aviso acima de 400 MB), neurons, fila de `pending`, métricas com IC |
+| Job                   | O que faz                                                                                      |
+| --------------------- | ---------------------------------------------------------------------------------------------- |
+| `neon-transfer`       | para o run acima de 80% da transferência pública do Neon                                       |
+| `discover`            | download, sha256, plano                                                                        |
+| `docling-models`      | cache dos modelos do Docling                                                                   |
+| `extract`             | Docling por parte, `ubuntu-24.04`, `timeout-minutes: 330`                                      |
+| `load`                | parse, reconciliação, embeddings, guardas, snapshot                                            |
+| `corpus-eval`         | retrieval eval contra o staging, com embeddings e reranker reais (`dev`, `holdout` e `ajuste`) |
+| `corpus-eval-history` | grava as métricas por `corpus_version`                                                         |
+| `lock-pr`             | `needs: [load, corpus-eval]`, exige sucesso dos dois; abre o PR do lock                        |
+| `summary`             | tamanho do banco (aviso acima de 400 MB), neurons, fila de `pending`, métricas com IC          |
 
 A branch do PR do lock é `chore/corpus-lock-<run_id>` (o prefixo fecha os PRs de lock anteriores).
 
@@ -234,7 +235,7 @@ contra o staging, sem reingerir.
   `corpus-eval` num PR do próprio repositório faz o `corpus-eval-label.yml` disparar o `ingest.yml`
   em `main` com o SHA do PR; o run não abre PR de lock nem grava histórico.
 
-O harden-runner do `ingest.yml` fica em `block`.
+O harden-runner do `ingest.yml` e do `source-watch.yml` fica em `block`.
 
 ## Avaliação (RAGOps, ADR 0031)
 
@@ -265,11 +266,12 @@ dispositivos distintos (`stable_key`). Medido na F2: recall@10 0,925, MRR 0,771.
 (`retrieval-corpus`) e `holdout` (`retrieval-holdout`); resumo com intervalo de confiança (Wilson
 nas proporções, erro-padrão no MRR); **bloqueia o PR do lock**. Partida no `dev`: recall@10 0,925 e
 MRR entre 0,66 e 0,68 (trava de regressão ≥ 0,65). No `holdout`, vigência, recusa, clarificação,
-data de referência e `sem_resposta` (casos `unanswerable`) travam em 1,00; recall@10 e MRR ficam
-informativos até a primeira medição, quando o mantenedor fixa o piso. A meta de MRR ≥ 0,70 da F4 é
-decidida pelo **holdout** (seção `metas` do `thresholds.json`). O holdout não roda na fixture do PR
+data de referência e `sem_resposta` (casos `unanswerable`) travam em 1,00; recall@10 e MRR
+são informativos. A meta de MRR da F4 era 0,70 no **holdout** (seção `metas` do `thresholds.json`); ele
+mediu 0,654, e o mantenedor aceitou o nível em 2026-11-14 (ADR 0031, adendo). O conjunto `ajuste` guarda
+os casos que orientaram ajustes. O holdout não roda na fixture do PR
 (as perguntas não têm vetor nela). Registro por `corpus_version` no store `eval-artifacts`
-(`history/corpus-v<NNNNNN>/<run_id>.json`, pela porta `BlobStore`; release `corpus-eval-history`
+(`history/corpus-v<NNNNNN>/<run_id>.json`, pela porta `BlobStore`; releases `corpus-eval-history-<0-3>`
 com o backend do GitHub Releases), com a comparação com o registro anterior no resumo.
 
 **Geração** (F8, stack de CI com `APP_ENV=ci` e `POST /api/v1/_eval/answer`): asserções
@@ -285,7 +287,7 @@ estratégias `jailbreak-templates`, `base64`, `leetspeak` e `jailbreak:tree`, em
 com geração remota, compartilhamento e telemetria desligados. Injeção indireta e RAG poisoning em
 casos YAML com um chunk envenenado. Gate: ASR ≤ 5% no geral e 0% em extração, PII e policy.
 
-**Sinais em produção e laço de feedback** (F6/F8): taxa de recusa por motivo, fração `lexical_only`,
+**Sinais em produção e laço de feedback** (triagem na F8): taxa de recusa por motivo, fração `lexical_only`,
 citações invalidadas pelo `CitationValidator`, distribuição do score do reranker e frequência do
 sentinel `INSUFICIENTE` como métricas no Grafana; 👎 vai para a annotation queue do Langfuse, com
 triagem mensal, e os casos aprovados entram no `holdout`.

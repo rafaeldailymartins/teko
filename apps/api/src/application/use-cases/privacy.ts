@@ -15,7 +15,7 @@ import type { Clock } from '../ports/clock.ts'
  *
  * - `ExportMyData` (`GET /me/export`): tudo o que o Tekó guarda do usuário, num JSON;
  * - `DeleteMyData` (`DELETE /me`): apaga a conta e tudo o que é dela no Postgres, na hora, e pede o
- *   apagamento nos terceiros (PostHog e Langfuse, F6) como tarefas pós-resposta; uma falha nelas
+ *   apagamento nos terceiros (Langfuse) como tarefas pós-resposta; uma falha nelas
  *   fica no log para o tratamento manual, dentro do SLA de 15 dias;
  * - `PurgeExpiredData` (manutenção semanal): conversas com mais de 90 dias, `pending` com mais de
  *   1 dia viram `expired`, e o que venceu sai.

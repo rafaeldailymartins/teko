@@ -274,8 +274,8 @@ const envSchema = z
     /** Reranker da busca (ADR 0027); `workers-ai` usa as mesmas `CF_ACCOUNT_ID` e `CF_AI_TOKEN`. */
     RERANKER_PROVIDER: z.enum(RerankerProvider).default(RerankerProvider.None),
     /**
-     * Postgres do runtime (Neon `-pooler`, role `teko_app`). Opcional até a F4, quando as rotas de
-     * pergunta passam a exigir o banco; sem ela, o container não monta a busca.
+     * Postgres do runtime (Neon `-pooler`, role `teko_app`). Opcional só em development e
+     * ci; sem ela, o container não monta a busca.
      */
     DATABASE_URL: postgresUrlSchema.optional(),
     /**

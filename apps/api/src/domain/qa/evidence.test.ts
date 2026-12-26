@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { ANCESTORS_BUDGET_CHARS, type Evidence, isValidAt, maxRrf, rerankText } from './evidence.ts'
+import { ANCESTORS_BUDGET_CHARS, type Evidence, maxRrf, rerankText } from './evidence.ts'
 
 function evidence(rrf: number, from: string, to: string | null): Evidence {
   return {
@@ -20,14 +20,6 @@ function evidence(rrf: number, from: string, to: string | null): Evidence {
 }
 
 describe('evidence', () => {
-  it('isValidAt usa [from, to)', () => {
-    const item = evidence(0.03, '2004-11-04', '2009-11-23')
-    expect(isValidAt(item, '2006-05-01')).toBe(true)
-    expect(isValidAt(item, '2004-11-04')).toBe(true)
-    expect(isValidAt(item, '2009-11-23')).toBe(false)
-    expect(isValidAt(evidence(0, '2009-11-23', null), '2026-11-10')).toBe(true)
-  })
-
   it('maxRrf é o maior RRF, ou 0 sem evidência', () => {
     expect(maxRrf([])).toBe(0)
     expect(maxRrf([evidence(0.02, '2020-01-01', null), evidence(0.05, '2020-01-01', null)])).toBe(

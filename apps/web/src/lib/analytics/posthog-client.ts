@@ -6,7 +6,7 @@ import type { AnalyticsClient, AnalyticsLoadOptions } from './adapter.ts'
 import { clearPosthogStorage, createBeforeSend, posthogConfig } from './posthog-config.ts'
 
 /**
- * Cliente do PostHog (F6). Só entra por `import()` no `client-loader.ts`, chamado pelo adapter
+ * Cliente do PostHog. Só entra por `import()` no `client-loader.ts`, chamado pelo adapter
  * depois do consentimento `analytics: true` e com a chave pública no build; nada aqui roda no
  * primeiro carregamento.
  *

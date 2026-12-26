@@ -1,4 +1,4 @@
-import { renderAnswerMarkdown } from './answer-output.ts'
+import { renderAnswerMarkdown, sanitizeAnswerMarkdown } from './answer-output.ts'
 
 /**
  * Saneamento incremental dos `text-delta` do stream. Um pedaço do modelo pode terminar no meio de
@@ -56,6 +56,29 @@ export function pendingMarkupStart(text: string): number {
   return text.length
 }
 
+/** Último caractere que pode abrir uma marcação antes de `end`, ou -1. */
+function previousMarker(text: string, end: number): number {
+  return Math.max(
+    ...['<', '[', '!'].map((char) => (end === 0 ? -1 : text.lastIndexOf(char, end - 1))),
+  )
+}
+
+/**
+ * Recua o corte enquanto o trecho a sair, cru ou já saneado, terminar numa marcação aberta: tirar a
+ * tag de `!<b>[S1]` junta o `!` ao `[S1]` do próximo pedaço, e os dois formariam uma imagem. Sem
+ * ponto seguro nos últimos `MAX_HOLD` caracteres, fica o corte original.
+ */
+function safeCut(text: string, cut: number): number {
+  for (let end = cut; end >= Math.max(0, cut - MAX_HOLD); end = previousMarker(text, end)) {
+    const raw = text.slice(0, end)
+    const clean = sanitizeAnswerMarkdown(raw)
+    if (pendingMarkupStart(raw) === end && pendingMarkupStart(clean) === clean.length) {
+      return end
+    }
+  }
+  return cut
+}
+
 const render = renderAnswerMarkdown
 
 export function createStreamSanitizer(canary: string): StreamSanitizer {
@@ -78,7 +101,7 @@ export function createStreamSanitizer(canary: string): StreamSanitizer {
       // Recuar pelo tamanho do canário pode cair no meio de uma tag completa: o corte final é a
       // marcação incompleta mais antiga do prefixo.
       const target = Math.min(pendingMarkupStart(buffer), buffer.length - (canary.length - 1))
-      const cut = target <= 0 ? 0 : pendingMarkupStart(buffer.slice(0, target))
+      const cut = target <= 0 ? 0 : safeCut(buffer, pendingMarkupStart(buffer.slice(0, target)))
       if (cut <= 0) {
         return ''
       }

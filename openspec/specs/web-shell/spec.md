@@ -4,7 +4,7 @@
 
 Define a base visual e de navegação do `apps/web`: tokens de cor com contraste verificado, tema,
 componentes do design system, app shell com paleta de comandos, área de trabalho do chat e as
-páginas estáticas (esqueletos e landing).
+páginas estáticas.
 
 ## Requirements
 
@@ -106,13 +106,13 @@ SHALL NOT mostrar os painéis laterais no celular antes da hidratação.
 - **WHEN** o usuário num viewport de 375 px toca no chip 1 de uma resposta
 - **THEN** a citação abre num Drawer, que fecha com Esc ou arrastando para baixo
 
-### Requirement: Páginas-esqueleto e landing estáticas
+### Requirement: Páginas estáticas por locale
 
 Cada rota de `src/app/[locale]/` MUST só reexportar de `src/components`. As páginas chat, history,
 settings, provision, compare, coverage, about, privacy, terms e sign-in SHALL existir nos dois
-locales com título, descrição, canonical e hreflang, e um estado vazio com texto do catálogo. A
-landing SHALL ter hero com demonstração estática, "Como funciona", corpus coberto, garantias e
-FAQ, e SHALL NOT chamar a API. Todo texto visível MUST vir do next-intl, com as mesmas chaves em
+locales com título, descrição, canonical e hreflang. A landing SHALL ter hero com a demonstração do
+chat (capability `web-landing`), "Como funciona", corpus coberto, garantias e FAQ, e SHALL NOT
+chamar a API. Todo texto visível MUST vir do next-intl, com as mesmas chaves em
 `en` e `pt-BR`.
 
 #### Scenario: Export estático das páginas

@@ -39,9 +39,6 @@ o roteiro, em [`docs/roadmap.md`](../roadmap.md).
 | [0039](0039-sem-plano-b-no-render.md)                | Sem Plano B no Render                                                                | accepted |
 | [0040](0040-roles-do-neon-por-sql.md)                | Roles de login do Neon criados por SQL pelo owner                                    | accepted |
 
-As ADRs 0029 a 0032 chegam pelos PRs da revisão de 2026-11-12 ([status](../status.md)), um por
-pacote; o link entra quando o arquivo estiver em `main`.
-
 ### Revisão de 2026-11-12
 
 As decisões aprovadas antes da F4 alteram ADRs aceitas. Cada uma ganha, no PR que muda o tema,
@@ -76,25 +73,25 @@ então valem estas regras:
 - **Dois temas da lista foram cobertos por ADRs novas** e não serão escritos com o número
   reservado.
 
-| Nº na lista | Tema do plano                                    | Situação                                                                                                                                   |
-| ----------- | ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| 0004        | Vercel Hobby + Plano B Render                    | [escrita](0004-vercel-hobby-api.md)                                                                                                        |
-| 0005        | Neon com 2 projetos                              | a escrever na F7 (deploy e rehearsal)                                                                                                      |
-| 0006        | Sem domínio (proxy + ticket)                     | [escrita](0006-sem-dominio-proprio.md)                                                                                                     |
-| 0007        | Cadeia de LLM                                    | [escrita](0007-cadeia-de-llm.md)                                                                                                           |
-| 0008        | BGE-M3/halfvec                                   | [escrita](0008-bge-m3-e-halfvec.md)                                                                                                        |
-| 0009        | Vigência bitemporal                              | [escrita](0009-vigencia-bitemporal.md)                                                                                                     |
-| 0010        | Híbrido RRF                                      | [escrita](0010-busca-hibrida-rrf.md)                                                                                                       |
-| 0011        | Docling + parser RCTE                            | [escrita](0011-docling-e-parser-rcte.md)                                                                                                   |
-| 0012        | Langfuse Cloud                                   | [escrita](0012-langfuse-cloud.md)                                                                                                          |
-| 0013        | OTel 2.x                                         | [escrita](0013-otel-2x.md)                                                                                                                 |
-| 0014        | Git Flow + git-cliff                             | **coberto pela [0033](0033-trunk-based.md)** (trunk-based + git-cliff)                                                                     |
-| 0015        | Custo zero e cotas                               | a escrever na F7 (o estado atual está em [contas e cotas](../architecture/contas-e-cotas.md))                                              |
-| 0016        | Deploy via CLI Netlify                           | **coberto pela 0029** (web e API na mesma origem na Vercel, deploy pela CLI da Vercel)                                                     |
-| 0017        | Deploy `--prebuilt` do `.vercel/output` atestado | [escrita](0017-vercel-build-output-tsdown.md)                                                                                              |
-| 0018        | OpenSpec                                         | a escrever na F9 (a regra vigente está na [ADR 0001](0001-record-architecture-decisions.md#adendo-2026-11-12-documentação-no-repositório)) |
-| 0019        | OAuth + passkey                                  | [escrita](0019-oauth-e-passkey.md)                                                                                                         |
-| 0020        | Estratégia de evals                              | a escrever na F8 (a parte de retrieval e RAGOps está na ADR 0031)                                                                          |
+| Nº na lista | Tema do plano                                    | Situação                                                                                                                                          |
+| ----------- | ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 0004        | Vercel Hobby + Plano B Render                    | [escrita](0004-vercel-hobby-api.md)                                                                                                               |
+| 0005        | Neon com 2 projetos                              | não escrita na F7; o estado atual está em [contas e cotas](../architecture/contas-e-cotas.md) e os roles na [0040](0040-roles-do-neon-por-sql.md) |
+| 0006        | Sem domínio (proxy + ticket)                     | [escrita](0006-sem-dominio-proprio.md)                                                                                                            |
+| 0007        | Cadeia de LLM                                    | [escrita](0007-cadeia-de-llm.md)                                                                                                                  |
+| 0008        | BGE-M3/halfvec                                   | [escrita](0008-bge-m3-e-halfvec.md)                                                                                                               |
+| 0009        | Vigência bitemporal                              | [escrita](0009-vigencia-bitemporal.md)                                                                                                            |
+| 0010        | Híbrido RRF                                      | [escrita](0010-busca-hibrida-rrf.md)                                                                                                              |
+| 0011        | Docling + parser RCTE                            | [escrita](0011-docling-e-parser-rcte.md)                                                                                                          |
+| 0012        | Langfuse Cloud                                   | [escrita](0012-langfuse-cloud.md)                                                                                                                 |
+| 0013        | OTel 2.x                                         | [escrita](0013-otel-2x.md)                                                                                                                        |
+| 0014        | Git Flow + git-cliff                             | **coberto pela [0033](0033-trunk-based.md)** (trunk-based + git-cliff)                                                                            |
+| 0015        | Custo zero e cotas                               | não escrita na F7; o estado atual está em [contas e cotas](../architecture/contas-e-cotas.md)                                                     |
+| 0016        | Deploy via CLI Netlify                           | **coberto pela 0029** (web e API na mesma origem na Vercel, deploy pela CLI da Vercel)                                                            |
+| 0017        | Deploy `--prebuilt` do `.vercel/output` atestado | [escrita](0017-vercel-build-output-tsdown.md)                                                                                                     |
+| 0018        | OpenSpec                                         | a escrever na F9 (a regra vigente está na [ADR 0001](0001-record-architecture-decisions.md#adendo-2026-11-12-documentação-no-repositório))        |
+| 0019        | OAuth + passkey                                  | [escrita](0019-oauth-e-passkey.md)                                                                                                                |
+| 0020        | Estratégia de evals                              | a escrever na F8 (a parte de retrieval e RAGOps está na ADR 0031)                                                                                 |
 
 - **Os três temas deslocados recebem os números seguintes ao fim da lista:**
 

@@ -73,7 +73,7 @@ Opção escolhida: **trunk-based**.
 Os passos abaixo (API e rulesets) foram executados em 2026-11-13 pelo orquestrador, com
 autorização do mantenedor, na ordem listada: `develop` virou `main`, o branch padrão, e o
 `gitflow-guard` deixou de ser exigido antes do PR de seguimento, que tira o job do código (lista ao
-fim). Da parte pela interface, falta renomear o branch principal no SonarQube Cloud.
+fim). O branch principal do SonarQube Cloud foi renomeado no mesmo dia.
 
 ### Ações manuais do mantenedor
 

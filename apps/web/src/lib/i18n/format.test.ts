@@ -1,18 +1,6 @@
 import { DISPLAY_TIME_ZONE } from '@teko/shared/i18n'
 import { describe, expect, it } from 'vitest'
-import {
-  formatInstant,
-  formatIsoDate,
-  formatIsoDateRange,
-  formatMonthName,
-  formatTaxPeriod,
-  formatValidityBounds,
-} from './format.ts'
-
-/** O ICU usa espaços especiais (U+00A0, U+2009, U+202F) em alguns formatos; aqui vira espaço. */
-function plain(text: string): string {
-  return text.replace(/[   ]/g, ' ')
-}
+import { formatIsoDate, formatMonthName, formatTaxPeriod, formatValidityBounds } from './format.ts'
 
 describe('fuso de exibição', () => {
   it('é America/Sao_Paulo (o mesmo do timeZone do next-intl)', () => {
@@ -50,17 +38,6 @@ describe('formatIsoDate', () => {
   })
 })
 
-describe('formatIsoDateRange', () => {
-  it('compacta o intervalo no formato do locale', () => {
-    expect(plain(formatIsoDateRange('pt-BR', '2008-05-01', '2008-05-31'))).toBe(
-      '1 – 31 de maio de 2008',
-    )
-    expect(plain(formatIsoDateRange('en', '2008-05-01', '2009-12-31', 'medium'))).toBe(
-      'May 1, 2008 – Dec 31, 2009',
-    )
-  })
-})
-
 describe('formatValidityBounds', () => {
   it('mostra o último dia incluído do intervalo semiaberto', () => {
     expect(formatValidityBounds('pt-BR', { from: '2004-11-04', to: '2009-11-23' })).toEqual({
@@ -75,20 +52,6 @@ describe('formatValidityBounds', () => {
       from: null,
       to: null,
     })
-  })
-})
-
-describe('formatInstant', () => {
-  it('exibe no fuso de São Paulo, não no UTC', () => {
-    // 02:30 UTC de 15/11 ainda é 14/11 em São Paulo (UTC−3).
-    expect(plain(formatInstant('pt-BR', '2026-11-15T02:30:00Z'))).toBe('14 de nov. de 2026, 23:30')
-    expect(plain(formatInstant('en', new Date('2026-11-15T02:30:00Z')))).toBe(
-      'Nov 14, 2026, 11:30 PM',
-    )
-  })
-
-  it('rejeita instante inválido', () => {
-    expect(() => formatInstant('en', 'ontem')).toThrow(RangeError)
   })
 })
 

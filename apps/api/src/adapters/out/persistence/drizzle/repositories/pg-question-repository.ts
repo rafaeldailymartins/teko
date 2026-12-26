@@ -62,6 +62,9 @@ interface StoredRetrieval {
 const LOCK_SQL = `SELECT pg_advisory_xact_lock(hashtextextended('teko-quota:' || $1, 0)),
   pg_advisory_xact_lock(hashtextextended('teko-quota:global', 0))`
 
+/** Só o lock do usuário (o primeiro do `LOCK_SQL`): o claim não mexe na cota global. */
+const LOCK_USER_SQL = `SELECT pg_advisory_xact_lock(hashtextextended('teko-quota:' || $1, 0))`
+
 /** Stream em andamento: claim há menos de 110 s (o teto do stream mais a folga). */
 const ACTIVE_STREAM = `status = 'streaming' AND stream_started_at > now() - interval '110 seconds'`
 
@@ -93,9 +96,12 @@ VALUES ($1, $2, $3, $4, $5::text[], $6::date, $7, $8, $9, $10, $11::jsonb, $12::
   $15, $16, $17, $18, $19)
 RETURNING id`
 
+/** Um stream por usuário: outra pergunta dele em andamento impede o claim (sob o lock do usuário). */
 const CLAIM_SQL = `UPDATE app.questions SET status = 'streaming', stream_started_at = now(),
   updated_at = now()
 WHERE id = $1::uuid AND user_id = $2::uuid AND status = 'pending'
+  AND NOT EXISTS (SELECT 1 FROM app.questions other WHERE other.user_id = $2::uuid
+    AND other.id <> $1::uuid AND ${ACTIVE_STREAM})
 RETURNING ${QUESTION_COLUMNS}`
 
 const FINISH_SQL = `UPDATE app.questions SET status = $2, refusal_reason = $3, answer_md = $4,
@@ -345,8 +351,11 @@ export function createPgQuestionRepository(pool: pg.Pool): QuestionRepository {
       }),
 
     async claim(questionId, userId) {
-      const { rows } = await pool.query<QuestionRow>(CLAIM_SQL, [questionId, userId])
-      const row = rows[0]
+      const row = await inTransaction(pool, async (client) => {
+        await client.query(LOCK_USER_SQL, [userId])
+        const { rows } = await client.query<QuestionRow>(CLAIM_SQL, [questionId, userId])
+        return rows[0]
+      })
       if (row !== undefined) {
         const question: ClaimedQuestion = { ...toNewQuestion(row), id: row.id }
         return { kind: 'claimed', question }

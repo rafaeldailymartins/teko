@@ -42,6 +42,34 @@ describe('extractDateMentions', () => {
   })
 
   it.each([
+    'O que diz o Ajuste SINIEF 2/2009?',
+    'Convênio ICMS nº 12/2023',
+    'Ato COTEPE/ICMS 09/2008',
+    'Ato Declaratório Executivo Cofis n. 5/2020',
+    'IN RFB 05/2021',
+    'Instrução Normativa RFB nº 5/2021',
+    'Nota Técnica 02/2018',
+    'Resolução do Senado Federal nº 13/2012 e 9/2010',
+    'Ajustes SINIEF 2/2009, 5/2010 e 11/2012',
+    'o ato de n° 10/2020',
+    'Ordinance No. 7/2015',
+  ])('número de ato não é data: %s', (text) => {
+    expect(extractDateMentions(text)).toEqual([])
+  })
+
+  it.each([
+    ['Portaria vigente em 03/2024', ['2024-03-01']],
+    ['o Convênio ICMS valia no 03/2024?', ['2024-03-01']],
+    ['Ajuste SINIEF 2/2009 em 05/2012', ['2012-05-01']],
+    ['What applied in 05/2021?', ['2021-05-01']],
+    ['a lei em maio de 2006', ['2006-05-01']],
+    ['alíquota de 03/2024 e 05/2024', ['2024-03-01', '2024-05-01']],
+    ['decreto de 05/2021', ['2021-05-01']],
+  ])('a data perto do nome de um ato continua valendo: %s', (text, values) => {
+    expect(extractDateMentions(text).map((mention) => mention.value)).toEqual(values)
+  })
+
+  it.each([
     ['janeiro', 'jan', 'january', null, 1],
     ['fevereiro', 'fev', 'february', 'feb', 2],
     ['março', 'mar', 'march', null, 3],

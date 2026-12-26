@@ -13,7 +13,7 @@ import { defineConfig } from 'tsdown'
  *   faz type stripping dentro de `node_modules`, então ele precisa ser embutido no bundle
  *   (`deps.alwaysBundle`, incluindo os subpaths `@teko/shared/<x>`).
  * - Os subpath imports (`#domain/*`, `#app/*`, `#adapters/*`) são resolvidos pelo bundler.
- * - `cli` (`dist/cli.mjs`) é a CLI (`seed-fixtures` na F2; ingestão na F3; manutenção na F4).
+ * - `cli` (`dist/cli.mjs`) é a CLI (fixtures, ingestão, snapshot e manutenção).
  *   Roda só no Actions e localmente, nunca na Vercel; as migrações ficam em `drizzle/migrations`.
  */
 export default defineConfig({

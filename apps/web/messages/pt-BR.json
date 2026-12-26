@@ -42,7 +42,6 @@
     "mainNav": "Navegação principal",
     "palette": {
       "open": "Buscar",
-      "openLabel": "Abrir a paleta de comandos",
       "title": "Paleta de comandos",
       "description": "Busque uma página ou uma ação e tecle Enter.",
       "placeholder": "Buscar página ou ação…",
@@ -812,8 +811,6 @@
       }
     },
     "reference": {
-      "chipPeriodo": "Período de apuração: {value}",
-      "chipDate": "Data de referência: {value}",
       "open": "Alterar a data de referência",
       "title": "Data de referência",
       "modePeriodo": "Período",
@@ -845,7 +842,6 @@
       "liveDone": "Resposta pronta.",
       "liveStopped": "Resposta interrompida.",
       "liveError": "A resposta falhou.",
-      "noAnswer": "Esta pergunta não tem resposta gravada.",
       "blockError": "Não foi possível mostrar este trecho.",
       "retry": "Tentar de novo",
       "reread": "Recarregar a resposta",

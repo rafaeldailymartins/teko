@@ -188,11 +188,11 @@ updates:
       prefix-development: chore
       include: scope
 
-  # /infra/ci entra nesta lista na mesma mudança que criar infra/ci/compose.yaml (F4): um
-  # diretório inexistente faz o job semanal falhar com dependency_file_not_found.
+  # Um diretório inexistente nesta lista faz o job semanal falhar com dependency_file_not_found.
   - package-ecosystem: docker-compose
     directories:
       - /infra/local
+      - /infra/ci
     target-branch: main
     schedule:
       interval: weekly
@@ -205,6 +205,9 @@ updates:
       prefix: chore
       prefix-development: chore
       include: scope
+    ignore:
+      # Imagem construída no próprio CI, sem registro.
+      - dependency-name: teko-api
     groups:
       compose-images:
         patterns:

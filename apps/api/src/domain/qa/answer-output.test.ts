@@ -5,7 +5,6 @@ import {
   citedIds,
   createSentinelGate,
   isInsufficient,
-  leaksCanary,
   renderAnswerMarkdown,
   sanitizeAnswerMarkdown,
   toCitationLinks,
@@ -111,11 +110,4 @@ describe('sanitizeAnswerMarkdown', () => {
       expect(clean).not.toMatch(/!\[[^\]\n]*\]\([^)\n]*\)/)
     },
   )
-})
-
-describe('leaksCanary', () => {
-  it('detecta o canário em qualquer parte', () => {
-    expect(leaksCanary('…TEKO-CANARY-abc…', 'TEKO-CANARY-abc')).toBe(true)
-    expect(leaksCanary('resposta normal', 'TEKO-CANARY-abc')).toBe(false)
-  })
 })

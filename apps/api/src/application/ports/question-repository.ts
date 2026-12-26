@@ -171,7 +171,10 @@ export interface QuestionRepository {
     reservation: UsageReservation,
     decide: (usage: UsageSnapshot) => AcceptDecision,
   ): Promise<AcceptOutcome>
-  /** `pending → streaming` atômico (só o dono, só uma vez). */
+  /**
+   * `pending → streaming` atômico, sob o lock do usuário (só o dono, só uma vez): `busy` também
+   * quando outra pergunta dele está em stream, e aí a pergunta continua `pending`.
+   */
   claim(questionId: string, userId: string): Promise<ClaimOutcome>
   /**
    * Grava o resultado, acerta o uso reservado (no dia em que a pergunta foi aceita, em São Paulo) e

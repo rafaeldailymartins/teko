@@ -129,7 +129,7 @@ env vars e migrações não voltam.
 
 #### Scenario: Smoke canônico vermelho
 
-- **WHEN** o domínio canônico não responde com o `gitSha` novo em 2 min depois do promote
+- **WHEN** o domínio canônico não responde com o `gitSha` novo em nenhuma das 6 leituras do smoke canônico (5 s entre elas) depois do promote
 - **THEN** o job promove a deployment que estava no domínio, confere o `gitSha` dela no `/healthz`, termina vermelho e o resumo traz a seção ROLLBACK
 
 #### Scenario: Exercício do rollback no staging
@@ -147,7 +147,7 @@ env vars e migrações não voltam.
 A tag `v*` de produção MUST ser criada só pelo `release.yml`, com o token da App
 `teko-release-bot`, para uma versão SemVer válida (pré-release aceita) e só se o último deploy de
 staging do SHA atual de `main` terminou verde. O deploy de produção MUST repetir essa checagem antes
-do build.
+do build. Um run com `phase: redeploy` MUST NOT contar, porque não constrói o commit.
 
 #### Scenario: Release de um commit verde
 
@@ -158,6 +158,11 @@ do build.
 
 - **WHEN** o último deploy de staging do SHA falhou, ou a versão é `v0.1` ou já existe
 - **THEN** o `release.yml` falha sem criar a tag
+
+#### Scenario: Só um redeploy no commit
+
+- **WHEN** o único run verde do `deploy.yml` para o SHA é um `phase: redeploy`
+- **THEN** a checagem falha dizendo que nenhum deploy de staging construiu o commit
 
 ### Requirement: Redeploy para rotação de Sensitive
 

@@ -1,13 +1,10 @@
 import { fc, test } from '@fast-check/vitest'
 import {
-  addDays,
-  containsDate,
   fromEpochDay,
   type IsoDate,
   isDateCovered,
   overlaps,
   toEpochDay,
-  type ValidityInterval,
 } from '@teko/shared/vigencia'
 import { describe, expect, it } from 'vitest'
 import { ChangeKind } from './family.ts'
@@ -17,7 +14,6 @@ import {
   extractInlineNote,
   flagOverlaps,
   foldNote,
-  inclusiveToHalfOpen,
   isRetroactive,
   mergeIdenticalConsecutive,
   parseActReference,
@@ -55,19 +51,6 @@ describe('datas das notas', () => {
     expect(parseNoteDate('31.02.04', RCTE)).toBeNull()
     expect(parseNoteDate('01.01.199', RCTE)).toBeNull()
     expect(parseNoteDate('vigência', RCTE)).toBeNull()
-  })
-
-  it('converte o período inclusivo da fonte em meio-aberto', () => {
-    expect(inclusiveToHalfOpen('2003-09-12', '2004-11-03')).toEqual({
-      from: '2003-09-12',
-      to: '2004-11-04',
-    })
-    expect(inclusiveToHalfOpen('2026-07-28', null)).toEqual({ from: '2026-07-28', to: null })
-    expect(inclusiveToHalfOpen('2003-09-12', '2003-09-12')).toEqual({
-      from: '2003-09-12',
-      to: '2003-09-13',
-    })
-    expect(inclusiveToHalfOpen('2023-05-01', '2023-04-30')).toBeNull()
   })
 
   it('marca efeito retroativo quando o efeito é anterior ao ato', () => {
@@ -1185,23 +1168,8 @@ describe('mergeIdenticalConsecutive, flagOverlaps e applyRestructuringCut', () =
 
 const WINDOW_START = toEpochDay('1998-01-01')
 const dayArb = fc.integer({ min: WINDOW_START, max: WINDOW_START + 400 })
-const dateArb = dayArb.map(fromEpochDay)
 
 describe('propriedades', () => {
-  test.prop([dateArb, fc.integer({ min: 0, max: 400 })])(
-    'inclusivo → meio-aberto: o primeiro e o último dia ficam dentro, os vizinhos fora',
-    (first, length) => {
-      const last = addDays(first, length)
-      const interval = inclusiveToHalfOpen(first, last)
-      expect(interval).not.toBeNull()
-      const half = interval as ValidityInterval
-      expect(containsDate(half, first)).toBe(true)
-      expect(containsDate(half, last)).toBe(true)
-      expect(containsDate(half, addDays(last, 1))).toBe(false)
-      expect(containsDate(half, addDays(first, -1))).toBe(false)
-    },
-  )
-
   test.prop([fc.integer({ min: 1900, max: 2099 }), fc.integer({ min: 0, max: 99 })])(
     'a data dd.mm.aa formatada volta igual pelo pivô quando o ano está na janela do pivô',
     (pivotYear, offset) => {

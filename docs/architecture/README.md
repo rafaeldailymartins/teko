@@ -29,14 +29,14 @@ O domínio público é `tekoia.vercel.app`, porque `teko.vercel.app` pertence a 
 
 ## Restrições
 
-| Restrição                              | Consequência                                                                                                         |
-| -------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| Custo zero absoluto                    | Só free tiers que param em vez de cobrar; tetos calculados abaixo das cotas; nenhum cartão cadastrado                |
-| Sem domínio próprio                    | Web e API no mesmo domínio `*.vercel.app` (ADR 0029); login por OAuth GitHub/Google + passkey, sem e-mail            |
-| Vercel Hobby: cotas mensais fixas      | Estourar uma cota bloqueia o recurso por cerca de 30 dias; tetos na aplicação, WAF e guarda diária de uso (ADR 0039) |
-| Vercel Hobby é pessoal e não comercial | Gratuito e MIT, sem anúncios, afiliados, plano pago ou consultoria paga ligada ao deploy; doações permitidas         |
-| Gemini free usa os prompts para treino | PII redigida, aviso na UI, termos 18+, EEE/UK/CH só no Groq (ZDR), opt-out de Model Training na Vercel               |
-| Mantenedor solo, máquina pessoal       | Nada depende da máquina dele: tudo reproduzível pelo Actions e por `infra/`                                          |
+| Restrição                              | Consequência                                                                                                                                  |
+| -------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| Custo zero absoluto                    | Só free tiers que param em vez de cobrar; tetos calculados abaixo das cotas; nenhum cartão cadastrado                                         |
+| Sem domínio próprio                    | Web e API no mesmo domínio `*.vercel.app` (ADR 0029); login por OAuth GitHub/Google, passkey e e-mail e senha, sem envio de e-mail (ADR 0036) |
+| Vercel Hobby: cotas mensais fixas      | Estourar uma cota bloqueia o recurso por cerca de 30 dias; tetos na aplicação, WAF e guarda de uso a cada 10 min (ADR 0039)                   |
+| Vercel Hobby é pessoal e não comercial | Gratuito e MIT, sem anúncios, afiliados, plano pago ou consultoria paga ligada ao deploy; doações permitidas                                  |
+| Gemini free usa os prompts para treino | PII redigida, aviso na UI, termos 18+, EEE/UK/CH só no Groq (ZDR), opt-out de Model Training na Vercel                                        |
+| Mantenedor solo, máquina pessoal       | Nada depende da máquina dele: tudo reproduzível pelo Actions e por `infra/`                                                                   |
 
 Os testes usam relógio fixo em **2026-11-10**.
 
@@ -119,21 +119,22 @@ teko/
 ├─ apps/
 │  ├─ web/          # Next.js estático: app/ (rotas), src/{components,lib}, messages/{en,pt-BR}.json
 │  └─ api/          # Fastify hexagonal: src/{domain,application,adapters,config}, drizzle/, evals/, test/
-├─ packages/shared/ # contracts, errors, vigencia, pii, analytics, i18n
+├─ packages/shared/ # contracts, errors, vigencia, pii, analytics, i18n, legal
 ├─ tools/
 │  ├─ ingest/       # Python + uv + Docling
+│  ├─ posthog-cli/  # PostHog CLI isolado (source maps)
 │  └─ vercel-cli/   # Vercel CLI isolado, com lockfile e exceções de proveniência próprios (ADR 0002)
-├─ corpus/          # sources.yaml, leiaute-periods.yaml, overrides/, watch.yaml, corpus.lock.json
+├─ corpus/          # sources.yaml, leiaute-periods.yaml, overrides/, watch.yaml, corpus.lock.json, corpus.eval.json
 ├─ scripts/         # scripts da raiz em TypeScript (type stripping): build/pack do .vercel/output etc.
-├─ infra/           # local/ (compose), vercel/ (WAF, env não secreta)
+├─ infra/           # ci/ (stack de CI), grafana/ (as code), local/ (compose), vercel/ (WAF, env não secreta)
 ├─ openspec/        # specs/ (requisitos vigentes) e changes/
-├─ docs/            # roadmap.md, status.md, architecture/, adr/, runbooks/
-└─ .github/         # workflows/, actions/setup/, affected-paths.yml, dependabot.yml, CODEOWNERS
+├─ docs/            # roadmap.md, status.md, architecture/, adr/, runbooks/, evals/, privacy/, assets/
+└─ .github/         # workflows/, scripts/, actions/{setup,posthog-sourcemaps}/, affected-paths.yml, dependabot.yml, CODEOWNERS
 ```
 
-Há três pacotes JS (`@teko/web`, `@teko/api`, `@teko/shared`). k6, promptfoo e os testes ficam
-dentro de `apps/api`. O `.vercel/` é gerado no CI, fica no `.gitignore` e nunca entra em artifact
-nem release.
+Há três pacotes JS (`@teko/web`, `@teko/api`, `@teko/shared`). Cada um tem os próprios
+testes; o promptfoo fica em `apps/api/evals`, e o k6 entra na F8. O `.vercel/` é gerado no CI, fica no
+`.gitignore` e só sai dali no tarball filtrado do deploy.
 
 **Versões.** Vale o `catalog` do `pnpm-workspace.yaml`, com release de pelo menos 7 dias e
 proveniência (ADR 0002). Este diretório cita versões só quando a escolha é parte da decisão.
@@ -152,7 +153,7 @@ Tabela viva, que substitui a da ADR 0001 (histórica, de 2026-11-11).
 | Netlify DB                               | Neon Free PG18, dois projetos (`teko-prod`, `teko-staging`)                                                                    | Custo zero com cota própria por projeto                                                                    |
 | Next com SSR                             | `output: 'export'`, sem route handlers nem functions do Next                                                                   | A Function única da API já consome as cotas do Hobby                                                       |
 | Netlify Blobs para artefatos de ingestão | GitHub Releases (prerelease por tipo de artefato, assets pelo sha256) (ADR 0030)                                               | Sai a última dependência da Netlify; artefatos públicos e versionados junto do repositório                 |
-| Domínio próprio e e-mail                 | `*.vercel.app` e login por OAuth GitHub/Google + passkey                                                                       | Sem domínio não há remetente de e-mail confiável                                                           |
+| Domínio próprio e e-mail                 | `*.vercel.app` e login por OAuth GitHub/Google, passkey e e-mail e senha, sem confirmação nem recuperação (ADR 0036)           | Sem domínio não há remetente de e-mail confiável                                                           |
 | Langfuse self-hosted                     | Langfuse Cloud Hobby (EU); self-hosted só no dev local                                                                         | Exige 4 vCPU, 16 GB e ClickHouse                                                                           |
 | Sentry para erros                        | PostHog Error Tracking: erros da API e do navegador, source maps e relatórios de CSP (ADR 0037)                                | Menos uma conta                                                                                            |
 | LLM pago                                 | Gemini free (flash-lite → flash) → Groq `openai/gpt-oss-120b` com ZDR, pelo AI SDK da Vercel (ADR 0007)                        | Custo zero; o `@google/genai` não tem proveniência                                                         |
@@ -164,6 +165,6 @@ Tabela viva, que substitui a da ADR 0001 (histórica, de 2026-11-11).
 | Carga e DAST ativo no ambiente real      | Só na stack efêmera de CI, com os limites de uma instância Fluid                                                               | No real queimaria CU-h, cota de LLM e as cotas do Hobby                                                    |
 | Plugins remote-only do promptfoo         | Plugins locais + casos YAML escritos à mão                                                                                     | Os remotos falham sem geração remota ou enviam dados ao serviço                                            |
 | Scorecard alto desde o início            | ≥ 7 na v0.1.0 e ≥ 8 na v0.2.0                                                                                                  | `Maintained` só pontua após 90 dias; Code-Review exige segundo revisor                                     |
-| Trusted Types em enforce                 | Report-only até depois da v0.1.0                                                                                               | Risco de quebra por dependências                                                                           |
+| Trusted Types em enforce                 | Report-only até a v0.2.0 (F10)                                                                                                 | Risco de quebra por dependências                                                                           |
 | Anexos VIII/IX do RCTE junto do corpo    | Onda C3, na F10                                                                                                                | Arquivos de 57 e 73 MB e o limite de 1 GB do Neon                                                          |
 | Cortes da revisão de 2026-11-12          | Saem playwright-bdd, FSD/steiger, Stryker no web, mutmut, Storybook, k6 stress/soak, Checkly, e2e cross-browser e visual       | Custo de manutenção alto para um mantenedor; detalhes no [roteiro](../roadmap.md#cortes-e-adiamentos)      |

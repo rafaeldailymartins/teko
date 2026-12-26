@@ -20,7 +20,8 @@
 #   direta com a checagem de extensões, na produção o promote-corpus (`cli snapshot promote --lock`
 #   do corpus/corpus.lock.json), scripts/vercel-env-sync.ts, scripts/vercel-firewall.ts,
 #   upload dos source maps, vercel deploy --prebuilt --prod --skip-domain --archive=tgz, smoke da
-#   URL única, vercel promote, smoke do domínio canônico; falha depois do promote → vercel rollback.
+#   URL única, vercel promote, smoke do domínio canônico; falha depois do promote → promote da deployment
+#   anterior (vercel rollback só quando ela não é conhecida).
 # - phase redeploy (rotação de Sensitive): só o deploy, com `vercel redeploy` da deployment de
 #   produção atual (o mesmo output prebuilt atestado), env sync, smoke, promote e rollback.
 #

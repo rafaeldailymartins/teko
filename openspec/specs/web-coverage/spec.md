@@ -38,7 +38,7 @@ estado vazio com texto do catálogo.
 
 #### Scenario: Erro repetível
 
-- **WHEN** a cobertura responde 429 `rate_limited` e o usuário clica em "Tentar de novo"
+- **WHEN** a cobertura responde 503 `service_paused` e o usuário clica em "Tentar de novo"
 - **THEN** a página pede a cobertura de novo e mostra as famílias
 
 ### Requirement: Barra da cobertura acessível

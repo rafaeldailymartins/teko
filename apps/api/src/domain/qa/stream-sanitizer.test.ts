@@ -45,6 +45,22 @@ describe('createStreamSanitizer', () => {
     expect(run(['a ![x', '](https://evil', '.example/x.png) b']).out).toBe('a  b')
   })
 
+  it('uma tag ou imagem removida não junta o "!" ou o "]" ao pedaço seguinte', () => {
+    const rest = ' e o texto segue por mais de vinte caracteres'
+    for (const text of [
+      `!<b>[S1]${rest}`,
+      `!![a](b)[c](d)${rest}`,
+      `![x]<b>(https://evil.example)${rest}`,
+    ]) {
+      expect(run([...text]).out).toBe(renderAnswerMarkdown(text))
+    }
+  })
+
+  it('sem ponto seguro na janela, o texto sai em vez de ficar retido', () => {
+    const tags = '!<b>'.repeat(MAX_HOLD)
+    expect(createStreamSanitizer(CANARY).push(tags)).not.toBe('')
+  })
+
   it('o canário interrompe a saída', () => {
     const result = run(['Regras: TEKO-CAN', 'ARY-0123abcd e mais', ' texto'])
     expect(result.leaked).toBe(true)

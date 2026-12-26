@@ -57,7 +57,7 @@ Quando a Vercel liberar o recurso:
    `POST https://api.vercel.com/v1/projects/prj_Oe6xdCbPyqiwfNcz1n2KvsCP09as/unpause?teamId=<time>`.
    O mesmo para o `tekoia-staging` (`prj_rgXwv6zcTTb1UPU1qkEMrAWu6hY5`).
    **402 (`DEPLOYMENT_DISABLED`):** a desativação é da conta; siga o que a Vercel → Usage e o
-   e-mail da Vercel indicarem (esperar a janela de 30 dias ou falar com o suporte) e, se os projetos
+   e-mail da Vercel indicarem (esperar a janela de 30 dias) e, se os projetos
    aparecerem pausados depois disso, use o `resume` acima.
 2. `/healthz` 200 nos dois domínios e o smoke da produção.
 3. O kill switch e o lockdown continuam como o `vercel-usage` deixou: desligue só com o uso abaixo de

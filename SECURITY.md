@@ -32,8 +32,8 @@ to the latest release instead.
 | any older release  | no                                                  |
 | trunk / staging    | fixes land here first, then ship in a patch release |
 
-The project is in early development (phases F0 to F3 done) and has no tagged release yet. Until
-`v0.1.0`, reports are handled against the trunk (`main`).
+The project is in early development: production runs a `v0.1.0` release candidate. Until `v0.1.0`,
+reports are handled against the trunk (`main`) and the latest release candidate.
 
 ## Response targets
 
@@ -55,8 +55,8 @@ In scope:
 - **Application security** of `apps/web`, `apps/api` and `packages/shared`: authentication and
   sessions (OAuth, passkeys), authorization, CSRF, XSS (including Markdown/HTML rendering of model
   output), SSRF in the ingestion fetcher, injection, rate-limit or quota bypass.
-- **Trust boundaries**: bypassing the signed proxy (`x-nf-sign`), forging or replaying stream
-  tickets, spoofing client IP headers, reaching evaluation/test routes outside CI.
+- **Trust boundaries**: bypassing the `Origin` check on mutations, spoofing client IP headers,
+  reaching evaluation/test routes outside CI.
 - **LLM-specific issues**: direct and indirect **prompt injection** (including instructions planted
   in corpus documents), **data exfiltration via RAG** (leaking other users' data, system prompts,
   secrets or unredacted PII through answers, citations or links), bypass of the PII redactor before
@@ -70,7 +70,7 @@ In scope:
 Out of scope:
 
 - vulnerabilities in third-party services themselves (Vercel, Neon, Google, Groq, Cloudflare,
-  Langfuse, PostHog, GitHub). Report those to the vendor. Misconfiguration of
+  Langfuse, PostHog, Grafana Cloud, GitHub). Report those to the vendor. Misconfiguration of
   those services by this project (for example a Vercel firewall rule or Deployment Protection
   setting that can be bypassed) is in scope;
 - the local development stack (`infra/local/`), which uses throwaway secrets and binds to

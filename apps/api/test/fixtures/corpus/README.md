@@ -38,8 +38,8 @@ Não há chunk "envenenado" de red team (fica para a F8).
 ## Procedência
 
 Tudo baixado em 2026-11-11 com o User-Agent `teko-corpus-watch (+github.com/rafaeldailymartins/teko)`,
-no máximo 1 requisição por segundo. Os scripts de curadoria rodaram fora do repositório; a
-ingestão real (parsers da F3) substitui esta extração quando o `cli eval-fixture export` existir.
+no máximo 1 requisição por segundo. Os scripts de curadoria rodaram fora do repositório; o
+`cli eval-fixture export --from staging --out <dir>` regenera a fixture a partir do staging.
 
 | Documento                       | Fonte                                                                                                                                                                                                                            | sha256 do arquivo baixado                                                                                        |
 | ------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |

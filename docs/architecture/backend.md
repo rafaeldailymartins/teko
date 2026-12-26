@@ -37,23 +37,23 @@ As versões vêm do catálogo do `pnpm-workspace.yaml`. Escolhas que fazem parte
 em `domain/corpus/provision-id.ts`.
 
 **Casos de uso:** `ResolveReferenceDate`, `CheckCoverage`, `AskQuestion`, `StreamAnswer`,
-`HybridSearch`, `SearchProvisions`, `GetProvisionTimeline`, `GetProvisionDiff`, `RecordFeedback`,
-`GetQuestion`, `ListHistory` (perguntas de uma conversa e lista de conversas), `CompleteOnboarding`, `ExportMyData`, `DeleteMyData`,
-`PurgeExpiredData`. A ingestão usa `IngestDocumentVersion`, `EmbedPending`, `RefreshCoverage` e os
+`HybridSearch`, `ProvisionUseCases` (busca, linha do tempo e diff), `QuestionHistory` (pergunta,
+conversas, feedback e cota), `UserUseCases` (perfil e onboarding), `PrivacyUseCases` (exportar e apagar
+os dados) e `PurgeExpiredData`. A ingestão usa `IngestDocumentVersion`, `EmbedPending`, `RefreshCoverage` e os
 de snapshot e watch ([ingestão](ingestao-e-avaliacao.md)); o `seed-fixtures` passa pelo mesmo
 `IngestDocumentVersion` do staging, sem caminho de escrita paralelo.
 
-**Serviços:** `QuotaGuard`, `AnswerCacheService`, `PiiRedactor` (CPF e CNPJ com DV, e-mail,
+**Serviços:** `QuotaGuard`, `PiiRedactor` (CPF e CNPJ com DV, e-mail,
 telefone BR, chave NF-e; regex de `@teko/shared/pii`), `CitationValidator`, `ProviderRouter`
 (cadeia com circuit breakers), `TraceSampler`.
 
-**Portas:** `LLMPort.stream(prompt, {signal})`, `EmbeddingPort`, `RerankerPort`, repositórios
-(`SearchRepository`, `CorpusRepository`, `CoverageRepository`, `QuestionRepository`),
-`QuotaStore`, `RateLimitStore`, `AnswerCache`, `Clock`, `GeoResolver` (sobre `geolocation()` na
+**Portas:** `LlmModel.stream(request)`, `EmbeddingPort`, `RerankerPort`, repositórios
+(`SearchRepository`, `CorpusIngestionRepository`, `CoverageRepository`, `QuestionRepository`, que também guarda a
+cota e o cache de respostas), `RateLimitStore`, `Clock`, `GeoResolver` (sobre `geolocation()` na
 Vercel), `ClientIp` (sobre `x-real-ip` na Vercel), `Telemetry`, `LlmTracingPort` e
-`TraceFeedbackPort` (Langfuse, [observabilidade](observabilidade.md)), `UnitOfWork`, `ErrorReporterPort`,
+`TraceFeedbackPort` (Langfuse, [observabilidade](observabilidade.md)), `IngestionUnitOfWork`, `ErrorReporterPort`,
 `BackgroundTasks` (`waitUntil` na Vercel; nas outras plataformas só acompanha a promise),
-`TraceErasurePort` (usada por `DeleteMyData`), `BlobStore` (só CLI). Não há porta de apagamento do
+`ErasurePort` (usada ao apagar a conta), `BlobStore` (só CLI). Não há porta de apagamento do
 PostHog: o analytics não usa `identify`, e os eventos ficam ligados só a um identificador aleatório
 do navegador, sem ligação com a conta.
 
@@ -70,8 +70,8 @@ API usa; escrita do corpus fica no container da CLI.
   assíncrono e propagador prontos antes do primeiro span), monta o container e chama
   `listen({host:'0.0.0.0', port})`. Registra o handler de SIGTERM, que também faz o flush final da
   telemetria.
-- `cli.ts`: subcomandos `ingest`, `sources-watch`, `seed-fixtures`, `eval-fixture`, `coverage-mark`
-  e `maintenance`. Roda só no Actions e localmente, nunca na Vercel (AUP).
+- `cli.ts`: subcomandos `ingest`, `snapshot`, `sources-watch`, `seed-fixtures`, `eval-fixture`,
+  `coverage-mark`, `coverage-age`, `seed-dev-session`, `maintenance` e `openapi`. Roda só no Actions e localmente, nunca na Vercel (AUP).
 - `config/platform.ts` lê `RUNTIME_TARGET` (`vercel | node`) e escolhe `BackgroundTasks`,
   `attachDatabasePool` (só Vercel), `trustProxy`, `ClientIp` e `GeoResolver`.
 
@@ -272,8 +272,8 @@ direta (o staging também pelo `ingest load --migrate`). Sempre expand/contract:
   `RERANKER_PROVIDER=workers-ai`, 40 candidatos são reordenados e 12 devolvidos; falha ou mais de
   3 s mantêm a ordem do RRF. O reranker vê o caminho de títulos, os trechos dos ancestrais vigentes
   na data (o caput de um inciso, o registro de um campo) e o conteúdo, e o prompt leva os mesmos
-  trechos (ADR 0027, adendo de 2026-11-14). Com `QUERY_REWRITE_ENABLED` (desligada até a medição
-  no `corpus-eval`), a cadeia de LLM reescreve a pergunta numa consulta na linguagem do corpus antes
+  trechos (ADR 0027, adendo de 2026-11-14). Com `QUERY_REWRITE_ENABLED` (desligada: o ganho medido
+  no `corpus-eval` foi pequeno), a cadeia de LLM reescreve a pergunta numa consulta na linguagem do corpus antes
   do embedding: o léxico recebe a pergunta e a consulta, o embedding e o reranker, a consulta; falha
   ou 4 s seguem com a pergunta (ADR 0034). O SQL vigente é o de
   `adapters/out/persistence/drizzle/sql/hybrid-search.ts`; os `SET LOCAL` do HNSW vão num único
@@ -383,15 +383,15 @@ Esgotado o `stream_seconds`, perguntas que exigiriam stream recebem `quota_excee
 
 **Limites do Hobby que o código respeita**
 
-| Limite                      | Valor                                     | Consequência                               |
-| --------------------------- | ----------------------------------------- | ------------------------------------------ |
-| Memória e CPU por instância | 2 GB / 1 vCPU                             | a stack de CI usa os mesmos limites        |
-| Duração máxima              | 300 s, incluindo o stream                 | teto de 100 s no stream; heartbeat de 15 s |
-| Payload                     | 4,5 MB (request e resposta não streamada) | `bodyLimit` de 32 KB                       |
-| File descriptors            | 1.024 por instância                       | pool `pg` com `max: 3`                     |
-| SIGTERM no scale-down       | 500 ms                                    | `forceFlush` ≤ 400 ms e `pool.end()`       |
-| Logs de runtime             | 1 h, sem drains                           | logs duráveis via OTLP                     |
-| Deploys                     | 100/dia                                   | um por push em `main` e um por release     |
+| Limite                      | Valor                                     | Consequência                                                           |
+| --------------------------- | ----------------------------------------- | ---------------------------------------------------------------------- |
+| Memória e CPU por instância | 2 GB / 1 vCPU                             | a stack de CI usa os mesmos limites                                    |
+| Duração máxima              | 300 s, incluindo o stream                 | teto de 100 s no stream; heartbeat de 15 s                             |
+| Payload                     | 4,5 MB (request e resposta não streamada) | `bodyLimit` de 32 KB                                                   |
+| File descriptors            | 1.024 por instância                       | pool `pg` com `max: 3`                                                 |
+| SIGTERM no scale-down       | 500 ms                                    | `forceFlush` ≤ 400 ms e `pool.end()`                                   |
+| Logs de runtime             | 1 h, sem drains                           | logs duráveis via OTLP                                                 |
+| Deploys                     | 100/dia                                   | um por push em `main` que mude o runtime ou o deploy, e um por release |
 
 **WAF** (Hobby: 3 regras custom, 1 delas de rate limit; regras em
 `infra/vercel/firewall-rules.json`, aplicadas pela API de firewall):
@@ -412,7 +412,7 @@ scale-to-zero.
 
 **Segredos e configuração.** Segredos de runtime são env vars **Sensitive** do ambiente Production
 de cada projeto (`DATABASE_URL` do `teko_app`, chaves de Gemini, Groq e Workers AI, Better Auth e
-OAuth apps, Langfuse de runtime, OTLP do Grafana, chave pessoal do PostHog para erasure). Nunca
+OAuth apps, Langfuse de runtime, OTLP do Grafana, chave do projeto PostHog para os erros da API). Nunca
 existem no GitHub nem no build. A configuração não secreta (`APP_ENV`, `RUNTIME_TARGET`,
 `WEB_ORIGIN`, modelos, tetos, amostragens, `RERANKER_PROVIDER`) fica em
 `infra/vercel/env.{staging,production}.json`, aplicada antes de cada deploy por um script de sync

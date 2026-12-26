@@ -54,7 +54,7 @@ apps/web/
   src/app/aviso/page.tsx                             # aviso do lockdown (`/aviso/`), bilíngue, sem API
   src/components/              # ui/ (shadcn), brand/ (logo), app-shell/, pages/, providers.tsx e componentes de tela
   public/                      # ícones e Open Graph gerados da logo, script da entrada `/`
-  src/lib/                     # site, i18n/, theme, density, contrast, utils, navigation, hotkeys, api/, auth/; depois validity/, analytics/
+  src/lib/                     # site, i18n/, theme, density, contrast, utils, navigation, hotkeys, validity, api/, auth/, chat/, consent/, analytics/, landing/
   messages/{en,pt-BR}.json
 ```
 
@@ -73,9 +73,8 @@ contrato de `@teko/shared` e o cliente gerado.
 - Tailwind 4 CSS-first, `tw-animate-css`; shadcn sobre Base UI, com os componentes copiados do
   registry `base-nova` para `@/components/ui` (sem o CLI do shadcn no lockfile) e `cn` em
   `src/lib/utils.ts`. Cada componente entra com a mudança que o usa (o knip reprova arquivo e export
-  mortos); o destaque de menus e da paleta usa `--muted`, não o âmbar. Componentes: message-scroller, message, bubble, code-block, command, resizable,
-  drawer, calendar, popover, hover-card, sheet, tabs, table, skeleton, sonner, dialog, mais padrões
-  de AI Elements (inline-citation, sources, suggestion, prompt-input).
+  mortos); o destaque de menus e da paleta usa `--muted`, não o âmbar. A lista
+  vigente é a própria pasta.
 - **Paleta da logo** (`docs/assets/logo.svg`), em OKLCH e com o par claro/escuro em `light-dark()`:
 
   | Papel                         | Origem na logo                            | Tokens                                                                                                                        |
@@ -113,8 +112,7 @@ contrato de `@teko/shared` e o cliente gerado.
   origem; os pacotes npm das fontes são OFL-1.1, fora da allowlist de licenças): Geist Sans (UI),
   Geist Mono (registros e campos, `tabular-nums`), Source Serif 4 (texto legal e headlines). Base 14 px; respostas 15 px/1,6; `data-density`.
 - Movimento curto (transições de 150–250 ms com `ease-out-soft`) e `prefers-reduced-motion` global
-  em `globals.css`, que zera animações e transições. Motion com `LazyMotion domAnimation strict` e
-  `reducedMotion="user"`, fora do primeiro carregamento, só quando CSS não bastar.
+  em `globals.css`, que zera animações e transições.
 
 ## Dados e streaming
 
@@ -140,8 +138,8 @@ contrato de `@teko/shared` e o cliente gerado.
   de `q`, `c` e `ref` do chat, `k` e `ref` do dispositivo e `k`, `from` e `to` da comparação em
   `src/lib/url-state.ts`, com os links montados pelo `createSerializer`). A lista de conversas é
   infinita por cursor (`conversationsQuery`, `initialPageParam: {}`); componentes com
-  `useQueryStates` trazem o próprio `<Suspense>`. Form (schemas de `@teko/shared`), Table, Virtual,
-  Pacer e Hotkeys (os dois últimos atrás de adapters em `src/lib`).
+  `useQueryStates` trazem o próprio `<Suspense>`. Os atalhos de teclado são código
+  próprio (`src/lib/hotkeys.ts`).
 - **Chat:** `useChat<TekoUIMessage>` com transporte próprio em `src/lib/api/chat-transport.ts`:
 
 ```ts
@@ -205,8 +203,8 @@ Content-Security-Policy: default-src 'self'; script-src 'self' 'sha256-…'; sty
   CI importa os snippets gerados. O manifesto nunca é servido. Nenhuma rota da Vercel define o mesmo header que outra para a mesma resposta.
 - Só os documentos têm CSP; JS, CSS, fontes e payloads RSC recebem os demais headers.
 - Sem `'strict-dynamic'` (anularia o `'self'` dos scripts do Next); `style-src-attr 'unsafe-inline'`
-  é concessão consciente (Motion e painéis redimensionáveis).
-- **Relatórios ao PostHog Error Tracking** (ADR 0037): com `NEXT_PUBLIC_POSTHOG_ERRORS_KEY` no build,
+  é concessão consciente (painéis redimensionáveis).
+- **Relatórios ao PostHog Error Tracking** (ADR 0037; [observabilidade](observabilidade.md#erros)): com `NEXT_PUBLIC_POSTHOG_ERRORS_KEY` no build,
   a CSP e o Trusted Types report-only de cada documento terminam em
   `report-uri https://eu.i.posthog.com/report/?token=<chave>; report-to posthog`, e o documento ganha
   `Reporting-Endpoints: posthog="<o mesmo endpoint>"` (o terceiro header que o manifesto aceita). Uma
@@ -223,10 +221,8 @@ Content-Security-Policy: default-src 'self'; script-src 'self' 'sha256-…'; sty
   a primeira pesquisa.
 - HSTS, `nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy`
   restritiva, COOP/CORP `same-origin`.
-- **Trusted Types** em report-only (`require-trusted-types-for 'script'`); enforce depois da v0.1.0,
+- **Trusted Types** em report-only (`require-trusted-types-for 'script'`); enforce na v0.2.0 (F10),
   após 14 dias sem violação no staging.
-- O destino dos relatórios de CSP e dos erros do navegador é o PostHog Error Tracking (ADR 0037;
-  detalhes em [observabilidade](observabilidade.md#erros)).
 
 ## UX
 

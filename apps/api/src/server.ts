@@ -52,7 +52,7 @@ try {
   // O SDK do OTel (`instrumentation.ts`) sobe antes do import dinâmico do resto da app (Fastify,
   // `pg`, adapters): provider global, contexto assíncrono e propagador W3C prontos antes do
   // primeiro span. Os spans de `pg` e dos provedores são criados à mão nos adapters, então nada
-  // depende de hook de módulo. Os erros vão ao PostHog pela `ErrorReporterPort` (F6).
+  // depende de hook de módulo. Os erros vão ao PostHog pela `ErrorReporterPort`.
   const telemetry = startInstrumentation(env)
   const { createRuntime } = await import('./composition-root.ts')
   const runtime = await createRuntime(env, telemetry)

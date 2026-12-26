@@ -8,7 +8,7 @@ import { localeHomePath, routing } from './i18n/routing.ts'
 export const APP_PAGES = ['chat', 'history', 'settings', 'provision', 'compare'] as const
 export const SITE_PAGES = ['coverage', 'about', 'privacy', 'terms', 'sign-in'] as const
 
-export type AppPage = (typeof APP_PAGES)[number]
+type AppPage = (typeof APP_PAGES)[number]
 export type Page = AppPage | (typeof SITE_PAGES)[number]
 
 /**
@@ -24,11 +24,6 @@ export const NAVIGATION_PAGES = [
   'privacy',
   'terms',
 ] as const satisfies readonly Page[]
-
-/** Se a página fica no app shell (grupo `(app)`) ou no site público. */
-export function isAppPage(page: Page): page is AppPage {
-  return APP_PAGES.some((appPage) => appPage === page)
-}
 
 /** Caminho de uma página num locale, coerente com `trailingSlash: true`. */
 export function localePagePath(locale: Locale, page: Page): `/${Locale}/${Page}/` {

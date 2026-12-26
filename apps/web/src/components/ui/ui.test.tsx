@@ -2,7 +2,6 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it, vi } from 'vitest'
 import { EmptyState } from '@/components/empty-state'
 import { THEME_BOOTSTRAP_SCRIPT } from '@/lib/theme'
-import { Badge } from './badge.tsx'
 import { buttonVariants } from './button.tsx'
 import { FONT_VARIABLES_CLASS_NAME } from './fonts.ts'
 import { SkipLink } from './skip-link.tsx'
@@ -19,20 +18,6 @@ describe('SkipLink', () => {
     expect(html).toContain('href="#conteudo"')
     expect(html).toContain('Pular para o conteúdo')
     expect(html).toMatch(/class="[^"]*\bsr-only\b[^"]*\bfocus:not-sr-only\b/)
-  })
-})
-
-describe('Badge', () => {
-  it('usa o tom neutro por padrão', () => {
-    const html = renderToStaticMarkup(<Badge>Beta</Badge>)
-    expect(html).toContain('text-muted-foreground')
-    expect(html).toContain('>Beta</span>')
-  })
-
-  it('aplica o tom de acento', () => {
-    expect(renderToStaticMarkup(<Badge tone="accent">Em construção</Badge>)).toContain(
-      'bg-accent text-accent-foreground',
-    )
   })
 })
 

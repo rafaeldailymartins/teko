@@ -171,14 +171,18 @@ let container: HTMLDivElement
 let root: Root
 let urlUpdates: UrlUpdateEvent[]
 
-async function render(ui: ReactNode, searchParams = ''): Promise<void> {
+async function render(
+  ui: ReactNode,
+  searchParams = '',
+  client = createQueryClient(),
+): Promise<void> {
   container = document.createElement('div')
   document.body.append(container)
   root = createRoot(container)
   await act(async () => {
     root.render(
       <NextIntlClientProvider locale="pt-BR" messages={ptBR} timeZone="America/Sao_Paulo">
-        <QueryClientProvider client={createQueryClient()}>
+        <QueryClientProvider client={client}>
           {/* Com memória, como a URL de verdade: a área de trabalho segue o c da URL. */}
           <NuqsTestingAdapter
             searchParams={searchParams}
@@ -484,6 +488,50 @@ describe('chat', () => {
     })
   })
 
+  it('a data de um pedido antigo reenvia a pergunta daquele pedido, não a última', async () => {
+    transport.scenarios.push(
+      () =>
+        streamOf([
+          { type: 'start' },
+          {
+            type: 'data-clarification',
+            data: { reason: 'explicit_conflict', candidates: ['2008-05-01', '2010-01-01'] },
+          },
+          { type: 'finish' },
+        ]),
+      answered,
+      answered,
+    )
+    await render(<ChatWorkspace />)
+    await press({ key: 'Enter', ctrlKey: true }, await type('Primeira pergunta?'))
+    await waitFor(() => document.querySelector('button[data-candidate="2010-01-01"]'))
+    await press({ key: 'Enter', ctrlKey: true }, await type('Segunda pergunta?'))
+    await waitFor(() => document.querySelector('[data-answer-body] [data-citation-id="S1"]'))
+    await click(document.querySelector('button[data-candidate="2010-01-01"]'))
+    expect(transport.calls[2]).toMatchObject({
+      body: { clarifiedDate: '2010-01-01' },
+      question: 'Primeira pergunta?',
+    })
+  })
+
+  it('recusa depois do texto (citation_invalid): o texto sem fundamento sai da tela', async () => {
+    transport.scenarios.push(() =>
+      streamOf([
+        { type: 'start', messageId: QUESTION_ID },
+        { type: 'data-reference-date', data: RESOLVED_2008 },
+        { type: 'text-start', id: 't' },
+        { type: 'text-delta', id: 't', delta: 'Texto sem fundamento.' },
+        { type: 'text-end', id: 't' },
+        { type: 'data-refusal', data: { reason: 'citation_invalid' } },
+        { type: 'finish' },
+      ]),
+    )
+    await render(<ChatWorkspace />)
+    await press({ key: 'Enter', ctrlKey: true }, await type('O que diz o art. 76?'))
+    await waitFor(() => document.querySelector('[data-refusal="citation_invalid"]'))
+    expect(document.body.textContent).not.toContain('Texto sem fundamento.')
+  })
+
   it('recusa mostra o motivo e a cobertura', async () => {
     transport.scenarios.push(() =>
       streamOf([
@@ -694,6 +742,27 @@ describe('chat', () => {
     expect(document.querySelector('[data-chat-welcome]')).toBeNull()
   })
 
+  it('a conversa reaberta traz a pergunta feita depois da primeira leitura', async () => {
+    const second = '0193a3b0-7c1e-7b3a-9f00-4c2d1e5f6a7d'
+    const client = createQueryClient()
+    const answers = () => document.querySelectorAll('[data-message-role="assistant"]').length
+    historyResponse = () => json({ items: [questionDetail()] })
+    await render(<ChatWorkspace />, `?c=${CONVERSATION_ID}`, client)
+    await waitFor(() => answers() === 1)
+    transport.scenarios.push(() =>
+      streamOf(partsToChunks(answerParts(RESOLVED_2008, ANSWER), second)),
+    )
+    await press({ key: 'Enter', ctrlKey: true }, await type('E em 01/2010?'))
+    await waitFor(() => answers() === 2)
+
+    await act(async () => root.unmount())
+    container.remove()
+    historyResponse = () =>
+      json({ items: [questionDetail(), questionDetail({ id: second, question: 'E em 01/2010?' })] })
+    await render(<ChatWorkspace />, `?c=${CONVERSATION_ID}`, client)
+    await waitFor(() => answers() === 2)
+  })
+
   it('a abertura do chat vazio: saudação, a data só no chip e quatro sugestões sem repetir', async () => {
     await render(<ChatWorkspace />, '?ref=2008-05')
     // A saudação só ganha o nome quando a sessão chega: espera por ela, não só pelo `h1`.
@@ -747,6 +816,23 @@ describe('chat', () => {
     expect(list?.querySelector('button[data-source-id="S2"]')?.getAttribute('aria-pressed')).toBe(
       'false',
     )
+  })
+
+  it('reportar uma citação não trava o botão nas citações de outra resposta', async () => {
+    const second = '0193a3b0-7c1e-7b3a-9f00-4c2d1e5f6a7d'
+    await openFirstCitation()
+    await click(byText('button', 'Reportar citação errada'))
+    await waitFor(() => byText('[role="status"]', 'a citação foi reportada'))
+    transport.scenarios.push(() =>
+      streamOf(partsToChunks(answerParts(RESOLVED_2008, ANSWER), second)),
+    )
+    await press({ key: 'Enter', ctrlKey: true }, await type('E o § 5º?'))
+    const chip = await waitFor(() =>
+      document.querySelectorAll('[data-answer-body]')[1]?.querySelector('[data-citation-id="S1"]'),
+    )
+    await click(chip)
+    expect(enabledButton('Reportar citação errada')).toBeDefined()
+    expect(byText('[role="status"]', 'a citação foi reportada')).toBeUndefined()
   })
 
   it('uma sugestão de família pergunta no período dela', async () => {

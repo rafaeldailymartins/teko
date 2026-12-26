@@ -9,14 +9,15 @@ segredos, com qual saída de rede e como o resultado chega ao repositório.
 
 ### Requirement: Ingestão só no staging
 
-O `ingest.yml` MUST aceitar só `target=staging` (dispatch e `workflow_call`) e SHALL falhar no
-primeiro job, com a instrução de cadastro, se faltar a variável `NEON_STAGING_PROJECT_ID` do
-environment `staging` ou se o `BLOB_STORE` declarado no workflow não for `github-releases`.
+O `ingest.yml` MUST aceitar só `target=staging` (dispatch e `workflow_call`) e SHALL falhar
+antes de baixar qualquer fonte se faltar a variável `NEON_STAGING_PROJECT_ID` do environment
+`staging` (no `neon-transfer`; com `allow_high_transfer`, no `discover`) ou se o `BLOB_STORE`
+declarado no workflow não for `github-releases` (no `discover`).
 
 #### Scenario: Variável ausente
 
 - **WHEN** o environment `staging` não tem `NEON_STAGING_PROJECT_ID`
-- **THEN** o job `discover` falha antes do checkout com a mensagem que nomeia a variável e o comando `gh variable set`
+- **THEN** o job `neon-transfer` falha com `::error` que nomeia a variável, e o `discover` não roda
 
 #### Scenario: Produção pedida
 
@@ -27,7 +28,7 @@ environment `staging` ou se o `BLOB_STORE` declarado no workflow não for `githu
 
 O job `extract` MUST rodar um item da matriz por job, em `ubuntu-24.04`, com
 `timeout-minutes: 330`, sem environment e sem ler segredos, e SHALL usar só os modelos do cache
-`docling-<hash do uv.lock>` (rede do Hugging Face fora da allowlist).
+`docling-<hash do uv.lock>-layout-tableformer` (rede do Hugging Face fora da allowlist).
 
 #### Scenario: Matriz fora do contrato
 
@@ -65,7 +66,7 @@ pelo GitHub) com `Signed-off-by`.
 
 O commit do PR do lock MUST levar, ao lado do lock, o registro do `corpus-eval`
 (`corpus/corpus.eval.json`), com a mesma `corpus_version` do lock, e o corpo do PR SHALL trazer a
-`corpus_version` e as métricas dos conjuntos dev e holdout com o intervalo de confiança.
+`corpus_version` e as métricas dos conjuntos dev, holdout e ajuste com o intervalo de confiança.
 
 #### Scenario: Versões diferentes
 
@@ -94,11 +95,11 @@ O grupo `ingest` do `.github/affected-paths.yml` MUST cobrir `tools/ingest/**`, 
 - **WHEN** um PR muda só `corpus/watch.yaml`
 - **THEN** o escopo afetado marca `ingest` e nenhum pacote JS
 
-### Requirement: Avaliação do corpus em dois conjuntos
+### Requirement: Avaliação do corpus em três conjuntos
 
-O `corpus-eval` MUST rodar as retrieval evals contra o staging nos conjuntos dev (`golden.yaml`) e
-holdout (`holdout.yaml`) e SHALL aplicar os limites `retrieval-corpus` ao dev e
-`retrieval-holdout` ao holdout, com o intervalo de confiança de 95% de cada métrica no resumo. O
+O `corpus-eval` MUST rodar as retrieval evals contra o staging nos conjuntos dev (`golden.yaml`),
+holdout (`holdout.yaml`) e ajuste (`ajuste.yaml`) e SHALL aplicar os limites `retrieval-corpus` ao
+dev, `retrieval-holdout` ao holdout e `retrieval-ajuste` ao ajuste, com o intervalo de confiança de 95% de cada métrica no resumo. O
 holdout MUST NOT entrar nas retrieval evals da fixture do PR.
 
 #### Scenario: Holdout reprovado

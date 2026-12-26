@@ -73,6 +73,19 @@ describe('answerView (mapeamento dos data parts)', () => {
     expect(view.clarification?.candidates).toEqual(['2004-03-01', '2006-05-01'])
   })
 
+  it('com recusa, o texto e as citações que já tinham chegado não aparecem', () => {
+    const view = answerView(
+      assistant([
+        { type: 'data-citation', id: 'S1', data: citation('S1') },
+        { type: 'text', text: 'Texto sem fundamento.' },
+        { type: 'data-refusal', data: { reason: 'citation_invalid' } },
+      ]),
+    )
+    expect(view.refusal).toEqual({ reason: 'citation_invalid' })
+    expect(view.text).toBe('')
+    expect(view.citations).toEqual([])
+  })
+
   it('messageText junta só as partes de texto', () => {
     expect(messageText({ parts: [{ type: 'step-start' }, { type: 'text', text: 'oi' }] })).toBe(
       'oi',

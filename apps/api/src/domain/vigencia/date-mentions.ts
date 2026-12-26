@@ -8,6 +8,9 @@ import { fromCalendarDate, type IsoDate } from '@teko/shared/vigencia'
  * - dia: `05/03/2024`, `5.3.2024`, `05-03-2024`, `2024-03-05`, `5 de março de 2024`;
  * - mês (período de apuração, resolve para o dia 1): `03/2024`, `03-2024`, `2024-03`,
  *   `março de 2024`, `março/2024`, `mar/2024`, `March 2024`.
+ *
+ * O número de um ato normativo não é data: `Ajuste SINIEF 2/2009` e `Convênio ICMS nº 12/2023` ficam
+ * de fora ({@link isActNumber}).
  */
 
 export const DateGranularity = {
@@ -70,6 +73,88 @@ const MONTHS: ReadonlyMap<string, number> = new Map([
   ['dec', 12],
 ])
 
+/** Nomes de ato seguidos do número, já sem acento e em minúsculas (`foldForMatching`). */
+const ACT_NAME = [
+  'ajustes?',
+  'convenios?',
+  'protocolos?',
+  'atos?',
+  'portarias?',
+  'decretos?',
+  'leis?',
+  'lc',
+  'mp',
+  'ec',
+  'medidas? provisorias?',
+  'emendas? constituciona(?:l|is)',
+  'resoluc(?:ao|oes)',
+  'instruc(?:ao|oes) normativas?',
+  'instruc(?:ao|oes) de servico',
+  'notas? tecnicas?',
+  'nt',
+  'solu(?:cao|coes) de consulta',
+  'pareceres',
+  'parecer',
+  'ade',
+  'laws?',
+  'decrees?',
+  'ordinances?',
+  'resolutions?',
+  'normative instructions?',
+  'technical notes?',
+].join('|')
+
+/** Órgão ou qualificador entre o nome do ato e o número. */
+const ACT_ISSUER = [
+  'complementar(?:es)?',
+  'estadua(?:l|is)',
+  'federa(?:l|is)',
+  'declaratorios?',
+  'executivos?',
+  'interpretativos?',
+  'conjuntas?',
+  'normativ[ao]s?',
+  'do',
+  'da',
+  'senado',
+  'sinief',
+  'confaz',
+  'icms',
+  'cotepe',
+  'cgsn',
+  'cgibs',
+  'rfb',
+  'srf',
+  'pgfn',
+  'cosit',
+  'cofis',
+  'codac',
+  'sutri',
+  'gsf',
+  'gse',
+  'sre',
+  'sefaz',
+  'economia',
+  'me',
+  'mf',
+  'go',
+].join('|')
+
+/**
+ * Texto logo antes de um `N/AAAA` que o torna número de ato: o nome do ato (com o órgão e o "nº"), só
+ * o "nº", ou "IN" com o órgão ("IN 05/2021" sozinho pode ser o "in" do inglês). Uma lista
+ * (`2/2009 e 5/2010`) continua valendo do segundo número em diante.
+ */
+const ACT_NUMBER_PREFIX = new RegExp(
+  `(?:(?<![a-z\\d])(?:(?:${ACT_NAME})(?:[\\s/-]+(?:${ACT_ISSUER}))*|in(?:[\\s/-]+(?:${ACT_ISSUER}))+)\\s*,?\\s*(?:n\\.?\\s?[º°o]?\\.?|numeros?)?|(?<![a-z\\d])(?:n\\.?\\s?[º°]\\.?|numeros?))\\s*(?:\\d{1,4}[/-]\\d{2,4}\\s*(?:,|e|ou|and|or)\\s*)*$`,
+)
+/** Quanto do texto anterior entra na conferência (nome do ato, órgãos e uma lista curta). */
+const ACT_PREFIX_LENGTH = 120
+
+function isActNumber(folded: string, start: number): boolean {
+  return ACT_NUMBER_PREFIX.test(folded.slice(Math.max(0, start - ACT_PREFIX_LENGTH), start))
+}
+
 const YEAR = '((?:19|20)\\d{2})'
 const MONTH_NAME = '([a-z]{3,9})\\.?'
 
@@ -77,6 +162,8 @@ const MONTH_NAME = '([a-z]{3,9})\\.?'
 const PATTERNS: readonly {
   readonly regex: RegExp
   readonly build: (m: RegExpExecArray) => Candidate
+  /** A forma é igual à do número de um ato (`2/2009`): confere o que vem antes. */
+  readonly likeActNumber?: true
 }[] = [
   {
     // 2024-03-05
@@ -105,6 +192,7 @@ const PATTERNS: readonly {
     // 03/2024, 3-2024
     regex: new RegExp(`(?<![\\d./-])(\\d{1,2})[/-]${YEAR}(?![\\d./-])`, 'g'),
     build: (m) => ({ year: m[2], month: m[1] }),
+    likeActNumber: true,
   },
   {
     // março de 2024, março/2024, mar/2024, março 2024, March 2024, March, 2024
@@ -155,11 +243,14 @@ export function extractDateMentions(text: string): DateMention[] {
   const folded = foldForMatching(text)
   const taken: boolean[] = new Array<boolean>(folded.length).fill(false)
   const found: { readonly index: number; readonly mention: DateMention }[] = []
-  for (const { regex, build } of PATTERNS) {
+  for (const { regex, build, likeActNumber } of PATTERNS) {
     for (const match of folded.matchAll(regex)) {
       const start = match.index
       const end = start + match[0].length
       if (taken.slice(start, end).some(Boolean)) {
+        continue
+      }
+      if (likeActNumber === true && isActNumber(folded, start)) {
         continue
       }
       const mention = toMention(build(match), text.slice(start, end))

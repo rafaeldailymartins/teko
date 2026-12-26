@@ -16,7 +16,6 @@ import {
   DemoPhase,
   type DemoStep,
   finalStepIndex,
-  loopDuration,
   questionChars,
 } from './demo-timeline.ts'
 
@@ -113,7 +112,7 @@ describe('buildDemoSteps', () => {
     expect(typing[0]?.hold).toBe(DEFAULT_DEMO_TIMING.typeChar)
     expect(typing[length]?.hold).toBe(DEFAULT_DEMO_TIMING.retypeChar)
     expect(typing[length - 1]?.hold).toBe(DEFAULT_DEMO_TIMING.beforeChoosing)
-    expect(loopDuration(steps)).toBeLessThan(40_000)
+    expect(steps.reduce((total, step) => total + step.hold, 0)).toBeLessThan(40_000)
   })
 
   it('aceita outro relógio', () => {

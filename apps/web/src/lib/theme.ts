@@ -19,24 +19,11 @@ export const ThemePreference = {
 
 export type ThemePreference = (typeof ThemePreference)[keyof typeof ThemePreference]
 
-export type ResolvedTheme = Exclude<ThemePreference, 'system'>
-
 /** Lê um valor não confiável (storage, query) e cai em `system` quando não reconhece. */
 export function parseThemePreference(value: unknown): ThemePreference {
   return value === ThemePreference.Light || value === ThemePreference.Dark
     ? value
     : ThemePreference.System
-}
-
-/** Tema efetivo dada a preferência e o `prefers-color-scheme` do sistema. */
-export function resolveTheme(
-  preference: ThemePreference,
-  systemPrefersDark: boolean,
-): ResolvedTheme {
-  if (preference === ThemePreference.System) {
-    return systemPrefersDark ? ThemePreference.Dark : ThemePreference.Light
-  }
-  return preference
 }
 
 /**

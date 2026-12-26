@@ -9,13 +9,14 @@ projetos em [`infra/vercel/README.md`](../../infra/vercel/README.md).
 
 ## Fluxo
 
-| Gatilho                              | Ambiente | Projeto          | Environment do GitHub              |
-| ------------------------------------ | -------- | ---------------- | ---------------------------------- |
-| push em `main` (todo PR que entra)   | staging  | `tekoia-staging` | `staging`                          |
-| tag `v*` (criada pelo `release.yml`) | produção | `tekoia`         | `production` (revisor: mantenedor) |
-| `workflow_dispatch` (`phase`)        | o do ref | o do ref         | o do ref                           |
+| Gatilho                                                          | Ambiente | Projeto          | Environment do GitHub              |
+| ---------------------------------------------------------------- | -------- | ---------------- | ---------------------------------- |
+| push em `main` que muda o runtime ou o pipeline (filtro `paths`) | staging  | `tekoia-staging` | `staging`                          |
+| tag `v*` (criada pelo `release.yml`)                             | produção | `tekoia`         | `production` (revisor: mantenedor) |
+| `workflow_dispatch` (`phase`)                                    | o do ref | o do ref         | o do ref                           |
 
-Jobs: `plan` → `audit` → `build` → `neon-rehearsal` (só produção) → `deploy`.
+Jobs: `plan` → `audit` → `build` → `neon-rehearsal` (só produção) → `deploy` →
+`system-test` (só staging).
 
 1. **plan**: ambiente, versão (`X.Y.Z` da tag; no staging, a versão do `package.json` com o SHA
    curto) e release do PostHog (`teko@X.Y.Z` ou `teko@<sha7>`). Na produção, exige o último deploy
@@ -39,11 +40,14 @@ Jobs: `plan` → `audit` → `build` → `neon-rehearsal` (só produção) → `
    smoke do domínio canônico. Falha depois do promote: o job promove de novo a deployment que estava
    no domínio e confere o `gitSha` dela, com a seção ROLLBACK no resumo do run.
 
-O system test do staging entra depois do smoke canônico (ponto marcado no `deploy.yml`).
+No staging, o job `system-test` (`system-test.yml`) roda depois do `deploy`; a falha dele não desfaz
+o promote.
 
 ## Produção (release)
 
-1. Confira que o último deploy de staging de `main` está verde.
+1. Confira que o **commit atual** de `main` tem deploy de staging verde. Se ele não disparou o
+   deploy (só docs, specs, ops ou ingestão), rode antes Actions → **Deploy** → Run workflow em
+   `main` com `phase: deploy`. Um `phase: redeploy` não conta: ele não constrói o commit.
 2. Actions → **Release** → Run workflow em `main`, com a versão sem `v` (ex.: `0.1.0-rc.1`). O
    workflow valida o SemVer, recusa tag existente, confere o staging e cria a tag pela App.
 3. O push da tag dispara o **Deploy** de produção: aprove o `build` e depois o `deploy` no
@@ -55,6 +59,8 @@ Antes do release, confira que o `corpus/corpus.lock.json` de `main` foi exportad
 migração (`snapshot.migration` igual ao hash da migração mais nova): se uma migração entrou depois
 do último PR do lock, rode a ingestão completa no staging e faça o merge do PR do lock antes, ou o
 `promote-corpus` recusa o snapshot.
+
+<a id="rotacao-de-segredos"></a>
 
 ## Rotação de Sensitive (redeploy)
 
@@ -107,16 +113,16 @@ versão de `main`.
 
 ## Quando o deploy falha
 
-| Onde                      | O que fazer                                                                                                  |
-| ------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| `plan` (staging-verified) | o commit não passou pelo staging: espere o deploy de staging ou corrija em `main` e faça outro release       |
-| `audit` ou Grype          | advisory novo: override no `pnpm-workspace.yaml` ou subida da dependência, num PR                            |
-| `build` (pack)            | gitleaks ou env var com valor no output: nada foi publicado; ache a origem no build                          |
-| `deploy` (verificação)    | atestação ou sha256 diferente: não publique; investigue o artifact                                           |
-| `deploy` (migrate)        | migração quebrada: corrija com uma migração nova (expand/contract); nada foi publicado                       |
-| `promote-corpus` (recusa) | migração ou sha256 diferente do lock, ou snapshot ausente: reexporte no staging e faça o merge do PR do lock |
-| `promote-corpus` (aviso)  | produção à frente do lock após um [rollback de corpus](rollback-corpus.md): nada promovido, o deploy segue   |
-| `deploy` (env sync)       | falta Sensitive: o mantenedor grava e roda de novo (re-run do job)                                           |
-| `deploy` (firewall)       | firewall desligado ou regra repetida no projeto: corrija no dashboard e rode de novo                         |
-| smoke da URL única        | a deployment ficou sem domínio; nada a desfazer. Veja o `vercel inspect` no log e os logs no dashboard       |
-| depois do promote         | o job já devolveu o domínio à deployment anterior; confira a seção ROLLBACK e o [runbook](rollback.md)       |
+| Onde                      | O que fazer                                                                                                                                                                             |
+| ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `plan` (staging-verified) | o commit não passou pelo staging: espere o deploy, ou rode o Deploy em `main` com `phase: deploy` se o filtro `paths` o pulou; se está vermelho, corrija em `main` e faça outro release |
+| `audit` ou Grype          | advisory novo: override no `pnpm-workspace.yaml` ou subida da dependência, num PR                                                                                                       |
+| `build` (pack)            | gitleaks ou env var com valor no output: nada foi publicado; ache a origem no build                                                                                                     |
+| `deploy` (verificação)    | atestação ou sha256 diferente: não publique; investigue o artifact                                                                                                                      |
+| `deploy` (migrate)        | migração quebrada: corrija com uma migração nova (expand/contract); nada foi publicado                                                                                                  |
+| `promote-corpus` (recusa) | migração ou sha256 diferente do lock, ou snapshot ausente: reexporte no staging e faça o merge do PR do lock                                                                            |
+| `promote-corpus` (aviso)  | produção à frente do lock após um [rollback de corpus](rollback-corpus.md): nada promovido, o deploy segue                                                                              |
+| `deploy` (env sync)       | falta Sensitive: o mantenedor grava e roda de novo (re-run do job)                                                                                                                      |
+| `deploy` (firewall)       | firewall desligado ou regra repetida no projeto: corrija no dashboard e rode de novo                                                                                                    |
+| smoke da URL única        | a deployment ficou sem domínio; nada a desfazer. Veja o `vercel inspect` no log e os logs no dashboard                                                                                  |
+| depois do promote         | o job já devolveu o domínio à deployment anterior; confira a seção ROLLBACK e o [runbook](rollback.md)                                                                                  |

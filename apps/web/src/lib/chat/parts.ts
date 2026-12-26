@@ -59,6 +59,10 @@ function citationOrder(citation: Citation): number {
   return Number(citation.id.slice(1))
 }
 
+/**
+ * Lê as partes da mensagem. Uma recusa descarta o texto e as citações que já tinham chegado no
+ * stream: sem citação válida, o texto não tem fundamento (ao reabrir a conversa ele também não vem).
+ */
 export function answerView(message: TekoUIMessage): AnswerView {
   let text = ''
   let reference: ResolvedReferenceDate | null = null
@@ -90,11 +94,14 @@ export function answerView(message: TekoUIMessage): AnswerView {
         break
     }
   }
+  const refused = refusal !== null
   return {
-    text,
+    text: refused ? '' : text,
     reference,
     meta,
-    citations: [...citations.values()].sort((a, b) => citationOrder(a) - citationOrder(b)),
+    citations: refused
+      ? []
+      : [...citations.values()].sort((a, b) => citationOrder(a) - citationOrder(b)),
     refusal,
     clarification,
   }

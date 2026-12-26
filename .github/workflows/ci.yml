@@ -1,8 +1,7 @@
 # Gates de qualidade. Em PR, roda chamado pelo pr-gate.yml (que passa o escopo afetado em
 # `inputs.affected`); em push para main, recalcula o escopo sozinho.
 #
-# Desde a F2: `migration-guard` (PR em api) e as retrieval evals (se `rag`/`ingest` afetados).
-# Ainda não está aqui (entra na F5): Storybook (`vitest --project storybook`).
+# Inclui o `migration-guard` (PR em api) e as retrieval evals (se `rag`/`ingest` afetados).
 name: CI
 
 on:
@@ -160,6 +159,10 @@ jobs:
       - name: Testes do migration-guard
         if: env.HAS_CODE == 'true'
         run: bash .github/scripts/migration-guard.test.sh
+
+      - name: Testes do staging-verified
+        if: env.HAS_CODE == 'true'
+        run: bash .github/scripts/staging-verified.test.sh
 
       - name: actionlint
         if: env.HAS_CODE == 'true'

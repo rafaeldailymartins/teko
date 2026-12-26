@@ -112,6 +112,7 @@ check "mutation.yml pula o stryker sem commit novo" \
 check "nenhum workflow de PR chama o mutation.yml" \
   bash -c "! grep -q 'workflows/mutation.yml' .github/workflows/pr-gate.yml .github/workflows/ci.yml"
 check "lint roda os testes do migration-guard" job_runs_match lint 'bash .github/scripts/migration-guard.test.sh'
+check "lint roda os testes do staging-verified" job_runs_match lint 'bash .github/scripts/staging-verified.test.sh'
 check "migration-guard roda o script com os labels do PR" job_runs_match migration-guard 'bash .github/scripts/migration-guard.sh'
 check "retrieval-evals aplica o gate do thresholds.json" job_runs_match retrieval-evals 'eval:retrieval:check'
 check "retrieval-evals usa o fake de embeddings em modo strict"   bash -c "yq -e '.jobs.\"retrieval-evals\".env.EMBEDDINGS_FAKE_STRICT == \"true\"' .github/workflows/ci.yml >/dev/null"

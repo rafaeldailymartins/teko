@@ -129,17 +129,3 @@ export function buildStableKey(family: Family, segments: readonly StableKeySegme
   parseStableKey(key)
   return key
 }
-
-/** Chave do dispositivo pai (sem o último segmento); `null` para o primeiro nível. */
-export function parentStableKey(key: string): string | null {
-  const parsed = parseStableKey(key)
-  if (parsed.segments.length <= 1) {
-    return null
-  }
-  return buildStableKey(parsed.family, parsed.segments.slice(0, -1))
-}
-
-/** `ancestor` é a própria chave ou um prefixo de segmentos completos dela. */
-export function isSameOrDescendant(key: string, ancestor: string): boolean {
-  return key === ancestor || key.startsWith(`${ancestor}:`)
-}

@@ -58,27 +58,27 @@ import {
  *
  * - `seed-fixtures [--dir test/fixtures/corpus] [--migrate] [--replace]`: grava a fixture única
  *   no banco de `DATABASE_URL` (URL do owner);
- * - `ingest discover …` e `ingest load …` (F3): ver `adapters/in/cli/ingest/{discover,load}.ts`;
- * - `snapshot export|promote …` (F3; `promote --lock` na F7, no deploy de produção): ver
+ * - `ingest discover …` e `ingest load …`: ver `adapters/in/cli/ingest/{discover,load}.ts`;
+ * - `snapshot export|promote …` (`promote --lock` roda no deploy de produção): ver
  *   `adapters/in/cli/snapshot/snapshot.ts`. Só lê `DATABASE_URL` e o store (`loadSnapshotEnv`);
 
- * - `eval-fixture export --from staging --out <dir>` (F3): regenera a fixture a partir do staging;
- * - `sources-watch [--config <watch.yaml>] [--out <dir>] [--dry-run]` (F3, job `detect`): GETs
+ * - `eval-fixture export --from staging --out <dir>`: regenera a fixture a partir do staging;
+ * - `sources-watch [--config <watch.yaml>] [--out <dir>] [--dry-run]` (job `detect`): GETs
  *   condicionais e `discovered.json`, sem banco;
- * - `coverage-mark --discovered <discovered.json>` (F3, job `mark-coverage`): só lê
+ * - `coverage-mark --discovered <discovered.json>` (job `mark-coverage`): só lê
  *   `NEON_PROD_WATCH_URL` e `NEON_STAGING_WATCH_URL` (não passa pelo `loadCliEnv`).
- * - `coverage-age --out <arquivo>` (F6, job `coverage-age` do `ops.yml`): `verified_at` por
+ * - `coverage-age --out <arquivo>` (job `coverage-age` do `ops.yml`): `verified_at` por
  *   família nos dois bancos, com as mesmas URLs do `teko_watch`, para a métrica
  *   `teko_coverage_verified_age_days`.
  *
- * - `seed-dev-session [--email …] [--name …] [--country BR]` (F4): usuário com onboarding e sessão
+ * - `seed-dev-session [--email …] [--name …] [--country BR]`: usuário com onboarding e sessão
  *   do Better Auth direto no banco, para o login local e o e2e (só development e ci).
  *
- * - `maintenance purge [--allow-missing-schema]` (F4; opção da F7): expurgo da manutenção semanal
+ * - `maintenance purge [--allow-missing-schema]`: expurgo da manutenção semanal
  *   (`PurgeExpiredData`) sobre `DATABASE_URL` (role `teko_app`); imprime as contagens em JSON. Com a
  *   opção, banco sem schema (produção antes da primeira migração) é aviso e saída 0.
  *
- * - `openapi export [--out <arquivo>]` (F5): grava o OpenAPI versionado da web (padrão
+ * - `openapi export [--out <arquivo>]`: grava o OpenAPI versionado da web (padrão
  *   `apps/web/openapi.json`), sem banco e sem servidor; fonte do cliente gerado do web.
  *
  * Códigos de saída: 0 sucesso, 1 falha, 64 uso incorreto, 75 orçamento de neurons esgotado

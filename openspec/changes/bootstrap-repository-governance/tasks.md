@@ -25,7 +25,7 @@
 - [x] 3.4 Criar a App `teko-release-bot` e os environments (inclusive `ops`) e conferir em Settings → Environments
 - [x] 3.5 Rodar o spike de environments em `pull_request` (ref avaliada) e registrar o resultado em `docs/adr/` (`refs/pull/N/merge`; ADR 0024)
 - [x] 3.6 Conferir o DoD da F0: Scorecard publica (7,4 em 2026-11-11) e `/healthz` responde em `teko-api.vercel.app` e `teko-api-staging.vercel.app`
-- [ ] 3.7 Conferir o DoD da F0: o Dependabot abre o primeiro PR `chore(deps): …` (primeira rodada em 2026-11-16)
+- [ ] 3.7 Conferir o DoD da F0: o Dependabot abre o primeiro PR `chore(deps): …` (as rodadas de 2026-11-16 a 2026-12-21 não abriram PR porque o ruleset `branch-names` recusava as branches; corrigido em 2026-12-25, próxima rodada em 2026-12-28)
 
 ## Workflow follow-up
 

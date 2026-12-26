@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
   APP_PAGES,
-  isAppPage,
   localePagePath,
   NAVIGATION_PAGES,
   SITE_PAGES,
@@ -17,13 +16,6 @@ describe('páginas', () => {
 
   it('a navegação só aponta para páginas existentes', () => {
     for (const page of NAVIGATION_PAGES) expect([...APP_PAGES, ...SITE_PAGES]).toContain(page)
-  })
-})
-
-describe('isAppPage', () => {
-  it('separa as páginas do app shell das públicas', () => {
-    for (const page of APP_PAGES) expect(isAppPage(page)).toBe(true)
-    for (const page of SITE_PAGES) expect(isAppPage(page)).toBe(false)
   })
 })
 

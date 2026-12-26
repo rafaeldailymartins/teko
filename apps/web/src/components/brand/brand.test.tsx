@@ -1,6 +1,5 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
-import { Badge } from '@/components/ui/badge'
 import { Card } from '@/components/ui/card'
 import { BrandScreen } from './brand-screen.tsx'
 import { GitHubIcon } from './github-icon.tsx'
@@ -111,13 +110,5 @@ describe('Card', () => {
     const html = renderToStaticMarkup(<Card>x</Card>)
     expect(html).toMatch(/^<div/)
     expect(html).toContain('shadow-soft')
-  })
-})
-
-describe('Badge', () => {
-  it('o tom folha usa o verde do vigente', () => {
-    expect(renderToStaticMarkup(<Badge tone="leaf">vigente</Badge>)).toContain(
-      'text-validity-current',
-    )
   })
 })

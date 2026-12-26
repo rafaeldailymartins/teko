@@ -16,8 +16,7 @@ import { user } from './auth.ts'
 
 /**
  * Schema `app`: estado da aplicação (perguntas, feedback, cache, uso e rate limit). O runtime
- * (`teko_app`) lê e escreve. As rotas que o usam chegam na F4; o schema já nasce canônico para que
- * os grants e o `ALTER DEFAULT PRIVILEGES` valham desde a primeira migração.
+ * (`teko_app`) lê e escreve, com os grants e o `ALTER DEFAULT PRIVILEGES` da primeira migração.
  *
  * `user_id` referencia `auth.user` (Better Auth) com `ON DELETE CASCADE`: apagar o usuário
  * (`DELETE /me`) apaga perguntas e feedback.

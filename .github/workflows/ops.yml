@@ -39,7 +39,7 @@
 # termina verde (o grafana ainda valida os arquivos). Quem cadastra é o mantenedor
 # (infra/grafana/README.md e docs/architecture/contas-e-cotas.md).
 #
-# Para acrescentar um job (o prod-vuln-scan da F7), copie o
+# Para acrescentar um job (o prod-vuln-scan da F8), copie o
 # `quotas`: environment ops, harden-runner em
 # block com os hosts exatos do serviço, checkout sem credenciais, setup-node, um script em scripts/
 # com teste no test:scripts, segredos só no `env` do passo que os usa e falta de segredo como
@@ -89,7 +89,7 @@ on:
           - production
           - both
       kill_switch:
-        description: vercel-usage — exercício da guarda (0.85 liga o kill switch, 0.95 também o lockdown; release desliga os dois) em vez da leitura diária.
+        description: vercel-usage — exercício da guarda (0.85 liga o kill switch, 0.95 também o lockdown; release desliga os dois) em vez da leitura.
         type: choice
         default: none
         options:

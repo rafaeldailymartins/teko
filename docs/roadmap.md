@@ -1,6 +1,6 @@
 # Roteiro do Tekó
 
-Fases F4 a F10, com o que cada uma entrega e o DoD. F0 a F5 estão concluídas
+Fases F4 a F10, com o que cada uma entrega e o DoD. F0 a F7 estão concluídas
 ([status](status.md)). O desenho de cada área está em [`architecture/`](architecture/README.md);
 as decisões, nas [ADRs](adr/README.md). Este roteiro substitui a seção "Roteiro por fases" do
 plano de 2026-11-10, congelado em 2026-11-12.
@@ -16,23 +16,6 @@ plano de 2026-11-10, congelado em 2026-11-12.
   e as ADRs da fase escritas.
 - Decisão que contrarie este roteiro ou a arquitetura precisa do aval do mantenedor; depois, o
   documento e a ADR são corrigidos no mesmo PR.
-
-## Revisão antes da F4 (2026-11-12)
-
-Pacotes aprovados pelo mantenedor, um PR por pacote:
-
-| Pacote | Branch                         | Entrega                                                                                                                                            | ADR        |
-| ------ | ------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
-| A      | `fix/api-runtime-revisao`      | aviso de fronteira do PA, degradação de embeddings e reranker, pool e retry, cache da cobertura, um só caminho de escrita do corpus                | —          |
-| B      | `fix/ingestao-revisao`         | lacunas de cobertura na promoção, orçamento em UTC, guardas de tamanho, churn e saúde, `EXTRACTOR_REVISION`, índices parciais, linhagem e rollback | 0031       |
-| B2     | `ci/ragops-gates`              | `corpus-eval` bloqueando o PR do lock, golden `dev`/`holdout`, IC no resumo, modo `eval-only`, histórico                                           | 0031       |
-| C      | `feature/web-api-mesma-origem` | web e API na mesma origem na Vercel, Netlify fora, artefatos no GitHub Releases (etapa C1)                                                         | 0029, 0030 |
-| C2     | (depois do C1 migrado)         | remove o adapter, o comando e o workflow de migração do Netlify Blobs                                                                              | 0030       |
-| D      | `ci/gates-enxutos`             | Stryker só no nightly, audit fora do PR, Sonar informativo, Codecov fora, `pnpm verify`, spikes apagados                                           | 0032       |
-| E      | `docs/plano-no-repositorio`    | este roteiro, `architecture/`, `status.md`, `CLAUDE.md` só com regras, ADR 0033 (trunk-based)                                                      | 0033       |
-
-Depois dos PRs: as ações manuais do trunk-based (ADR 0033), executadas em 2026-11-13, e o PR de
-seguimento que troca `develop` por `main` no código.
 
 ## F4: API completa
 
@@ -99,20 +82,6 @@ seguimento que troca `develop` por `main` no código.
   com `TraceSampler`, `pricing.json` e `costDetails`; PostHog (produto e Error Tracking, com source
   maps e relatório de CSP: ADR 0037); Grafana as code e Synthetic Monitoring; `ops.yml`;
   sinais de RAG em produção e annotation queue do 👎 (ADR 0031); runbooks de operação.
-- **Herdado das fases anteriores** (entra nas mudanças acima; cada item diz onde mexer):
-  - **SDK do PostHog** (F5, ADR 0035): `apps/web/src/lib/analytics/client-loader.ts` troca o
-    cliente no-op por `import('./posthog-client.ts')` com o `posthog-js` (EU,
-    `disable_external_dependency_loading`, `cookieless_mode: 'on_reject'`,
-    `person_profiles: 'identified_only'`, replay desligado), só depois do consentimento e com
-    `NEXT_PUBLIC_POSTHOG_KEY`. No mesmo PR, o texto de `/privacy` (hoje diz que medição e pesquisas
-    não estão ligadas) e a `PRIVACY_POLICY_VERSION` de `@teko/shared/legal`, que pede o aceite de
-    novo.
-  - **Relatórios de CSP** (F5): `report-to` e o endpoint do destino escolhido na CSP gerada por
-    `apps/web/scripts/lib/csp.ts`, com o host no `connect-src` se for preciso.
-  - **Evento do `source-watch`** (F3): o `TODO(F6)` de `.github/workflows/source-watch.yml` manda
-    um evento ao destino de erros quando `has_changes=true`.
-  - O purge semanal da F4 (`cli maintenance purge`) não é da F6: ele entra no `weekly-maintenance`
-    do `ops.yml` na F7, com DoD próprio.
 - **DoD:**
   - mesmo `trace_id` no navegador, no Grafana, no Langfuse e no destino de erros, inclusive quando o
     navegador não amostrou;
@@ -124,27 +93,12 @@ seguimento que troca `develop` por `main` no código.
     perguntas por dia);
   - `/healthz` monitorado não incrementa CU-h em 24 h;
   - painel de sinais de RAG com recusa por motivo, `lexical_only` e citações invalidadas. Provado
-    item por item no [registro](evals/dod-f6-2026-11-17.md); a conferência dos itens que pedem
-    tráfego real fica para o staging da F7.
+    item por item no [registro](evals/dod-f6-2026-11-17.md). Os itens que pedem
+    tráfego real foram conferidos na F7 em 2026-12-25 ([status](status.md#f7-situação)).
 
 ## F7: Deploy de staging e produção
 
-- **Primeiro passo:** reconferir a lista
-  [Antes da F7](status.md#antes-da-f7-o-que-o-mantenedor-faz) do status, que ficou pronta em
-  2026-11-17 (contas, OAuth apps, chaves e segredos): só os nomes, sem ler valores. Se algo sumiu,
-  avisar o mantenedor antes de seguir; se está tudo lá, começar as mudanças sem esperar outra
-  confirmação.
-- **Passkey do system test** (tarefa da F7, com o mantenedor): o system test do staging entra
-  com um usuário persistente de teste e uma passkey pré-registrada (`ci-cd-e-ambientes.md`,
-  "System test"; `qualidade-e-seguranca.md`).
-  1. Junto com o system test, o agente prepara o caminho no código: como ele guarda e usa a
-     credencial (autenticador virtual do Playwright com a credencial exportada) e o nome do segredo
-     no environment `staging`.
-  2. Depois do primeiro deploy do staging, o mantenedor cria a conta de teste lá, porque criar
-     conta pede o aval dele, e o agente registra nela a passkey do autenticador virtual.
-  3. A credencial vai para o environment `staging` pelo stdin do `gh secret set`, sem passar pelo
-     chat, e o item correspondente do status é marcado.
-- **Mudanças previstas:** `add-vercel-deployment`, `add-deploy-pipelines`, `add-smoke-tests`,
+- **Mudanças:** `add-vercel-deployment`, `add-deploy-pipelines`, `add-smoke-tests`,
   `add-usage-guard`.
 - **Entregas:** WAF aplicado (`infra/vercel/firewall-rules.json`), sync de env, deploy único do
   `.vercel/output` (estático + Function) com tarball atestado, smoke e system test; `promote-corpus`
@@ -223,7 +177,7 @@ Decididos na revisão de 2026-11-12.
   gate);
 - e2e em 4 shards, Firefox, WebKit e regressão visual (fica Chromium + viewport mobile);
 - Checkly, UptimeRobot e Codecov; git-flow-next local; `pages-fallback.yml` e o runbook
-  `netlify-paused.md` (saem com a Netlify).
+  `netlify-paused.md` (saíram com a Netlify).
 
 **Adiados para depois da v0.1.0:**
 
@@ -246,5 +200,5 @@ severidades entram no próximo release.
 | Corpus ruim chega à produção                                     | `corpus-eval` bloqueando o lock, `holdout`, linhagem e rollback do corpus                                                 |
 | LGPD (treino no Gemini; Termos do Hobby)                         | redação, aviso, 18+, EEE/UK/CH só no Groq, DSR com erasure, opt-out de Model Training                                     |
 | Cadeia de suprimentos                                            | pin por SHA, harden-runner, `minimumReleaseAge`, `trustPolicy`, osv, Grype, atestação antes do deploy                     |
-| `VERCEL_TOKEN` estático vaza                                     | token por environment, revisor em produção, 90 dias, alerta 30 dias antes                                                 |
+| `VERCEL_TOKEN` estático vaza                                     | token por environment, revisor em produção; alerta 30 dias antes do vencimento dos que expiram                            |
 | Comportamentos não documentados da Vercel                        | heartbeat, rollback ancorado no tarball do release, Build Output pelo tsdown (ADR 0017)                                   |

@@ -3,7 +3,6 @@ import {
   applyThemePreference,
   parseThemePreference,
   readThemePreference,
-  resolveTheme,
   subscribeThemePreference,
   THEME_ATTRIBUTE,
   THEME_BOOTSTRAP_SCRIPT,
@@ -117,18 +116,6 @@ describe('parseThemePreference', () => {
       expect(parseThemePreference(value)).toBe(ThemePreference.System)
     },
   )
-})
-
-describe('resolveTheme', () => {
-  it('segue o sistema quando a preferência é system', () => {
-    expect(resolveTheme('system', true)).toBe('dark')
-    expect(resolveTheme('system', false)).toBe('light')
-  })
-
-  it('a preferência explícita vence o sistema', () => {
-    expect(resolveTheme('light', true)).toBe('light')
-    expect(resolveTheme('dark', false)).toBe('dark')
-  })
 })
 
 /** Executa o script inline contra um `document` e um `localStorage` falsos. */

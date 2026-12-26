@@ -21,7 +21,7 @@ import type { ResolveReferenceDate, ResolveReferenceDateCommand } from './resolv
 
 /**
  * Tudo o que acontece antes do LLM: data de referência → cobertura → busca híbrida. É o núcleo do
- * `AskQuestion` (F4), da rota de eval `GET /api/v1/_eval/search` e das retrieval evals (que o
+ * `AskQuestion`, da rota de eval `GET /api/v1/_eval/search` e das retrieval evals (que o
  * chamam in-process). Recusa sem LLM em três casos: data fora da cobertura, retrieval vazio e
  * `max(rrf) < MIN_EVIDENCE_RRF`.
  */

@@ -7,7 +7,7 @@ import { defineConfig } from 'vitest/config'
  * - `unit`: `src/**\/*.test.ts`, rápidos e sem I/O externo. É o único com thresholds de cobertura
  *   (`test:unit` passa `--coverage`) e o único que o Stryker roda.
  * - `integration`: `test/integration/**\/*.test.ts`, a app inteira via `app.inject()` sobre
- *   `buildApp` (Testcontainers com Postgres a partir da F2).
+ *   `buildApp` (Testcontainers com Postgres).
  *
  * Cobertura (v8), thresholds do plano: `domain/**` e `application/**` 95/90/95/95 por arquivo;
  * `adapters/**` 80/70/80/80 no agregado. A rodada de integração (`test:integration`) também mede

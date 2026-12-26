@@ -69,8 +69,8 @@ logs de runtime não a registram.
   declara residência ou acessa do Espaço Econômico Europeu, do Reino Unido ou da Suíça é atendido só
   pelo Groq com retenção zero (ADR 0007).
 - PostHog, Langfuse e Grafana Cloud ficam na União Europeia: é transferência internacional (LGPD,
-  art. 33), limitada ao que está nas tabelas acima. A stack do Grafana Cloud precisa ser criada numa
-  região da UE; se for outra, corrija esta linha e a `/privacy`.
+  art. 33), limitada ao que está nas tabelas acima. A stack do Grafana Cloud fica em
+  `prod-eu-west-2`, na Alemanha.
 - Retenções dos planos gratuitos, pela documentação oficial: PostHog Free guarda eventos por 1 ano
   (inclusive os de erro); o Langfuse Hobby dá acesso aos últimos 30 dias, mas não apaga sozinho
   (retenção configurável só no Pro), então os traces saem pela exclusão da conta; o Grafana Cloud
@@ -83,9 +83,9 @@ logs de runtime não a registram.
   feedback.
 - **Exclusão:** `DELETE /api/v1/me` apaga a conta e, por cascata, sessões, contas (OAuth e a de
   senha, com o hash), passkeys, perguntas e feedback, além dos contadores de uso e das janelas de rate limit; os cookies de sessão
-  são apagados na resposta. O apagamento nos terceiros (os traces do Langfuse pelo hash do usuário
-  e, no PostHog, o que a API tiver enviado ligado à conta) roda logo depois; falha fica no log para
-  tratamento manual. A medição do navegador não se liga à conta e não entra na exportação: os
+  são apagados na resposta. O apagamento nos terceiros (os traces do Langfuse pelo hash do
+  usuário) roda logo depois; falha fica no log para tratamento manual. Os erros que a API manda ao
+  PostHog levam só o `trace_id`, sem ligação com a conta. A medição do navegador não se liga à conta e não entra na exportação: os
   eventos ficam no PostHog, ligados só ao identificador aleatório do navegador, até o fim da
   retenção.
 - **Exclusão de uma conversa:** `DELETE /api/v1/conversations/:id` (o menu ⋯ de cada conversa no

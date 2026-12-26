@@ -1,7 +1,7 @@
 import type { AuthMethod } from '@teko/shared/contracts'
 
 /**
- * Autenticação (Better Auth na F4): o handler de `/api/auth/*` e a leitura da sessão. O adapter de
+ * Autenticação (Better Auth): o handler de `/api/auth/*` e a leitura da sessão. O adapter de
  * entrada HTTP só conhece esta porta; a configuração do Better Auth fica em `adapters/out/auth`.
  */
 

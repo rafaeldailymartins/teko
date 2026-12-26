@@ -9,11 +9,11 @@ Nenhuma senha passa por arquivo, terminal, chat ou repositório
 `neon_superuser` (lê e escreve qualquer tabela, cria roles e bancos, ignora RLS), e o owner não
 consegue configurá-lo (`ALTER ROLE ... SET` exige `ADMIN`, que só quem cria por SQL ganha).
 
-| Role                   | Uso                                                | Privilégios (das migrações `*_constraints-grants` e `*_regrant-login-roles`)                                                  |
-| ---------------------- | -------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| owner (`neondb_owner`) | `drizzle-kit migrate`, ingestão, `promote-corpus`  | dono do banco                                                                                                                 |
-| `teko_app`             | runtime na Vercel (`-pooler`) e manutenção semanal | lê `corpus`; lê e escreve `app` e `auth`; `statement_timeout` e `idle_in_transaction_session_timeout` de 5 s no role; sem DDL |
-| `teko_watch`           | job `mark-coverage` do `source-watch.yml`          | lê `corpus.coverage`; atualiza `verified_at`, `gaps`, `gap_reason` e `gap_entries`                                            |
+| Role                   | Uso                                                                    | Privilégios (das migrações `*_constraints-grants` e `*_regrant-login-roles`)                                                  |
+| ---------------------- | ---------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| owner (`neondb_owner`) | `drizzle-kit migrate`, ingestão, `promote-corpus`                      | dono do banco                                                                                                                 |
+| `teko_app`             | runtime na Vercel (`-pooler`) e manutenção semanal                     | lê `corpus`; lê e escreve `app` e `auth`; `statement_timeout` e `idle_in_transaction_session_timeout` de 5 s no role; sem DDL |
+| `teko_watch`           | jobs `mark-coverage` (`source-watch.yml`) e `coverage-age` (`ops.yml`) | lê `corpus.coverage`; atualiza `verified_at`, `gaps`, `gap_reason` e `gap_entries`                                            |
 
 ## Ordem
 
@@ -21,9 +21,8 @@ O bloco de grants das migrações só age sobre roles que já existem. Role cria
 uma migração recebe os grants e os timeouts no próximo `drizzle-kit migrate` (a
 `*_regrant-login-roles` repete o bloco); até lá, ele conecta mas não lê nada.
 
-Estado em 2026-11-18: o `teko_app` do `teko-staging` foi criado por SQL no spike F1 (d) e está
-certo. O `teko_watch` do staging e os dois roles do `teko-prod` foram criados pela API e precisam
-ser recriados com o script abaixo, antes do primeiro release de produção.
+Estado conferido em 2026-12-26: `teko_app` e `teko_watch` estão fora do `neon_superuser` nos dois
+projetos.
 
 ## Como rodar
 

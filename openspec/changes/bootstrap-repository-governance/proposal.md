@@ -12,8 +12,9 @@ de especificação (OpenSpec) que toda mudança seguinte vai usar.
 - `LICENSE` MIT (2026), `SECURITY.md` com Private Vulnerability Reporting, SLA e safe harbor,
   `CODE_OF_CONDUCT.md` (Contributor Covenant 2.1) e `CONTRIBUTING.md`.
 - READMEs provisórios em inglês e pt-BR, com seletor de idioma (o README definitivo é da F9).
-- Git Flow: `develop` default (staging) e `main` (produção), prefixos de branch, métodos de merge,
-  rulesets sem bypass para push direto, assinatura de commits e DCO.
+- Trunk-based (ADR 0033; nasceu como Git Flow): `main` é o tronco e vai para o staging, a produção
+  sai por tag `v*`; prefixos de branch, só squash, rulesets sem bypass para push direto, assinatura
+  de commits e DCO.
 - OpenSpec inicializado (`openspec init --tools claude`, idioma pt-BR) com `openspec/config.yaml`
   trazendo o contexto do projeto e a regra Context7.
 - ADR 0001 (registrar decisões de arquitetura) com a tabela de decisões e desvios do plano.

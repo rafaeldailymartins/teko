@@ -2,9 +2,8 @@
 #   - `pr` (chamado pelo pr-gate.yml): `sql-perf` da busca híbrida sobre 100k chunks sintéticos
 #     (EXPLAIN com HNSW, GIN e GiST, sem Seq Scan em chunks; ANN filtrado com k linhas; mediana
 #     abaixo de 150 ms), se api ou rag afetados.
-# Entram nas fases que criam as ferramentas: Vitest bench, autocannon e k6 `smoke.ts` na stack de CI
-# (F4, se api), LHCI e route-budgets (F5, se web), e os perfis nightly/semanal/pré-release (k6
-# `load`, `spike`, `stress`, `soak`; F8).
+# O orçamento de JS das rotas é conferido no build do web (postbuild); os perfis de carga (k6) entram
+# na F8.
 name: Perf
 
 on:

@@ -94,8 +94,8 @@ grava nem redeploya de novo; o lockdown é reaplicado a cada execução acima de
    `contas-e-cotas.md`. O mais apertado é a memória provisionada (streams longos).
 2. Tráfego anormal? Dashboard **Tekó · API (RED)** por rota; Vercel → Firewall (o tráfego negado
    pelo WAF não conta CDN Requests nem Fast Data Transfer).
-3. Deploys demais? Cada deployment retida ocupa armazenamento; cada build de push no tronco também
-   gasta. Não há o que fazer além de evitar pushes desnecessários.
+3. Deploys demais? Cada deployment retida ocupa armazenamento, e o smoke e o system test de cada
+   deploy gastam Active CPU. Commit só de docs, specs, ops ou ingestão não dispara deploy.
 
 <a id="setenta-e-cinco-por-cento"></a>
 
