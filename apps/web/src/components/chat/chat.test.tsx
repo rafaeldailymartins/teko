@@ -761,6 +761,9 @@ describe('chat', () => {
       json({ items: [questionDetail(), questionDetail({ id: second, question: 'E em 01/2010?' })] })
     await render(<ChatWorkspace />, `?c=${CONVERSATION_ID}`, client)
     await waitFor(() => answers() === 2)
+    expect(
+      [...document.querySelectorAll('[data-message-role="user"]')].map((item) => item.textContent),
+    ).toEqual(['Você: O que diz o art. 76, § 6º do RCTE?', 'Você: E em 01/2010?'])
   })
 
   it('a abertura do chat vazio: saudação, a data só no chip e quatro sugestões sem repetir', async () => {
