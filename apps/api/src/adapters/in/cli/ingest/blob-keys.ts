@@ -49,10 +49,10 @@ export function rawBlobKey(parts: SourceKeyParts, format: SourceFormat): string 
  * é a chave sem sufixo (as chaves gravadas antes da revisão continuam válidas). Tem de ser igual a
  * `EXTRACTOR_REVISION` de `tools/ingest/src/teko_ingest/manifest.py` (teste em `blob-keys.test.ts`).
  */
-export const EXTRACTOR_REVISION = 1
+export const EXTRACTOR_REVISION = 2
 
 /** Versão do `docling` no `tools/ingest/uv.lock` coberta pela {@link EXTRACTOR_REVISION}. */
-export const EXTRACTOR_DOCLING_VERSION = '2.146.0'
+export const EXTRACTOR_DOCLING_VERSION = '2.159.1'
 
 export function doclingBlobKey(
   parts: SourceKeyParts,

@@ -270,7 +270,14 @@ def test_page_range_requires_ints() -> None:
 
 
 def test_extractor_revision_is_written_and_defaults_to_one() -> None:
-    manifest = make_manifest()
+    manifest = ExtractionManifest(
+        source_id="efd-icms-ipi/guia-pratico/3.1.8",
+        url="https://www.gov.br/sped/guia.pdf",
+        sha256=SHA,
+        docling_version=EXTRACTOR_DOCLING_VERSION,
+        created_at=CREATED_AT,
+        output_path=f"{SHA}/docling.json",
+    )
     assert manifest.extractor_revision == EXTRACTOR_REVISION
     assert json.loads(manifest.to_json())["extractor_revision"] == EXTRACTOR_REVISION
     data = manifest.to_dict()

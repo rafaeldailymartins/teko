@@ -14,6 +14,7 @@ import { Modality, ReviewStatus, ValidityBasis } from '#domain/corpus/family.ts'
 import { indexOverrides, type Override, overrideSchema } from '#domain/corpus/overrides.ts'
 import type { ParsedSource } from '#domain/corpus/parsed-source.ts'
 import { tempDir } from '../../../../../test/setup/temp-dir.ts'
+import { EXTRACTOR_REVISION } from './blob-keys.ts'
 import { CliUsageError } from './cli-common.ts'
 import { readCorpusLock } from './corpus-lock.ts'
 import { runIngestDiscover } from './discover.ts'
@@ -329,7 +330,7 @@ describe('ingest load', () => {
     const guia = recorder.ingested[0]
     expect(guia?.blobRaw).toBe(`efd-icms-ipi/guia-pratico-efd-icms-ipi/3.2.4/${guiaSha}.pdf`)
     expect(guia?.blobDocling).toBe(
-      `efd-icms-ipi/guia-pratico-efd-icms-ipi/3.2.4/${guiaSha}-p1-2.json`,
+      `efd-icms-ipi/guia-pratico-efd-icms-ipi/3.2.4/${guiaSha}-p1-2.x${EXTRACTOR_REVISION}.json`,
     )
     expect(inputs[0]?.docling).toEqual([{ part: `${guiaSha}-p1-2` }, { part: `${guiaSha}-p3-4` }])
     expect(blobs.keys(BlobStoreName.CorpusDocling)).toHaveLength(4)
@@ -599,7 +600,7 @@ describe('ingest load', () => {
 
   it('lê do Blobs a parte do Docling que não veio do extract e falha se não houver', async () => {
     const guiaSha = sha256(GUIA_PDF)
-    const blobKey = `efd-icms-ipi/guia-pratico-efd-icms-ipi/3.2.4/${guiaSha}-p3-4.json`
+    const blobKey = `efd-icms-ipi/guia-pratico-efd-icms-ipi/3.2.4/${guiaSha}-p3-4.x${EXTRACTOR_REVISION}.json`
     const fresh = join(dir, 'docling-2')
     for (const item of plan().items) {
       for (const part of item.docling.filter((entry) => entry.id !== `${guiaSha}-p3-4`)) {

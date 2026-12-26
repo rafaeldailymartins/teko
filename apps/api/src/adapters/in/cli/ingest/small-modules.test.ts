@@ -29,10 +29,10 @@ describe('blob-keys', () => {
       sha256: SHA,
     } as const
     expect(rawBlobKey(parts, 'pdf')).toBe(`efd-icms-ipi/guia-pratico-efd-icms-ipi/3.2.4/${SHA}.pdf`)
-    expect(doclingBlobKey(parts, null)).toBe(
+    expect(doclingBlobKey(parts, null, 1)).toBe(
       `efd-icms-ipi/guia-pratico-efd-icms-ipi/3.2.4/${SHA}.json`,
     )
-    expect(doclingBlobKey(parts, '1-125')).toBe(
+    expect(doclingBlobKey(parts, '1-125', 1)).toBe(
       `efd-icms-ipi/guia-pratico-efd-icms-ipi/3.2.4/${SHA}-p1-125.json`,
     )
     expect(doclingPartId(SHA, '126-250')).toBe(`${SHA}-p126-250`)
