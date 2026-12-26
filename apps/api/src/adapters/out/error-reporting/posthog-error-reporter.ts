@@ -1,5 +1,5 @@
 import type { AppEnv } from '@teko/shared/contracts'
-import type { EventMessage } from 'posthog-node'
+import type { CaptureExceptionOptions, EventMessage } from 'posthog-node'
 import type { ErrorReportContext, ErrorReporterPort } from '#app/ports/error-reporter.ts'
 import { lazyModule, type Preloadable } from '../lazy-module.ts'
 import { scrubError } from './scrub.ts'
@@ -10,10 +10,10 @@ import { scrubError } from './scrub.ts'
  * - Cada erro sai por `captureExceptionImmediate` (sem fila nem timer: a instância da Vercel pausa
  *   entre requisições); o `flush` só espera os envios em andamento, e o adapter HTTP o põe em
  *   `BackgroundTasks` com teto de 500 ms quando houve erro.
- * - O erro passa pelo scrubber (`scrub.ts`) antes do SDK; o `before_send` ainda descarta qualquer
+ * - O erro passa pelo scrubber (`scrub.ts`) antes do SDK; o `beforeSend` ainda descarta qualquer
  *   evento que não seja `$exception`.
  * - `distinct_id` é o `trace_id` da requisição: um identificador técnico e aleatório, que não liga o
- *   erro a uma pessoa nem junta erros de pessoas diferentes num perfil (`$process_person_profile`
+ *   erro a uma pessoa nem junta erros de pessoas diferentes num perfil (`process_person_profile`
  *   falso; sem GeoIP, que seria o do servidor). Nada de corpo, pergunta, e-mail, IP nem usuário.
  * - O `posthog-node` entra por import dinâmico no primeiro erro reportado: o cold start da Function
  *   não o carrega, e um processo sem erro nunca o carrega (nem o encerra).
@@ -27,11 +27,7 @@ const REQUEST_TIMEOUT_MS = 3000
 
 /** O pedaço do cliente do `posthog-node` que o adapter usa (os testes passam um falso). */
 export interface ExceptionClient {
-  captureExceptionImmediate(
-    error: unknown,
-    distinctId?: string,
-    properties?: Record<string, unknown>,
-  ): Promise<void>
+  captureExceptionImmediate(error: unknown, options?: CaptureExceptionOptions): Promise<void>
   shutdown(timeoutMs?: number): Promise<void>
 }
 
@@ -78,7 +74,8 @@ function withoutFrameContext(exception: unknown): unknown {
 /**
  * Filtro final do SDK: só `$exception` sai, e sem as linhas de código-fonte que o `posthog-node` lê
  * do disco (`context_line` e vizinhas): o trecho em volta do frame pode ter um literal qualquer, e a
- * pilha se resolve pelos source maps enviados no deploy.
+ * pilha se resolve pelos source maps enviados no deploy. O evento novo mantém `options`: sem elas, o
+ * PostHog criaria um perfil de pessoa para o `trace_id`.
  */
 export function onlyExceptions(event: EventMessage): EventMessage | null {
   if (event.event !== '$exception') {
@@ -105,7 +102,7 @@ async function createClient(projectKey: string): Promise<ExceptionClient> {
     featureFlagsPollingInterval: null,
     requestTimeout: REQUEST_TIMEOUT_MS,
     fetchRetryCount: 1,
-    before_send: onlyExceptions,
+    beforeSend: onlyExceptions,
   })
 }
 
@@ -137,16 +134,19 @@ export function createPosthogErrorReporter(
         used = true
         const send = client()
           .then((ready) =>
-            ready.captureExceptionImmediate(scrubbed, context.traceId, {
-              $process_person_profile: false,
-              trace_id: context.traceId,
-              http_method: context.method,
-              http_route: context.route,
-              http_status_code: context.statusCode,
-              error_code: scrubbed.errorCode,
-              release: options.release,
-              app_env: options.appEnv,
-              service: 'teko-api',
+            ready.captureExceptionImmediate(scrubbed, {
+              distinctId: context.traceId,
+              properties: {
+                trace_id: context.traceId,
+                http_method: context.method,
+                http_route: context.route,
+                http_status_code: context.statusCode,
+                error_code: scrubbed.errorCode,
+                release: options.release,
+                app_env: options.appEnv,
+                service: 'teko-api',
+              },
+              options: { process_person_profile: false },
             }),
           )
           .catch(() => {})
