@@ -60,6 +60,8 @@ export interface AnswerPipelineInput {
   readonly locale: Locale
   readonly zeroDataRetention: boolean
   readonly signal: AbortSignal
+  /** Um modelo só da cadeia, sem fallback (evals de geração por modelo). */
+  readonly onlyModel?: string
   /** Trace da pergunta no Langfuse; padrão: nenhum. */
   readonly trace?: QueryTrace
 }
@@ -295,6 +297,7 @@ export async function* runAnswerPipeline(
       },
       {
         zeroDataRetentionOnly: input.zeroDataRetention,
+        ...(input.onlyModel === undefined ? {} : { onlyModel: input.onlyModel }),
         onFailedAttempt: (attempt) => {
           recordFailedGeneration(trace, generationRequest, attempt)
         },

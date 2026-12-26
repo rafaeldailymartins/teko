@@ -1,7 +1,8 @@
 # Stack descartável de CI do Tekó (docs/architecture/qualidade-e-seguranca.md): Postgres com
 # pgvector, a imagem candidata da API e o Caddy servindo o export estático do web e a API na mesma
-# origem (http://localhost:8080), como na Vercel. Sobe com `bash infra/ci/up.sh`; e2e, k6, ZAP e as
-# evals de geração rodam contra ela. Nunca publica nada e nunca usa segredo real.
+# origem (http://localhost:8080, ou a porta de TEKO_CI_PORT), como na Vercel. Sobe com
+# `bash infra/ci/up.sh`; e2e, k6, ZAP e as evals de geração rodam contra ela. Nunca publica nada; o
+# único uso de segredo real é o compose.llm.yaml (chaves de LLM do CI, evals de geração e red team).
 #
 # Tudo preso a 127.0.0.1. Imagens fixadas por digest (tag mantida para leitura).
 name: teko-ci
@@ -41,7 +42,7 @@ services:
     environment:
       APP_ENV: ci
       LOG_LEVEL: warn
-      WEB_ORIGIN: http://localhost:8080
+      WEB_ORIGIN: http://localhost:${TEKO_CI_PORT:-8080}
       DATABASE_URL: postgresql://teko_app:app-ci-only@postgres:5432/teko
       EMBEDDINGS_PROVIDER: fake
       EMBEDDINGS_FIXTURE_PATH: /fixtures/embeddings.json.gz
@@ -68,7 +69,7 @@ services:
       - ./.static-site.caddy:/etc/caddy/static-site.caddy:ro
       - ../../apps/web/out:/srv:ro
     ports:
-      - 127.0.0.1:8080:8080
+      - 127.0.0.1:${TEKO_CI_PORT:-8080}:8080
     depends_on:
       api:
         condition: service_healthy

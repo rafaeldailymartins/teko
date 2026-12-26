@@ -50,6 +50,8 @@ export interface FailedAttempt {
 
 interface RouteOptions {
   readonly zeroDataRetentionOnly: boolean
+  /** Só este modelo da cadeia, sem fallback (evals por modelo); ausente = a cadeia inteira. */
+  readonly onlyModel?: string
   /** Avisado de cada modelo que falhou antes do primeiro token, antes do fallback. */
   readonly onFailedAttempt?: (attempt: FailedAttempt) => void
 }
@@ -91,6 +93,7 @@ export function createProviderRouter(deps: {
     return deps.models.filter(
       (model) =>
         (!options.zeroDataRetentionOnly || model.zeroDataRetention) &&
+        (options.onlyModel === undefined || model.model === options.onlyModel) &&
         breakerOf(model).openUntilMs <= time,
     )
   }

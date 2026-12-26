@@ -15,6 +15,9 @@
 #     apps/api/src/application/services/pricing.ts, a score config user_feedback e a annotation
 #     queue do 👎, e empurra teko_langfuse_units_projected (Metrics API dos dois projetos) e o
 #     sucesso do job. Dispatch com dry_run só lê.
+#   - prod-vuln-scan (environment ops, F8, mudança add-security-testing): Grype sobre o SBOM do último
+#     deploy verde de produção; scripts/prod-vuln-scan.ts empurra teko_prod_vuln_findings{severity} e
+#     o sucesso. High ou critical deixa o job vermelho e dispara o alerta teko-prod-vuln-scan.
 #   - vercel-usage (environment ops, F7, mudanças add-usage-guard e fix-vercel-usage-hobby): a cada
 #     10 min, scripts/vercel-usage.ts lê com o `vercel metrics` (Vercel CLI de tools/vercel-cli) a
 #     janela ainda não contada das métricas de função da conta Hobby (o Hobby só aceita os últimos
@@ -31,15 +34,15 @@
 #     primeira migração) é aviso. O OTLP fica no environment ops, então o sucesso vai por output ao
 #     weekly-maintenance-metrics, que o registra com scripts/ops-metrics.ts --success-only.
 #
-# Cada job escolhe o cron pelo github.event.schedule: o diário roda grafana, coverage-age, quotas e
-# langfuse; o semanal, só o weekly-maintenance; o de 10 em 10 minutos, só o vercel-usage. No
+# Cada job escolhe o cron pelo github.event.schedule: o diário roda grafana, coverage-age, quotas,
+# langfuse e prod-vuln-scan; o semanal, só o weekly-maintenance; o de 10 em 10 minutos, só o vercel-usage. No
 # dispatch, `job` escolhe um job (all = os diários e o vercel-usage).
 #
 # O environment ops pode estar vazio: cada job confere os segredos e, sem eles, avisa no resumo e
 # termina verde (o grafana ainda valida os arquivos). Quem cadastra é o mantenedor
 # (infra/grafana/README.md e docs/architecture/contas-e-cotas.md).
 #
-# Para acrescentar um job (o prod-vuln-scan da F8), copie o
+# Para acrescentar um job, copie o
 # `quotas`: environment ops, harden-runner em
 # block com os hosts exatos do serviço, checkout sem credenciais, setup-node, um script em scripts/
 # com teste no test:scripts, segredos só no `env` do passo que os usa e falta de segredo como
@@ -78,6 +81,7 @@ on:
           - grafana
           - quotas
           - langfuse
+          - prod-vuln-scan
           - vercel-usage
           - weekly-maintenance
       maintenance_target:
@@ -387,6 +391,92 @@ jobs:
             node scripts/langfuse-ops.ts --dry-run
           else
             node scripts/langfuse-ops.ts
+          fi
+
+  # Vulnerabilidades conhecidas no que está em produção (F8, mudança add-security-testing): o SBOM
+  # atestado do último deploy verde de uma tag v*, varrido todo dia com a base nova do Grype. Só lê:
+  # o SBOM vem do artifact do deploy.yml (90 dias), sem tocar na Vercel nem no Neon.
+  prod-vuln-scan:
+    name: prod-vuln-scan
+    if: >-
+      github.event.schedule == '40 9 * * *' || (github.event_name == 'workflow_dispatch' &&
+      contains(fromJSON('["all","prod-vuln-scan"]'), inputs.job))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment: ops
+    permissions:
+      contents: read
+      actions: read # artifact do deploy.yml
+    steps:
+      - name: Harden runner
+        uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
+        with:
+          # GitHub (checkout, setup-node, artifact e o binário do Grype), nodejs.org, a base de
+          # vulnerabilidades do Grype e o gateway OTLP do Grafana Cloud.
+          egress-policy: block
+          allowed-endpoints: >
+            github.com:443
+            api.github.com:443
+            codeload.github.com:443
+            objects.githubusercontent.com:443
+            raw.githubusercontent.com:443
+            release-assets.githubusercontent.com:443
+            results-receiver.actions.githubusercontent.com:443
+            *.actions.githubusercontent.com:443
+            *.blob.core.windows.net:443
+            nodejs.org:443
+            grype.anchore.io:443
+            *.grafana.net:443
+
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Node (.nvmrc)
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+
+      - name: SBOM do último deploy verde de produção
+        id: sbom
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          # Os 50 últimos runs verdes do deploy.yml: o staging também roda por ele, a cada push.
+          run="$(gh run list --repo "$GITHUB_REPOSITORY" --workflow deploy.yml --event push --status success --limit 50 \
+            --json databaseId,headBranch --jq '[.[] | select(.headBranch | test("^v[0-9]"))][0] | select(. != null) | "\(.databaseId) \(.headBranch)"')"
+          if [[ -z "$run" ]]; then
+            echo "::error title=prod-vuln-scan::nenhum deploy verde de tag v* entre os 50 últimos runs do deploy.yml."
+            exit 1
+          fi
+          read -r run_id release <<<"$run"
+          # Artifact expirado (90 dias) falha aqui: sem release novo em três meses, publique um patch.
+          gh run download "$run_id" --repo "$GITHUB_REPOSITORY" --name vercel-output-production --dir "$RUNNER_TEMP/producao"
+          cp "$RUNNER_TEMP/producao/sbom.spdx.json" sbom.spdx.json
+          echo "release=$release" >>"$GITHUB_OUTPUT"
+
+      - name: Varrer o SBOM (Grype)
+        id: scan
+        uses: anchore/scan-action@11983a512817154c80a9db660c1a184be7513ed6 # v7.4.3
+        with:
+          sbom: sbom.spdx.json
+          fail-build: false
+          output-format: json
+          output-file: grype.json
+
+      - name: Achados por severidade (OTLP ao Grafana Cloud)
+        env:
+          RELEASE: ${{ steps.sbom.outputs.release }}
+          GRAFANA_OTLP_ENDPOINT: ${{ vars.GRAFANA_OTLP_ENDPOINT }}
+          GRAFANA_OTLP_INSTANCE_ID: ${{ vars.GRAFANA_OTLP_INSTANCE_ID }}
+          GRAFANA_OTLP_TOKEN: ${{ secrets.GRAFANA_OTLP_TOKEN }}
+        run: |
+          if [[ "$DRY_RUN" == true ]]; then
+            node scripts/prod-vuln-scan.ts --report grype.json --release "$RELEASE" --dry-run
+          else
+            node scripts/prod-vuln-scan.ts --report grype.json --release "$RELEASE"
           fi
 
   vercel-usage:

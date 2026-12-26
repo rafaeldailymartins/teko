@@ -68,7 +68,7 @@ EFD ICMS/IPI, a EFD-REINF e as regras de Goiás (RCTE e EFD-GO).
 > **No ar, em versão candidata.** O Tekó está publicado em
 > [tekoia.vercel.app](https://tekoia.vercel.app) como candidato à `v0.1.0`, com o corpus completo
 > (EFD ICMS/IPI, EFD-Reinf, RCTE, CTE, EFD-GO e tabelas de Goiás), chat com citações, histórico,
-> login e observabilidade. As fases F0 a F7 estão concluídas; a próxima, a F8, reforça segurança,
+> login e observabilidade. As fases F0 a F7 estão concluídas; a F8, em andamento, reforça segurança,
 > carga e avaliação das respostas antes da `v0.1.0`. O andamento fica em
 > [`docs/status.md`](docs/status.md) e as próximas fases em [`docs/roadmap.md`](docs/roadmap.md).
 

@@ -2,8 +2,11 @@
 #   - `pr` (chamado pelo pr-gate.yml): `sql-perf` da busca híbrida sobre 100k chunks sintéticos
 #     (EXPLAIN com HNSW, GIN e GiST, sem Seq Scan em chunks; ANN filtrado com k linhas; mediana
 #     abaixo de 150 ms), se api ou rag afetados.
-# O orçamento de JS das rotas é conferido no build do web (postbuild); os perfis de carga (k6) entram
-# na F8.
+#     Com api afetado, também o k6 `smoke`: 2 usuários por 30 s na stack de CI.
+#   - `load` (domingo, dispatch e pré-release): k6 `load`, 20 usuários simultâneos por 2 min.
+# O k6 roda só na stack descartável (infra/ci, perfil `carga`), com LLM fake: nunca contra a Vercel,
+# onde cada pergunta gasta CPU e cota. O orçamento de JS das rotas é conferido no build do web
+# (postbuild).
 name: Perf
 
 on:
@@ -15,16 +18,18 @@ on:
         required: false
         default: ""
       profile:
-        description: Perfil (`pr`).
+        description: Perfil (`pr` ou `load`).
         type: string
         required: false
         default: pr
+  schedule:
+    - cron: "30 7 * * 0" # domingo, 07:30 UTC: k6 load
   workflow_dispatch:
     inputs:
       profile:
-        description: Perfil (`pr`).
+        description: Perfil (`pr` ou `load`).
         type: choice
-        options: [pr]
+        options: [pr, load]
         default: pr
 
 permissions: {}
@@ -40,7 +45,7 @@ jobs:
   sql-perf:
     name: sql-perf
     if: >-
-      ${{ inputs.profile == 'pr' && (inputs.affected == ''
+      ${{ github.event_name != 'schedule' && inputs.profile == 'pr' && (inputs.affected == ''
       || fromJSON(inputs.affected).api || fromJSON(inputs.affected).rag) }}
     runs-on: ubuntu-24.04
     timeout-minutes: 30
@@ -62,3 +67,62 @@ jobs:
 
       - name: sql-perf (Testcontainers, 100k chunks sintéticos)
         run: pnpm --filter @teko/api test:sql-perf
+
+  k6:
+    name: k6
+    if: >-
+      ${{ github.event_name == 'schedule' || inputs.profile == 'load' || inputs.affected == ''
+      || fromJSON(inputs.affected).api }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    env:
+      K6_IMAGE: grafana/k6:2.4.0@sha256:d41bb79cd8de5a7ad619b53570e3712633e8bff0937010a5c6c57a4747e7a276
+      K6_SCRIPT: ${{ (github.event_name == 'schedule' || inputs.profile == 'load') && 'load' || 'smoke' }}
+    steps:
+      - name: Harden runner
+        uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
+        with:
+          # audit nas primeiras semanas (imagens do Docker Hub); depois block.
+          egress-policy: audit
+
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup
+        uses: ./.github/actions/setup
+
+      - name: Subir a stack de CI (perfil carga)
+        run: bash infra/ci/up.sh carga
+
+      - name: k6 (os thresholds do roteiro são o gate)
+        run: |
+          mkdir -p reports/k6
+          chmod 777 reports/k6
+          status=0
+          docker run --rm --network teko-ci_stack \
+            -v "$PWD/infra/ci:/ci:ro" -v "$PWD/reports/k6:/reports" -w /ci/k6 \
+            "$K6_IMAGE" run --quiet --no-usage-report "$K6_SCRIPT.ts" || status=$?
+          {
+            echo "### k6 $K6_SCRIPT"
+            echo
+            cat "reports/k6/k6-$K6_SCRIPT.md"
+          } >>"$GITHUB_STEP_SUMMARY"
+          exit "$status"
+
+      - name: Logs da stack
+        if: failure()
+        run: docker compose -f infra/ci/compose.yaml logs --no-color --tail 200
+
+      - name: Guardar o resultado
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: k6-${{ env.K6_SCRIPT }}
+          path: reports/k6
+          if-no-files-found: ignore
+          retention-days: 30

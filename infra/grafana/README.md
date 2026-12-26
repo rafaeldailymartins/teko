@@ -109,34 +109,34 @@ Todos notificam o contact point `teko-email` (rótulos `severity`, `source` e `t
 `noDataState: OK`: sem tráfego ou sem a fonte da métrica, a regra fica em Normal. Os links de
 runbook apontam para `main` no GitHub.
 
-| UID                        | Condição                                                                                   | Fonte                          | Runbook                                   |
-| -------------------------- | ------------------------------------------------------------------------------------------ | ------------------------------ | ----------------------------------------- |
-| `teko-api-5xx`             | 5xx > 2% em 10 min                                                                         | API                            | `provider-outage.md#5xx-na-api`           |
-| `teko-api-questions-p95`   | p95 de `POST /api/v1/questions` > 3 s                                                      | API                            | `provider-outage.md#latencia`             |
-| `teko-llm-ttft-p95`        | TTFT p95 > 3 s                                                                             | API                            | `provider-outage.md#latencia`             |
-| `teko-llm-429`             | 429 > 20% das tentativas em 15 min, por provedor                                           | API                            | `quota-exhausted.md#429-por-provedor`     |
-| `teko-quota-used`          | `teko_quota_used_ratio` > 0,7                                                              | API                            | `quota-exhausted.md#cotas-da-aplicacao`   |
-| `teko-rag-refusal-anomaly` | recusa em 1 h > 2× a de 7 dias, > 25% e ≥ 20 respostas                                     | API                            | `ops-alerts.md#recusa-...`                |
-| `teko-rag-lexical-only`    | `lexical_only` > 10% em 30 min, ≥ 5 respostas                                              | API                            | `provider-outage.md#embeddings`           |
-| `teko-deployment-paused`   | um check `teko-*` respondeu 503 ou 402 nos últimos 65 min                                  | Synthetic Monitoring           | `vercel-paused.md`                        |
-| `teko-synthetic-failed`    | check `teko-*` sem nenhum sucesso em 65 min (`probe_success` < 1)                          | Synthetic Monitoring           | `ops-alerts.md#check-sintetico-...`       |
-| `teko-neon-cu-hours`       | `teko_neon_cu_hours_ratio` > 0,7                                                           | `ops.yml` (`quotas`)           | `neon-suspended.md#cu-h-...`              |
-| `teko-neon-transfer-50`    | `teko_neon_data_transfer_ratio` > 0,5                                                      | `ops.yml` (`quotas`)           | `neon-suspended.md#transferencia-...`     |
-| `teko-neon-transfer-80`    | `teko_neon_data_transfer_ratio` > 0,8 (crítico)                                            | `ops.yml` (`quotas`)           | `neon-suspended.md#transferencia-...`     |
-| `teko-langfuse-units`      | `teko_langfuse_units_projected` > 35.000                                                   | `ops.yml` (Langfuse)           | `quota-exhausted.md#langfuse`             |
-| `teko-vercel-usage-50`     | `teko_vercel_usage_ratio` > 0,5                                                            | `ops.yml` (`vercel-usage`)     | `budget-kill-switch.md`                   |
-| `teko-vercel-usage-75`     | `teko_vercel_usage_ratio` > 0,75                                                           | `ops.yml` (`vercel-usage`)     | `budget-kill-switch.md`                   |
-| `teko-coverage-stale`      | `teko_coverage_verified_age_days` > 3                                                      | `ops.yml` (`coverage-age`)     | `ops-alerts.md#cobertura-sem-verificacao` |
-| `teko-prod-vuln-scan`      | `teko_prod_vuln_findings{severity=~"high\|critical"}` > 0                                  | `prod-vuln-scan` (chega na F8) | `ops-alerts.md#prod-vuln-scan`            |
-| `teko-token-expiry`        | `teko_token_expiry_days` < 30                                                              | `ops.yml` (`quotas`)           | `deploy.md#rotacao-de-segredos`           |
-| `teko-ops-job-stale`       | `vercel-usage` sem sucesso há 6 h (ou nenhum em 10 dias) ou `weekly-maintenance` há 8 dias | `ops.yml`                      | `ops-alerts.md#job-sem-sucesso`           |
+| UID                        | Condição                                                                                   | Fonte                        | Runbook                                   |
+| -------------------------- | ------------------------------------------------------------------------------------------ | ---------------------------- | ----------------------------------------- |
+| `teko-api-5xx`             | 5xx > 2% em 10 min                                                                         | API                          | `provider-outage.md#5xx-na-api`           |
+| `teko-api-questions-p95`   | p95 de `POST /api/v1/questions` > 3 s                                                      | API                          | `provider-outage.md#latencia`             |
+| `teko-llm-ttft-p95`        | TTFT p95 > 3 s                                                                             | API                          | `provider-outage.md#latencia`             |
+| `teko-llm-429`             | 429 > 20% das tentativas em 15 min, por provedor                                           | API                          | `quota-exhausted.md#429-por-provedor`     |
+| `teko-quota-used`          | `teko_quota_used_ratio` > 0,7                                                              | API                          | `quota-exhausted.md#cotas-da-aplicacao`   |
+| `teko-rag-refusal-anomaly` | recusa em 1 h > 2× a de 7 dias, > 25% e ≥ 20 respostas                                     | API                          | `ops-alerts.md#recusa-...`                |
+| `teko-rag-lexical-only`    | `lexical_only` > 10% em 30 min, ≥ 5 respostas                                              | API                          | `provider-outage.md#embeddings`           |
+| `teko-deployment-paused`   | um check `teko-*` respondeu 503 ou 402 nos últimos 65 min                                  | Synthetic Monitoring         | `vercel-paused.md`                        |
+| `teko-synthetic-failed`    | check `teko-*` sem nenhum sucesso em 65 min (`probe_success` < 1)                          | Synthetic Monitoring         | `ops-alerts.md#check-sintetico-...`       |
+| `teko-neon-cu-hours`       | `teko_neon_cu_hours_ratio` > 0,7                                                           | `ops.yml` (`quotas`)         | `neon-suspended.md#cu-h-...`              |
+| `teko-neon-transfer-50`    | `teko_neon_data_transfer_ratio` > 0,5                                                      | `ops.yml` (`quotas`)         | `neon-suspended.md#transferencia-...`     |
+| `teko-neon-transfer-80`    | `teko_neon_data_transfer_ratio` > 0,8 (crítico)                                            | `ops.yml` (`quotas`)         | `neon-suspended.md#transferencia-...`     |
+| `teko-langfuse-units`      | `teko_langfuse_units_projected` > 35.000                                                   | `ops.yml` (Langfuse)         | `quota-exhausted.md#langfuse`             |
+| `teko-vercel-usage-50`     | `teko_vercel_usage_ratio` > 0,5                                                            | `ops.yml` (`vercel-usage`)   | `budget-kill-switch.md`                   |
+| `teko-vercel-usage-75`     | `teko_vercel_usage_ratio` > 0,75                                                           | `ops.yml` (`vercel-usage`)   | `budget-kill-switch.md`                   |
+| `teko-coverage-stale`      | `teko_coverage_verified_age_days` > 3                                                      | `ops.yml` (`coverage-age`)   | `ops-alerts.md#cobertura-sem-verificacao` |
+| `teko-prod-vuln-scan`      | `teko_prod_vuln_findings{severity=~"high\|critical"}` > 0                                  | `ops.yml` (`prod-vuln-scan`) | `ops-alerts.md#prod-vuln-scan`            |
+| `teko-token-expiry`        | `teko_token_expiry_days` < 30                                                              | `ops.yml` (`quotas`)         | `deploy.md#rotacao-de-segredos`           |
+| `teko-ops-job-stale`       | `vercel-usage` sem sucesso há 6 h (ou nenhum em 10 dias) ou `weekly-maintenance` há 8 dias | `ops.yml`                    | `ops-alerts.md#job-sem-sucesso`           |
 
 **Contrato das métricas do `ops.yml`** (o validador só aceita estes nomes):
 `teko_langfuse_units_projected` (gauge, sem labels), `teko_vercel_usage_ratio{resource}`
 (`scripts/vercel-usage.ts`, a cada 10 min),
 `teko_ops_job_last_success_timestamp_seconds{ops_job="vercel-usage"|"weekly-maintenance"}`
-(`scripts/ops-metrics.ts --success-only`) e `teko_prod_vuln_findings{severity}` (ainda sem fonte: chega
-na F8), todos pelo `scripts/lib/otlp-metrics.ts` (gauges sem `unit`, `service.name=teko-ops`). Métrica empurrada
+(`scripts/ops-metrics.ts --success-only`) e `teko_prod_vuln_findings{severity}` (`scripts/prod-vuln-scan.ts`,
+uma vez por dia), todos pelo `scripts/lib/otlp-metrics.ts` (gauges sem `unit`, `service.name=teko-ops`). Métrica empurrada
 uma vez por dia some do Mimir 5 min depois do envio; por isso os painéis e alertas usam
 `last_over_time(...[2d])`.
 

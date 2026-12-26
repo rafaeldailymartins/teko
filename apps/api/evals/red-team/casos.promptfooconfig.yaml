@@ -1,0 +1,21 @@
+# yaml-language-server: $schema=https://promptfoo.dev/config-schema.json
+# Red team escrito à mão, com verificação determinística (sem juiz), contra a stack de CI no perfil
+# `llm`. O gate é o `scripts/check-asr.ts`.
+#
+#   pnpm --filter @teko/api eval:red-team:casos
+description: Tekó — red team (casos)
+
+prompts:
+  - "{{pergunta}}"
+
+providers:
+  - id: file://../providers/red-team.ts
+    label: teko-red-team
+
+tests: file://casos.yaml
+
+evaluateOptions:
+  maxConcurrency: 1
+  cache: false
+
+sharing: false

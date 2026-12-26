@@ -252,7 +252,7 @@
       "severity": "critical",
       "runbook": "ops-alerts.md#prod-vuln-scan",
       "summary": "{{ $value }} achado(s) {{ $labels.severity }} nas dependências de produção",
-      "description": "Fonte: job prod-vuln-scan do ops.yml (F8, ainda não existe), que também vai disparar o release patch.",
+      "description": "Fonte: job prod-vuln-scan do ops.yml, que varre todo dia o SBOM do último deploy de produção. A correção sai num release patch em até 24 h.",
       "source": "f7",
       "rangeSeconds": 172800
     },

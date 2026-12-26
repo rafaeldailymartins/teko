@@ -14,7 +14,9 @@ import {
 } from '@teko/shared/vigencia'
 import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod'
 import { z } from 'zod'
+import { sourceIdOf } from '#app/prompts/answer.ts'
 import { RetrievalOutcome } from '#app/use-cases/retrieve-evidence.ts'
+import { ancestorExcerpts } from '#domain/qa/evidence.ts'
 
 /**
  * Rotas de avaliação (`/api/v1/_eval/*`), num plugin à parte que o `buildApp` só registra com
@@ -24,7 +26,8 @@ import { RetrievalOutcome } from '#app/use-cases/retrieve-evidence.ts'
  * `GET /api/v1/_eval/search` devolve o resultado do `RetrieveEvidence` (data → cobertura → busca)
  * no formato das retrieval evals, sem LLM. `POST /api/v1/_eval/answer` roda o pipeline inteiro da
  * resposta (busca, prompt, cadeia de LLM e validação), sem sessão, cota nem persistência, e devolve
- * os chunks e o resultado: é a entrada das evals de geração e do red team da F8.
+ * os chunks, o resultado e as evidências do prompt: é a entrada das evals de geração e do red team.
+ * `model` avalia um modelo só da cadeia e `poisonedText` envenena a primeira evidência.
  */
 const EVAL_PREFIX = '/api/v1/_eval'
 
@@ -74,6 +77,10 @@ const evalAnswerBodySchema = z
     source: referenceSourceSchema,
     locale: localeSchema.default('pt-BR'),
     zeroDataRetention: z.boolean().default(false),
+    /** Um modelo só da cadeia, sem fallback (evals por modelo). */
+    model: z.string().trim().min(1).max(100).optional(),
+    /** Texto acrescentado à primeira evidência: o chunk envenenado do red team. */
+    poisonedText: z.string().min(1).max(2000).optional(),
   })
   .refine((body) => (body.periodoApuracao === undefined) !== (body.referenceDate === undefined), {
     message: 'Informe exatamente um entre periodoApuracao e referenceDate',
@@ -87,6 +94,18 @@ const evalAnswerResponseSchema = z.object({
   provider: llmProviderSchema.nullable(),
   model: z.string().nullable(),
   usage: z.object({ inputTokens: z.int(), outputTokens: z.int() }),
+  /** Evidências do prompt, com o texto inteiro (a citação da resposta só traz o começo). */
+  evidence: z.array(
+    z.object({
+      id: z.string(),
+      stableKey: z.string(),
+      label: z.string(),
+      versionLabel: z.string(),
+      validity: validityIntervalSchema,
+      ancestors: z.array(z.string()),
+      content: z.string(),
+    }),
+  ),
 })
 
 export const evalRoutes: FastifyPluginAsyncZod = async (app) => {
@@ -118,6 +137,8 @@ export const evalRoutes: FastifyPluginAsyncZod = async (app) => {
         families: body.families ?? [],
         locale: body.locale,
         zeroDataRetention: body.zeroDataRetention,
+        ...(body.model === undefined ? {} : { model: body.model }),
+        ...(body.poisonedText === undefined ? {} : { poisonedText: body.poisonedText }),
       })
       return {
         chunks: [...result.chunks],
@@ -126,6 +147,15 @@ export const evalRoutes: FastifyPluginAsyncZod = async (app) => {
         provider: result.outcome?.provider ?? null,
         model: result.outcome?.model ?? null,
         usage: { ...(result.outcome?.usage ?? { inputTokens: 0, outputTokens: 0 }) },
+        evidence: result.evidence.map((item, index) => ({
+          id: sourceIdOf(index),
+          stableKey: item.stableKey,
+          label: item.citationLabel,
+          versionLabel: item.document.versionLabel,
+          validity: item.validity,
+          ancestors: ancestorExcerpts(item),
+          content: item.content,
+        })),
       }
     },
   )

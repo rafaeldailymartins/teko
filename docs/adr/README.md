@@ -21,6 +21,7 @@ o roteiro, em [`docs/roadmap.md`](../roadmap.md).
 | [0013](0013-otel-2x.md)                              | OTel 2.x com OTLP direto ao Grafana Cloud e flush por requisição                     | accepted |
 | [0017](0017-vercel-build-output-tsdown.md)           | Deploy `--prebuilt` de um `.vercel/output` montado do bundle do tsdown               | accepted |
 | [0019](0019-oauth-e-passkey.md)                      | Login por OAuth (GitHub e Google) e passkey, com o Better Auth                       | accepted |
+| [0020](0020-estrategia-de-evals.md)                  | Estratégia de evals da resposta e red team                                           | accepted |
 | [0024](0024-environments-em-pull-request.md)         | Regra de branch dos environments em eventos `pull_request`                           | accepted |
 | [0025](0025-reconciliacao-incremental-e-snapshot.md) | Reconciliação incremental do corpus e identidade no snapshot                         | accepted |
 | [0026](0026-revisao-do-parser.md)                    | Revisão do parser na identidade da versão de documento                               | accepted |
@@ -91,7 +92,7 @@ então valem estas regras:
 | 0017        | Deploy `--prebuilt` do `.vercel/output` atestado | [escrita](0017-vercel-build-output-tsdown.md)                                                                                                     |
 | 0018        | OpenSpec                                         | a escrever na F9 (a regra vigente está na [ADR 0001](0001-record-architecture-decisions.md#adendo-2026-11-12-documentação-no-repositório))        |
 | 0019        | OAuth + passkey                                  | [escrita](0019-oauth-e-passkey.md)                                                                                                                |
-| 0020        | Estratégia de evals                              | a escrever na F8 (a parte de retrieval e RAGOps está na ADR 0031)                                                                                 |
+| 0020        | Estratégia de evals                              | [escrita](0020-estrategia-de-evals.md) (retrieval e RAGOps ficam na [0031](0031-ragops-avaliacao-e-gates.md))                                     |
 
 - **Os três temas deslocados recebem os números seguintes ao fim da lista:**
 

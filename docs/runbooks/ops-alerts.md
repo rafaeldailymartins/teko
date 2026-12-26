@@ -63,8 +63,10 @@ enquanto a conta caminhava para a pausa ([vercel-paused.md](vercel-paused.md#reg
 
 ## Achado do `prod-vuln-scan`
 
-O job chega na F8 e vai empurrar `teko_prod_vuln_findings{severity}`; até lá o alerta fica sem dados,
-e quem audita é o `audit.yml` (diário, no push e em cada deploy). Achado high ou critical:
+O job roda todo dia no `ops.yml`: lê o SBOM do último deploy verde de produção, passa o Grype e empurra
+`teko_prod_vuln_findings{severity}`. Conta também o achado sem correção, que o gate do deploy não olha.
+Se o vermelho for "artifact expirado", a produção tem mais de 90 dias sem release: publique um. Achado
+high ou critical:
 
 1. Leia o advisory no resumo do job e confirme se o código vulnerável é alcançável no Tekó.
 2. Corrija pelo Dependabot (PR de segurança) ou por um override exato no `pnpm-workspace.yaml`,

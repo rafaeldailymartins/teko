@@ -217,6 +217,18 @@ describe('createProviderRouter', () => {
     ).toBe(false)
   })
 
+  it('com um modelo só, não cai para o resto da cadeia', async () => {
+    const other = model('gemini-a', [])
+    const router = createProviderRouter({
+      models: [other, model('groq-c', ['5xx'])],
+      clock: clockAt('2026-11-10T15:00:00Z').clock,
+    })
+    const only = { ...ANY, onlyModel: 'groq-c' }
+    expect(router.available(only)).toEqual(['groq-c'])
+    await collect(router.stream(REQUEST, only)).catch(() => undefined)
+    expect(other.calls).toBe(0)
+  })
+
   it('falha depois do primeiro token não cai para outro modelo', async () => {
     const backup = model('groq-c', [])
     const router = createProviderRouter({

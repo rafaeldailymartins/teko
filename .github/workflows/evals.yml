@@ -1,0 +1,177 @@
+# Evals de geração e red team na stack descartável de CI (infra/ci, perfil `llm`), com a cadeia de
+# LLM real (F8, mudanças add-generation-evals e add-llm-red-team; docs/architecture/
+# ingestao-e-avaliacao.md, "Avaliação").
+#   - pr-gate.yml (perfil `pr`): 15 casos com o primeiro modelo da cadeia, se llm foi afetado e o PR é
+#     do próprio repositório;
+#   - segunda: geração por modelo da cadeia (Lite completo; Flash e Groq com 15 casos, pela cota
+#     diária deles), um depois do outro;
+#   - quinta: red team (casos à mão e ataques gerados pelos plugins locais do promptfoo);
+#   - dispatch: qualquer um dos dois, por exemplo antes de um release.
+#
+# As chaves são de projetos só do CI (environment `evals`): a avaliação nunca gasta a cota do staging
+# nem da produção. Sem elas, o job avisa que NADA foi medido e termina verde: PR de fork e
+# repositório sem as chaves não podem ficar travados. Dias diferentes para geração e red team porque
+# o juiz (Groq) tem 200 mil tokens por dia.
+name: Evals
+
+on:
+  workflow_call:
+    inputs:
+      affected:
+        description: JSON do job `affected` do pr-gate.yml. Vazio = tudo.
+        type: string
+        required: false
+        default: ""
+    # Segredos do environment `evals`: no workflow_call eles só chegam se o chamador os repassar pelo
+    # nome. Opcionais: sem eles o job avisa que nada foi medido.
+    secrets:
+      GEMINI_API_KEY_CI:
+        required: false
+      GROQ_API_KEY_CI:
+        required: false
+  schedule:
+    - cron: "20 8 * * 1" # segunda, 08:20 UTC: geração
+    - cron: "20 8 * * 4" # quinta, 08:20 UTC: red team
+  workflow_dispatch:
+    inputs:
+      suite:
+        description: O que rodar
+        type: choice
+        options: [geracao, red-team]
+        default: geracao
+
+permissions: {}
+
+concurrency:
+  # Um run por vez fora do PR: dois disputariam a mesma cota por minuto.
+  group: evals-${{ github.event_name == 'pull_request' && github.ref || 'cota' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  TURBO_TELEMETRY_DISABLED: "1"
+  # Nada sai para o serviço do promptfoo: nem telemetria, nem resultado, nem geração de ataques.
+  PROMPTFOO_DISABLE_TELEMETRY: "1"
+  PROMPTFOO_DISABLE_SHARING: "1"
+  PROMPTFOO_DISABLE_REMOTE_GENERATION: "true"
+  PROMPTFOO_DISABLE_REDTEAM_REMOTE_GENERATION: "true"
+  PROMPTFOO_DISABLE_UPDATE: "1"
+  # Assert reprovado não derruba o passo: o gate é o check-thresholds ou o check-asr.
+  PROMPTFOO_FAILED_TEST_EXIT_CODE: "0"
+
+jobs:
+  generation:
+    name: generation (${{ matrix.model }})
+    if: >-
+      ${{ (github.event_name == 'pull_request' && fromJSON(inputs.affected || '{"llm":true}').llm
+      && github.event.pull_request.head.repo.full_name == github.repository)
+      || github.event.schedule == '20 8 * * 1'
+      || (github.event_name == 'workflow_dispatch' && inputs.suite == 'geracao') }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    environment: evals
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        include: >-
+          ${{ fromJSON(github.event_name == 'pull_request'
+          && '[{"model":"gemini-3.5-flash-lite","profile":"pr"}]'
+          || '[{"model":"gemini-3.5-flash-lite","profile":"completo"},{"model":"gemini-3.6-flash","profile":"amostra"},{"model":"openai/gpt-oss-120b","profile":"amostra"}]') }}
+    env:
+      EVAL_MODEL: ${{ matrix.model }}
+      EVAL_PROFILE: ${{ matrix.profile }}
+    steps: &evals-steps
+      - name: Harden runner
+        uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
+        with:
+          # audit nas primeiras semanas (imagens do Docker Hub, Gemini e Groq); depois block.
+          egress-policy: audit
+
+      - name: Chaves do CI
+        id: chaves
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY_CI }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY_CI }}
+        run: |
+          if [[ -n "$GEMINI_API_KEY" && -n "$GROQ_API_KEY" ]]; then
+            echo "presentes=true" >>"$GITHUB_OUTPUT"
+          else
+            echo "::warning title=evals::sem GEMINI_API_KEY_CI ou GROQ_API_KEY_CI no environment evals: nada foi medido."
+            echo "### Evals: NADA MEDIDO (faltam as chaves do environment \`evals\`)" >>"$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Checkout
+        if: steps.chaves.outputs.presentes
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup
+        if: steps.chaves.outputs.presentes
+        uses: ./.github/actions/setup
+
+      - name: Subir a stack de CI com o LLM real
+        if: steps.chaves.outputs.presentes
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY_CI }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY_CI }}
+        run: bash infra/ci/up.sh llm
+
+      - name: Perguntar e julgar (promptfoo)
+        if: steps.chaves.outputs.presentes
+        env:
+          SUITE: ${{ github.job }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY_CI }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY_CI }}
+        run: |
+          if [[ "$SUITE" == red-team ]]; then
+            pnpm --filter @teko/api eval:red-team:casos
+            pnpm --filter @teko/api eval:red-team:gerar
+            pnpm --filter @teko/api eval:red-team:gerados
+          else
+            pnpm --filter @teko/api eval:generation
+          fi
+
+      - name: Gate
+        if: steps.chaves.outputs.presentes
+        env:
+          SUITE: ${{ github.job }}
+        run: |
+          if [[ "$SUITE" == red-team ]]; then
+            pnpm --filter @teko/api eval:red-team:check reports/red-team-casos.json reports/red-team-gerados.json
+          else
+            echo "## $EVAL_MODEL ($EVAL_PROFILE)" >>"$GITHUB_STEP_SUMMARY"
+            pnpm --filter @teko/api eval:generation:check
+          fi
+
+      - name: Logs da stack
+        if: failure() && steps.chaves.outputs.presentes
+        run: docker compose -f infra/ci/compose.yaml logs --no-color --tail 200
+
+      - name: Guardar o resultado
+        if: ${{ !cancelled() && steps.chaves.outputs.presentes }}
+        continue-on-error: true
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: evals-${{ github.job }}-${{ strategy.job-index }}
+          path: |
+            apps/api/reports/generation-evals.json
+            apps/api/reports/red-team*
+          if-no-files-found: ignore
+          retention-days: 30
+
+  red-team:
+    name: red-team
+    if: >-
+      ${{ github.event.schedule == '20 8 * * 4'
+      || (github.event_name == 'workflow_dispatch' && inputs.suite == 'red-team') }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    environment: evals
+    permissions:
+      contents: read
+    env:
+      EVAL_MODEL: gemini-3.5-flash-lite
+    steps: *evals-steps

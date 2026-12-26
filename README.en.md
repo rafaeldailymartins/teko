@@ -69,7 +69,7 @@ force**. It covers EFD ICMS/IPI, EFD-REINF and the rules of the state of Goiás 
 > **Live, as a release candidate.** Tekó is published at
 > [tekoia.vercel.app](https://tekoia.vercel.app) as a `v0.1.0` candidate, with the full corpus (EFD
 > ICMS/IPI, EFD-Reinf, RCTE, CTE, EFD-GO and Goiás tables), chat with citations, history, sign-in
-> and observability. Phases F0 to F7 are done; the next one, F8, strengthens security, load testing
+> and observability. Phases F0 to F7 are done; F8, in progress, strengthens security, load testing
 > and answer evaluation ahead of `v0.1.0`. Progress lives in [`docs/status.md`](docs/status.md) and the next
 > phases in [`docs/roadmap.md`](docs/roadmap.md) (both in Portuguese).
 

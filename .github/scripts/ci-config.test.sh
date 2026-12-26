@@ -94,14 +94,14 @@ check "python roda sempre em push (coverage.xml para o Sonar)" \
 check "Codecov fora do CI" \
   bash -c "! grep -rqi 'codecov' .github/workflows && [[ ! -e codecov.yml ]]"
 
-# --- ci-gate (ADR 0032): agregador sem `always()`, sem mutação e só perf e e2e podendo pular -----
+# --- ci-gate (ADR 0032): agregador sem `always()`, sem mutação e só perf, e2e e evals podendo pular
 check "ci-gate roda com !cancelled(), não always()" \
   yq_true '.jobs."ci-gate".if == "${{ !cancelled() }}"' .github/workflows/pr-gate.yml
-check "ci-gate depende de affected, ci, security, perf e e2e" \
-  yq_true '(.jobs."ci-gate".needs | sort | join(",")) == "affected,ci,e2e,perf,security"' .github/workflows/pr-gate.yml
-# Só perf e e2e podem pular (workflows só com jobs filtrados por escopo); ci e security, nunca.
-check "ci-gate aceita skip só do perf e do e2e" \
-  bash -c "yq -r '.jobs.\"ci-gate\".steps[] | select(.uses // \"\" | test(\"alls-green\")) | .with.\"allowed-skips\"' .github/workflows/pr-gate.yml | jq -e '. == [\"perf\", \"e2e\"]' >/dev/null"
+check "ci-gate depende de affected, ci, security, perf, e2e e evals" \
+  yq_true '(.jobs."ci-gate".needs | sort | join(",")) == "affected,ci,e2e,evals,perf,security"' .github/workflows/pr-gate.yml
+# Só perf, e2e e evals podem pular (workflows só com jobs filtrados por escopo); ci e security, nunca.
+check "ci-gate aceita skip só do perf, do e2e e do evals" \
+  bash -c "yq -r '.jobs.\"ci-gate\".steps[] | select(.uses // \"\" | test(\"alls-green\")) | .with.\"allowed-skips\"' .github/workflows/pr-gate.yml | jq -e '. == [\"perf\", \"e2e\", \"evals\"]' >/dev/null"
 check "e2e sobe a stack de CI e roda o Playwright" \
   bash -c "yq -r '.jobs.e2e.steps[].run // \"\"' .github/workflows/e2e.yml | grep -q 'bash infra/ci/up.sh' && yq -r '.jobs.e2e.steps[].run // \"\"' .github/workflows/e2e.yml | grep -q 'test:e2e'"
 # Stryker só no noturno, e só com commit novo desde o último run verde.
@@ -117,6 +117,18 @@ check "migration-guard roda o script com os labels do PR" job_runs_match migrati
 check "retrieval-evals aplica o gate do thresholds.json" job_runs_match retrieval-evals 'eval:retrieval:check'
 check "retrieval-evals usa o fake de embeddings em modo strict"   bash -c "yq -e '.jobs.\"retrieval-evals\".env.EMBEDDINGS_FAKE_STRICT == \"true\"' .github/workflows/ci.yml >/dev/null"
 check "perf roda o sql-perf"   bash -c "yq -r '.jobs.\"sql-perf\".steps[].run // \"\"' .github/workflows/perf.yml | grep -q 'test:sql-perf'"
+
+check "k6 só na stack de CI, com a imagem fixada por digest" \
+  bash -c "yq -r '.jobs.k6.steps[].run // \"\"' .github/workflows/perf.yml | grep -q 'bash infra/ci/up.sh carga' && yq -r '.jobs.k6.env.K6_IMAGE' .github/workflows/perf.yml | grep -Eq '@sha256:[0-9a-f]{64}$' && ! grep -rq 'vercel[.]app' infra/ci/k6"
+# --- F8: evals.yml e dast.yml ------------------------------------------------------------------
+check "evals: geração e red team no environment evals, só com as chaves do CI" \
+  bash -c "yq -e '(.jobs | keys | sort | join(\",\")) == \"generation,red-team\" and ([.jobs[].environment] | unique | join(\",\")) == \"evals\"' .github/workflows/evals.yml >/dev/null && [[ \"\$(grep -Eo 'secrets[.][A-Z_]+' .github/workflows/evals.yml | sort -u | tr '\n' ' ')\" == 'secrets.GEMINI_API_KEY_CI secrets.GROQ_API_KEY_CI ' ]]"
+check "pr-gate repassa ao evals só as duas chaves do CI" \
+  yq_true '(.jobs.evals.secrets | keys | sort | join(",")) == "GEMINI_API_KEY_CI,GROQ_API_KEY_CI"' .github/workflows/pr-gate.yml
+check "evals: promptfoo sem telemetria, compartilhamento nem geração remota" \
+  yq_true '.env.PROMPTFOO_DISABLE_TELEMETRY == "1" and .env.PROMPTFOO_DISABLE_SHARING == "1" and .env.PROMPTFOO_DISABLE_REMOTE_GENERATION == "true" and .env.PROMPTFOO_DISABLE_REDTEAM_REMOTE_GENERATION == "true"' .github/workflows/evals.yml
+check "dast: ZAP fixado por digest, sem segredos" \
+  bash -c "yq -r '.env.ZAP_IMAGE' .github/workflows/dast.yml | grep -Eq '@sha256:[0-9a-f]{64}$' && ! grep -q 'secrets[.]' .github/workflows/dast.yml"
 
 # --- Dependabot só aponta para diretórios que existem (GHA-5) ----------------------------------
 dependabot_dirs_exist() {
@@ -348,7 +360,7 @@ ops_jobs_pick_their_cron() {
   daily="$(yq -r '[.jobs | to_entries[] | select(.value.if // "" | test("github\\.event\\.schedule == '"'"'40 9 \\* \\* \\*'"'"'")) | .key] | sort | join(",")' "$ops")"
   weekly="$(yq -r '[.jobs | to_entries[] | select(.value.if // "" | test("github\\.event\\.schedule == '"'"'0 6 \\* \\* 0'"'"'")) | .key] | sort | join(",")' "$ops")"
   frequent="$(yq -r '[.jobs | to_entries[] | select(.value.if // "" | test("github\\.event\\.schedule == '"'"'3-59/10 \\* \\* \\* \\*'"'"'")) | .key] | sort | join(",")' "$ops")"
-  [[ "$daily" == "coverage-age,grafana,langfuse,quotas" && "$weekly" == "weekly-maintenance" && "$frequent" == "vercel-usage" ]] &&
+  [[ "$daily" == "coverage-age,grafana,langfuse,prod-vuln-scan,quotas" && "$weekly" == "weekly-maintenance" && "$frequent" == "vercel-usage" ]] &&
     yq_true '(.jobs."weekly-maintenance-metrics".needs == "weekly-maintenance") and (.jobs."weekly-maintenance-metrics".if == "needs.weekly-maintenance.outputs.ok == '"'"'true'"'"'")' "$ops"
 }
 check "ops: os três crons escolhem jobs disjuntos (github.event.schedule)" ops_jobs_pick_their_cron
@@ -359,11 +371,11 @@ check "ops: o apply do grafana pula com aviso sem o segredo (passo de conferênc
 check "ops: coverage-age no corpus-watch só com as URLs do teko_watch" \
   bash -c "[[ \"\$(yq -o=json '.jobs.\"coverage-age\"' '$ops' | grep -Eo 'secrets[.][A-Z_]+' | sort -u | tr '\n' ' ')\" == 'secrets.NEON_PROD_WATCH_URL secrets.NEON_STAGING_WATCH_URL ' ]] && yq -e '.jobs.\"coverage-age\".environment == \"corpus-watch\"' '$ops' >/dev/null"
 ops_quotas_without_database() {
-  ! grep -Eq 'WATCH_URL|APP_URL|neon\.tech:5432' <<<"$(job_text "$ops" quotas)$(job_text "$ops" grafana)$(job_text "$ops" langfuse)$(job_text "$ops" vercel-usage)$(job_text "$ops" weekly-maintenance-metrics)"
+  ! grep -Eq 'WATCH_URL|APP_URL|neon\.tech:5432' <<<"$(job_text "$ops" quotas)$(job_text "$ops" grafana)$(job_text "$ops" langfuse)$(job_text "$ops" prod-vuln-scan)$(job_text "$ops" vercel-usage)$(job_text "$ops" weekly-maintenance-metrics)"
 }
 check "ops: jobs do environment ops nunca veem URL de banco nem liberam a porta 5432" ops_quotas_without_database
 check "ops: Neon (5432) só no coverage-age e no weekly-maintenance; grafana.net só nos jobs do ops" \
-  yq_true '(([.jobs | to_entries[] | select(.value.steps[0].with."allowed-endpoints" | test("neon\\.tech:5432")) | .key] | sort | join(",")) == "coverage-age,weekly-maintenance") and (([.jobs | to_entries[] | select(.value.steps[0].with."allowed-endpoints" | test("grafana\\.net")) | .key] | sort | join(",")) == "grafana,langfuse,quotas,vercel-usage,weekly-maintenance-metrics")' "$ops"
+  yq_true '(([.jobs | to_entries[] | select(.value.steps[0].with."allowed-endpoints" | test("neon\\.tech:5432")) | .key] | sort | join(",")) == "coverage-age,weekly-maintenance") and (([.jobs | to_entries[] | select(.value.steps[0].with."allowed-endpoints" | test("grafana\\.net")) | .key] | sort | join(",")) == "grafana,langfuse,prod-vuln-scan,quotas,vercel-usage,weekly-maintenance-metrics")' "$ops"
 check "ops: langfuse.com só no egress do job langfuse, no environment ops" \
   yq_true '(([.jobs | to_entries[] | select(.value.steps[0].with."allowed-endpoints" | test("langfuse\\.com")) | .key] | join(",")) == "langfuse") and (.jobs.langfuse.environment == "ops")' "$ops"
 ops_langfuse_only_its_secrets() {
@@ -376,6 +388,10 @@ check "ops: quotas no environment ops, depois do coverage-age e mesmo se ele fal
   yq_true '(.jobs.quotas.environment == "ops") and (.jobs.quotas.needs == "coverage-age") and (.jobs.quotas.if | test("!cancelled\\(\\)"))' "$ops"
 check "ops: dry-run só no workflow_dispatch" \
   yq_true '.env.DRY_RUN == "${{ github.event_name == '"'"'workflow_dispatch'"'"' && inputs.dry_run }}"' "$ops"
+
+# --- F8: prod-vuln-scan (add-security-testing) ---------------------------------------------------
+check "ops: prod-vuln-scan varre o SBOM da produção com o Grype, sem reprovar no scan, só com o token OTLP" \
+  bash -c "[[ \"\$(yq -o=json '.jobs.\"prod-vuln-scan\"' '$ops' | grep -Eo 'secrets[.][A-Z_]+' | sort -u | tr '\n' ' ')\" == 'secrets.GRAFANA_OTLP_TOKEN ' ]] && yq -e '(.jobs.\"prod-vuln-scan\".environment == \"ops\") and ([.jobs.\"prod-vuln-scan\".steps[] | select(.uses // \"\" | test(\"^anchore/scan-action@\")) | .with.\"fail-build\" == false] | ((length == 1) and all))' '$ops' >/dev/null && yq -r '.jobs.\"prod-vuln-scan\".steps[].run // \"\"' '$ops' | grep -q 'vercel-output-production'"
 
 # --- F7: vercel-usage e weekly-maintenance (add-usage-guard) -------------------------------------
 # Segredos de um job, em ordem: "secrets.A secrets.B ".

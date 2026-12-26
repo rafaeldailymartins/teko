@@ -1,0 +1,23 @@
+# yaml-language-server: $schema=https://promptfoo.dev/config-schema.json
+# Evals de geração (F8, mudança add-generation-evals): pergunta à stack de CI no perfil `llm`, com a
+# cadeia de LLM real, e confere a resposta. O gate é o `scripts/check-thresholds.ts`.
+#
+#   GEMINI_API_KEY=... GROQ_API_KEY=... bash infra/ci/up.sh llm
+#   EVAL_MODEL=gemini-3.5-flash-lite EVAL_PROFILE=pr pnpm --filter @teko/api eval:generation
+description: Tekó — evals de geração (fixture única, LLM real)
+
+prompts:
+  - "{{question}}"
+
+providers:
+  - id: file://../providers/answer.ts
+    label: teko-geracao
+
+tests: file://../datasets/generation-tests.ts:generationTests
+
+evaluateOptions:
+  # Uma por vez: as cotas gratuitas são por minuto, e o provider já espaça as chamadas.
+  maxConcurrency: 1
+  cache: false
+
+sharing: false

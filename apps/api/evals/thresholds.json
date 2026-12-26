@@ -4,6 +4,7 @@
   "$comment_retrieval-corpus": "corpus-eval (ingest.yml), conjunto dev sobre o corpus real do staging: trava contra regressão no nível já medido, que só sobe. MRR 0,65 = cerca de 0,68 medido com o reranker de 40 candidatos (ADR 0027), menos a margem de um caso do golden (0,025) e da variação entre runs. Decisão do mantenedor em 2026-11-12. Bloqueia o PR do lock.",
   "$comment_retrieval-ajuste": "corpus-eval, conjunto ajuste (ADR 0031, adendo de 2026-11-14): os casos do holdout que orientaram ajustes da busca na F4. Só casos com resposta: vigência e data de referência travadas em 1,00 (recusa, clarificação e sem resposta não têm caso e ficam fora); recall@10 e MRR informativos, para os casos difíceis não baixarem os gates do dev.",
   "$comment_retrieval-holdout": "corpus-eval, conjunto holdout sobre o corpus real do staging (ADR 0031): nunca orienta parâmetros. Vigência, recusa, clarificação, data de referência e sem resposta são determinísticas e travam em 1,00, como no dev; recall@10 e MRR ficam informativos até o mantenedor fixar o piso com a primeira medição. A meta de MRR 0,70 da F4 vale aqui (seção metas).",
+  "$comment_geracao": "Evals de geração (F8, evals.yml), por modelo da cadeia, na fixture. O DoD da fase é faithfulness 0,90 e citacao_correta 0,95. Formato, recusa e data de referência são determinísticas e travam em 1,00. resposta e sem_resposta (a sentinela INSUFICIENTE) e fatos (juiz contra o trecho oficial) ficam informativas até o mantenedor fixar o piso com a primeira medição.",
   "retrieval": {
     "recall@10": 0.9,
     "mrr": 0.7,
@@ -34,6 +35,16 @@
     "mrr": null,
     "vigencia": 1,
     "data_referencia": 1
+  },
+  "geracao": {
+    "faithfulness": 0.9,
+    "citacao_correta": 0.95,
+    "formato": 1,
+    "recusa": 1,
+    "data_referencia": 1,
+    "resposta": null,
+    "sem_resposta": null,
+    "fatos": null
   },
   "metas": {
     "retrieval-holdout": {

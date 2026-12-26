@@ -110,7 +110,7 @@ O `ingest.yml` aceita `mode: eval-only`, que pula discover, extract e load e rod
   `docs/runbooks/rollback-corpus.md`. A versão nova passa pelo mesmo `corpus-eval` e pelo mesmo PR
   do lock.
 
-### 6. Sinais online e laço de feedback (planejados)
+### 6. Sinais online e laço de feedback
 
 - **F6 (observabilidade):** taxa de recusa por motivo (`out_of_coverage`, `no_evidence`), fração de
   respostas em `lexical_only`, citações invalidadas pelo `CitationValidator`, distribuição da nota
@@ -119,7 +119,8 @@ O `ingest.yml` aceita `mode: eval-only`, que pula discover, extract e load e rod
 - **F8 (avaliação de geração):** 👎 do usuário vai para a annotation queue do Langfuse; triagem
   mensal; o caso confirmado vira caso do holdout (com `source_quote`), e o que orientar ajuste vai
   para o dev. Eval de geração por modelo da cadeia (Gemini → Groq), com juiz diferente do gerador
-  quando o gerador for o Groq. Os casos `unanswerable` medem a sentinela `INSUFICIENTE`.
+  quando o gerador for o Groq. Os casos `unanswerable` medem a sentinela `INSUFICIENTE`. Feito na F8:
+  [ADR 0020](0020-estrategia-de-evals.md) e [triagem](../runbooks/feedback-triage.md).
 
 ## Consequências
 

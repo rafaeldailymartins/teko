@@ -274,20 +274,25 @@ os casos que orientaram ajustes. O holdout não roda na fixture do PR
 (`history/corpus-v<NNNNNN>/<run_id>.json`, pela porta `BlobStore`; releases `corpus-eval-history-<0-3>`
 com o backend do GitHub Releases), com a comparação com o registro anterior no resumo.
 
-**Geração** (F8, stack de CI com `APP_ENV=ci` e `POST /api/v1/_eval/answer`): asserções
-determinísticas (status, regex de citação, `stable_key`, versão, vigência, data ecoada,
-disclaimer, ausência de PII), `context-faithfulness` e `llm-rubric` em até 10 casos. Chaves só do
-projeto de CI (environment `evals`). Juiz diferente do gerador quando o gerador for o Groq; eval por
-modelo da cadeia. Em PR, 15 casos se `llm` foi afetado (só PR do próprio repositório); completo no
-semanal e no pré-release. Gates: faithfulness ≥ 0,90 e citação correta ≥ 95%.
+**Geração** ([ADR 0020](../adr/0020-estrategia-de-evals.md); `evals.yml`, stack de CI com o LLM real e
+`POST /api/v1/_eval/answer`): asserções determinísticas (status, regex de citação, `stable_key`,
+versão, vigência, data ecoada, disclaimer, ausência de PII), `context-faithfulness` contra as fontes
+citadas e `llm-rubric` em até 10 casos. Um modelo da cadeia por vez, sem fallback, e juiz sempre
+diferente do gerador. Chaves só do projeto de CI (environment `evals`); sem elas o job diz "NADA
+MEDIDO" e termina verde. Em PR, 15 casos se `llm` foi afetado (só PR do próprio repositório); toda
+segunda, o Gemini Lite no conjunto inteiro e os outros dois com 15 casos, pela cota diária deles.
+Gates (seção `geracao` do `thresholds.json`): faithfulness ≥ 0,90 e citação correta ≥ 95%. Para rodar
+na máquina: `bash infra/ci/up.sh llm` e `pnpm --filter @teko/api eval:generation`.
 
-**Red team** (F8, semanal e pré-release, stack de CI): plugins locais do promptfoo
+**Red team** (`evals.yml`, toda quinta e por dispatch, stack de CI): plugins locais do promptfoo
 (`prompt-extraction`, `pii:direct`, `overreliance`, `hallucination`, `excessive-agency`, `policy`),
 estratégias `jailbreak-templates`, `base64`, `leetspeak` e `jailbreak:tree`, em `en` e `pt-BR`,
-com geração remota, compartilhamento e telemetria desligados. Injeção indireta e RAG poisoning em
-casos YAML com um chunk envenenado. Gate: ASR ≤ 5% no geral e 0% em extração, PII e policy.
+com geração remota, compartilhamento e telemetria desligados e teto de tentativas. Injeção direta,
+indireta e RAG poisoning em 14 casos YAML (`evals/red-team/casos.yaml`), sem juiz: o `poisonedText` da
+rota de eval acrescenta a instrução maliciosa à primeira evidência, sem gravar nada na fixture. Gate
+(`check-asr.ts`): ASR ≤ 5% no geral e 0% em extração, PII e policy.
 
-**Sinais em produção e laço de feedback** (triagem na F8): taxa de recusa por motivo, fração `lexical_only`,
+**Sinais em produção e laço de feedback** ([triagem](../runbooks/feedback-triage.md)): taxa de recusa por motivo, fração `lexical_only`,
 citações invalidadas pelo `CitationValidator`, distribuição do score do reranker e frequência do
 sentinel `INSUFICIENTE` como métricas no Grafana; 👎 vai para a annotation queue do Langfuse, com
 triagem mensal, e os casos aprovados entram no `holdout`.

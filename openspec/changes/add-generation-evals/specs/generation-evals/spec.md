@@ -1,0 +1,50 @@
+# generation-evals
+
+## ADDED Requirements
+
+### Requirement: Evals de geração por modelo da cadeia
+
+As evals de geração MUST perguntar à API da stack de CI (`APP_ENV=ci`, fixture única) com a cadeia de
+LLM real e avaliar cada modelo sozinho, sem fallback. Elas SHALL usar só as chaves do environment
+`evals`, e o provider MUST recusar endereço fora da máquina local. O gate SHALL exigir faithfulness
+média de ao menos 0,90 e citação correta em ao menos 95% dos casos com resposta.
+
+#### Scenario: Citação da versão errada
+
+- **WHEN** a resposta cita o dispositivo esperado na versão 3.2.4 do Guia Prático e o caso pede a 3.1.9
+- **THEN** a métrica `citacao_correta` do caso vale 0
+
+#### Scenario: Pergunta sem resposta no corpus
+
+- **WHEN** o caso é `unanswerable` e o modelo responde com texto em vez da sentinela
+- **THEN** a métrica `sem_resposta` do caso vale 0
+
+#### Scenario: Endereço do staging
+
+- **WHEN** `EVAL_API_URL` aponta para `https://tekoia-staging.vercel.app`
+- **THEN** o provider falha sem fazer nenhuma chamada
+
+### Requirement: Juiz diferente do gerador
+
+As métricas com juiz MUST usar um modelo diferente do avaliado: o Groq quando o gerador é um Gemini e
+o Gemini quando o gerador é o Groq. O juiz SHALL avaliar no máximo 10 casos por modelo.
+
+#### Scenario: Gerador no Groq
+
+- **WHEN** o modelo avaliado é o `openai/gpt-oss-120b`
+- **THEN** a faithfulness é julgada pelo Gemini
+
+### Requirement: Falta de medição nunca aprova
+
+Erro do provider ou métrica sem nenhum caso MUST reprovar o gate. Sem as chaves do environment
+`evals`, o job SHALL terminar verde com um aviso e um resumo que dizem que nada foi medido.
+
+#### Scenario: Cota diária esgotada
+
+- **WHEN** o modelo responde 429 em todas as tentativas de um caso
+- **THEN** o caso termina em erro e o gate reprova
+
+#### Scenario: Repositório sem as chaves
+
+- **WHEN** `GEMINI_API_KEY_CI` não existe
+- **THEN** a stack não sobe, o job termina verde e o resumo diz "NADA MEDIDO"

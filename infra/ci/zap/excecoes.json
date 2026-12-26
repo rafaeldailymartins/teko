@@ -1,0 +1,4 @@
+{
+  "$comment": "Exceções do gate do ZAP (scripts/zap-gate.ts): alertas de risco médio ou alto aceitos, com o motivo. Regra = pluginid do ZAP; pathPrefix opcional restringe às URLs que começam por ele.",
+  "exceptions": []
+}

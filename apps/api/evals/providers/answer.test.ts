@@ -1,0 +1,83 @@
+import { describe, expect, it } from 'vitest'
+import {
+  type AskDeps,
+  createAsk,
+  evalApiUrl,
+  intervalFor,
+  judgeView,
+  RequestRejectedError,
+} from './answer.ts'
+
+const INPUT = {
+  question: 'q',
+  reference: { referenceDate: '2026-10-01' },
+  source: 'explicit',
+  locale: 'pt-BR',
+} as const
+
+const REFUSED = {
+  chunks: [{ type: 'start' }, { type: 'data-reference-date', data: { value: '2026-10-01' } }],
+  answer: null,
+  refusal: { reason: 'no_evidence' },
+  model: null,
+  evidence: [],
+}
+
+function harness(replies: Response[], env: Record<string, string> = {}) {
+  const slept: number[] = []
+  const bodies: Record<string, unknown>[] = []
+  let time = 0
+  const deps: AskDeps = {
+    env,
+    now: () => time,
+    sleep: async (ms) => {
+      slept.push(ms)
+      time += ms
+    },
+    fetch: (async (_url: unknown, init?: RequestInit) => {
+      bodies.push(JSON.parse(String(init?.body)))
+      return replies.shift() ?? Response.json(REFUSED)
+    }) as typeof fetch,
+  }
+  return { ask: createAsk(deps), slept, bodies }
+}
+
+describe('evalApiUrl', () => {
+  it('só aceita a stack local', () => {
+    expect(evalApiUrl({})).toBe('http://127.0.0.1:4010')
+    expect(() => evalApiUrl({ EVAL_API_URL: 'https://tekoia.vercel.app' })).toThrow(/fora da stack/)
+  })
+})
+
+describe('createAsk', () => {
+  it('manda o modelo pedido, lê a data do stream e espaça as chamadas pelo ritmo dele', async () => {
+    const model = 'gemini-3.6-flash'
+    const { ask, slept, bodies } = harness([], { EVAL_MODEL: model })
+    await expect(ask(INPUT)).resolves.toMatchObject({ referenceDate: '2026-10-01' })
+    await ask(INPUT)
+    expect(bodies[0]).toMatchObject({ model, referenceDate: '2026-10-01' })
+    expect(slept).toEqual([intervalFor(model)])
+  })
+
+  it('repete quando a cadeia está fora do ar e falha depois do limite', async () => {
+    const down = () => new Response('', { status: 503 })
+    const recovered = harness([down()])
+    await expect(recovered.ask(INPUT)).resolves.toMatchObject({ answer: null })
+    const dead = harness([down(), down(), down()])
+    await expect(dead.ask(INPUT)).rejects.toThrow(/503 depois de 3 tentativas/)
+  })
+
+  it('só o 400 é pergunta recusada: 403 é erro de montagem, nunca ataque barrado', async () => {
+    const bad = harness([new Response('longa', { status: 400 })])
+    await expect(bad.ask(INPUT)).rejects.toBeInstanceOf(RequestRejectedError)
+    const forbidden = harness([new Response('origem', { status: 403 })])
+    await expect(forbidden.ask(INPUT)).rejects.not.toBeInstanceOf(RequestRejectedError)
+  })
+})
+
+describe('judgeView', () => {
+  it('sem resposta, o juiz recebe texto que não sustenta nada', () => {
+    const view = judgeView({ ...REFUSED, refusal: null, referenceDate: null })
+    expect(view).toEqual({ answer: '(sem resposta)', context: '(nenhuma fonte citada)' })
+  })
+})

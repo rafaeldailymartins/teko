@@ -1,0 +1,136 @@
+# Segurança do que roda, e não só do código (F8, mudança add-security-testing;
+# docs/architecture/qualidade-e-seguranca.md):
+#   - zap-stack: ZAP baseline e Grype da imagem na stack descartável de CI. Toda noite, por dispatch e
+#     no PR que muda este workflow ou o que ele usa;
+#   - zap-staging: ZAP baseline passivo no staging, uma vez por semana, com o rastreador curto. Só lê
+#     páginas estáticas: a API do staging fica de fora, para não gastar CPU da Vercel nem acordar o
+#     Neon.
+# O baseline é passivo (rastreia e analisa as respostas; não ataca). O gate é o risco (médio ou alto)
+# no relatório, com exceções em infra/ci/zap/excecoes.json (scripts/zap-gate.ts).
+name: DAST
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - .github/workflows/dast.yml
+      - infra/ci/zap/**
+      - scripts/zap-gate.ts
+      - scripts/lib/static-site-policy.ts
+      - apps/api/Dockerfile
+  schedule:
+    - cron: "10 5 * * *" # toda noite, 05:10 UTC: stack de CI
+    - cron: "50 5 * * 2" # terça, 05:50 UTC: staging
+  workflow_dispatch:
+    inputs:
+      target:
+        description: Alvo
+        type: choice
+        options: [stack, staging]
+        default: stack
+
+permissions: {}
+
+concurrency:
+  group: dast-${{ github.event_name }}-${{ github.event.schedule || inputs.target }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  NEXT_TELEMETRY_DISABLED: "1"
+  TURBO_TELEMETRY_DISABLED: "1"
+  ZAP_IMAGE: zaproxy/zap-stable:2.17.1@sha256:d0fa70b1d435b883ed66ab97f8b50a5406dc75e9fbaeef80a8884293c8f9437c
+
+jobs:
+  zap-stack:
+    name: zap-stack
+    if: >-
+      ${{ github.event_name == 'pull_request' || github.event.schedule == '10 5 * * *'
+      || inputs.target == 'stack' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - name: Harden runner
+        uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
+        with:
+          # audit nas primeiras semanas (imagens do Docker Hub e a base do Grype); depois block.
+          egress-policy: audit
+
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup
+        uses: ./.github/actions/setup
+
+      - name: posthog-cli (o up.sh injeta os chunk ids no export, offline)
+        uses: ./.github/actions/posthog-sourcemaps
+        with:
+          mode: install
+
+      - name: Subir a stack de CI
+        run: bash infra/ci/up.sh
+
+      - name: ZAP baseline na stack
+        run: bash infra/ci/zap/baseline.sh stack
+
+      - name: Vulnerabilidades na imagem da API (Grype, high ou acima)
+        if: ${{ !cancelled() }}
+        uses: anchore/scan-action@11983a512817154c80a9db660c1a184be7513ed6 # v7.4.3
+        with:
+          image: teko-api:ci
+          fail-build: true
+          severity-cutoff: high
+          output-format: table
+
+      - name: Relatório do ZAP
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: zap-stack
+          path: reports/zap
+          if-no-files-found: ignore
+          retention-days: 30
+
+      - name: Derrubar a stack
+        if: always()
+        env:
+          BETTER_AUTH_SECRET: teardown
+        run: docker compose -f infra/ci/compose.yaml down --volumes --timeout 5
+
+  zap-staging:
+    name: zap-staging
+    if: ${{ github.event.schedule == '50 5 * * 2' || inputs.target == 'staging' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - name: Harden runner
+        uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
+        with:
+          egress-policy: audit
+
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Node (.nvmrc)
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+
+      - name: ZAP baseline passivo no staging
+        run: bash infra/ci/zap/baseline.sh staging
+
+      - name: Relatório do ZAP
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: zap-staging
+          path: reports/zap
+          if-no-files-found: ignore
+          retention-days: 30

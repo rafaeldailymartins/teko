@@ -1,0 +1,12 @@
+# Sobreposição do perfil `llm` (bash infra/ci/up.sh llm): a cadeia de LLM de verdade, para as evals de
+# geração e o red team. Só o LLM é real: os embeddings das perguntas do golden set vêm da fixture
+# (bge-m3 congelado) e o corpus é o da fixture. As chaves são as do CI (environment `evals`), de
+# projetos separados do staging e da produção, para a avaliação nunca gastar a cota do produto.
+services:
+  api:
+    environment:
+      LLM_PROVIDER: gemini
+      GEMINI_API_KEY: ${GEMINI_API_KEY:?chave do CI}
+      GROQ_API_KEY: ${GROQ_API_KEY:?chave do CI}
+    ports:
+      - 127.0.0.1:4010:4000
