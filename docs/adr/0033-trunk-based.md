@@ -190,6 +190,14 @@ O `release.yml` com o `release-gate` como job chega na F9 ([roteiro](../roadmap.
 - Um job com `environment: production` disparado por push em `main` é recusado; por tag `v*`,
   espera o revisor.
 
+### Correção de 2026-12-25
+
+O `branch-names` liberava `refs/heads/dependabot/**`, que no fnmatch do GitHub cobre um nível só. As
+branches do Dependabot têm dois ou mais, e o ruleset recusou todas desde 2026-11-16: os jobs semanais
+terminavam verdes, com o PR como `created` no log, e nenhum PR aparecia. O padrão passou a
+`refs/heads/dependabot/**/*`. Para conferir se um nome é aceito, sem criar a branch:
+`gh api repos/$R/rules/branches/<nome com / como %2F>` não pode trazer a regra `creation`.
+
 ## Prós e contras das opções
 
 ### Manter o Git Flow
@@ -210,4 +218,5 @@ O `release.yml` com o `release-gate` como job chega na F9 ([roteiro](../roadmap.
 - Cobre o tema 0014 da lista do plano ("Git Flow + git-cliff"), que nunca foi escrito: o Git Flow
   sai, e o git-cliff continua gerando o `CHANGELOG.md` e a versão (`--bumped-version`).
 - Fontes Context7 consultadas em 2026-11-12: `/websites/github_en_rest` (renomear branch,
-  inclusive o padrão; políticas de branch e de tag dos environments; rulesets).
+  inclusive o padrão; políticas de branch e de tag dos environments; rulesets). Em 2026-12-25:
+  `/github/docs` (fnmatch dos rulesets).

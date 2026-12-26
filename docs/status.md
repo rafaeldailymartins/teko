@@ -30,9 +30,9 @@ recusa `semver-*-days` no `cooldown` de `github-actions`); corrigido, com checag
 Pendência:
 
 - primeiro PR do Dependabot (`chore(deps): …`): quando vier, marcar a tarefa 3.7 e arquivar
-  `bootstrap-repository-governance`. Os jobs rodam às segundas, às 06:00 de Brasília. O de
-  2026-11-16 rodou sem erro, mas sem PR: todas as versões novas estavam dentro do cooldown de 7
-  dias. O próximo é em 2026-11-23.
+  `bootstrap-repository-governance`. Os jobs rodam às segundas, às 06:00 de Brasília. Até 2026-12-25
+  nenhum PR saiu porque o ruleset `branch-names` recusava as branches do Dependabot; corrigido nesse
+  dia ([ADR 0033](adr/0033-trunk-based.md#correção-de-2026-12-25)). A próxima rodada é em 2026-12-28.
 
 ## F1: esqueleto, gates e spikes
 

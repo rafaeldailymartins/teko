@@ -9,7 +9,7 @@
   cota (mudança `zero-idle-vercel-cpu`). Para implantar à mão: Actions → Deploy → Run workflow.
 - **Produção sai por tag `v*`**, criada só pela App `teko-release-bot` (ruleset `release-tags`).
 - Branches de trabalho saem de `main` com um prefixo permitido: `feature/`, `fix/`, `chore/`,
-  `docs/`, `refactor/`, `perf/`, `test/`, `ci/`, `build/` (mais `dependabot/**`).
+  `docs/`, `refactor/`, `perf/`, `test/`, `ci/`, `build/` (mais `dependabot/**/*`).
 - PR para `main` com **squash** (título em Conventional Commits, escopo da lista única do
   `pr-title`); merge commit e rebase desligados; auto-merge e exclusão do head branch ligados.
 - Commits assinados (SSH) e com DCO (`git commit -s`). Para atualizar a branch de um PR, use
@@ -28,7 +28,9 @@
   aprovação + code owners + `dismiss_stale_reviews_on_push`. O check "Code-Review" do Scorecard
   fica em 0 enquanto isso.
 - **`release-tags`** (`refs/tags/v*`): criação, alteração e exclusão só pela App.
-- **`branch-names`**: só os prefixos acima, `main` e `dependabot/**`.
+- **`branch-names`**: só os prefixos acima, `main` e `dependabot/**/*`. No fnmatch do GitHub, `x/**`
+  cobre um nível só (`fix/a` passa, `fix/a/b` não); o Dependabot usa dois ou mais
+  (`dependabot/npm_and_yarn/…`) e precisa do `/**/*`.
 - **`CODEOWNERS`**: `* @rafaeldailymartins`, com entradas para `.github/`, domínio, migrações,
   evals, specs, `corpus/` e `infra/` (informativo enquanto a revisão de code owner não for exigida).
 
