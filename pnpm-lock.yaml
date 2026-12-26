@@ -52,8 +52,8 @@ catalogs:
       specifier: 9.2.1
       version: 9.2.1
     '@fission-ai/openspec':
-      specifier: 1.16.0
-      version: 1.16.0
+      specifier: 2.4.0
+      version: 2.4.0
     '@hey-api/openapi-ts':
       specifier: 0.99.0
       version: 0.99.0
@@ -304,6 +304,7 @@ overrides:
   '@hey-api/json-schema-ref-parser>js-yaml': 4.3.2
   get-uri>basic-ftp: 6.2.5
   '@hono/node-server@<2.1.6': 2.1.6
+  tar@<8.0.5: 8.0.5
   next>sharp: '-'
   promptfoo>sharp: '-'
   promptfoo>pdf-parse: '-'
@@ -319,7 +320,7 @@ importers:
         version: 2.6.4
       '@fission-ai/openspec':
         specifier: 'catalog:'
-        version: 1.16.0(@types/node@24.19.2)
+        version: 2.4.0(@types/node@24.19.2)
       '@types/node':
         specifier: 'catalog:'
         version: 24.19.2
@@ -1624,9 +1625,9 @@ packages:
   '@fastify/under-pressure@9.2.1':
     resolution: {integrity: sha512-eScrraL3PXJwWAfnpYVVDkctvl/RiQCnRahmsBS+ZhcQ6fy54beMc9Kom4NhlU4aYNgsl3J3ps4KBTndzHUkLQ==}
 
-  '@fission-ai/openspec@1.16.0':
-    resolution: {integrity: sha512-WQVhZoIR5PoacH/H0qh84VKMcXFbKCIKuAI96arHS3KiKYhJStlRrjUKGxLqLYKLym0j+2hAAY5MZUrPE5qXIA==}
-    engines: {node: '>=22.12.0'}
+  '@fission-ai/openspec@2.4.0':
+    resolution: {integrity: sha512-FJTFweSS7fTSRQkK3wPkQk7j+QbBqHi4RX30uGQMJpJVtffaPyM/sIdTXOKwyiNAYFZVV6lOeqqWO8fQVT7eRQ==}
+    engines: {node: '>=22.20.0'}
     hasBin: true
 
   '@floating-ui/core@1.8.0':
@@ -6233,6 +6234,9 @@ packages:
     resolution: {integrity: sha512-6eZs5Ls3WtCisHWp9S2GUy8dqkpGi4BVSz3GaqiE6ezub0512ESztXUwUB6C6IKbQkY2Pnb/mD4WYojCRwcwLA==}
     engines: {node: '>=0.10.0'}
 
+  nostics@1.4.0:
+    resolution: {integrity: sha512-WjXHOuNuzY3MPKOoCT2zL1Sa3cS2mOUe4o8F94JvBOH2cGfyNItbQmCb2pNHIxoodd5O+vtmmHq7PoSZVGgCHA==}
+
   npm-run-path@4.0.1:
     resolution: {integrity: sha512-S48WzZW777zhNIrn7gxOlISNAqi9ZC/uQFnRdbeIHhZhCA6UqpkOT8T1G7BvfdgP4Er8gF4sUbaS0i7QvIfCWw==}
     engines: {node: '>=8'}
@@ -7101,6 +7105,11 @@ packages:
   sisteransi@1.0.5:
     resolution: {integrity: sha512-bLGGlR1QxBcynn2d5YmDX4MGjlZvy2MRBDRNHLJ8VI6l6+9FUiyTFNJ0IveOSP0bcXgVDPRcfGqA0pjaqUpfVg==}
 
+  skills@1.9.0:
+    resolution: {integrity: sha512-8p27fa6SnpDLrGIpqbhNIHg8+uukR2lg/0qDoKPk85pU3/zyXiU67tEjvXHLrzybBefIAWpWZ2Oc+enlvSSVqg==}
+    engines: {node: '>=22.20.0'}
+    hasBin: true
+
   smart-buffer@4.2.0:
     resolution: {integrity: sha512-94hK0Hh8rPqQl2xXc3HsaBoOXKV20MToPkcXvwbISWLEs+64sBq5kFgn2kJDHb1Pry9yrP0dxrCI9RRci7RXKg==}
     engines: {node: '>= 6.0.0', npm: '>= 3.0.0'}
@@ -7303,6 +7312,10 @@ packages:
 
   tar-stream@3.2.2:
     resolution: {integrity: sha512-+8NeqHRjQWH9nYlwo2gamAMImZCVzI4UoEgDpWorBt9OEfppiZn+uSkskzQKPWIZyji/C8fpWO7u69G0DX0tbg==}
+
+  tar@8.0.5:
+    resolution: {integrity: sha512-iYroSHv/iVs5Bfy7uXCZVTye64oecqEETP3jvxksDcJlf8E3hreHYyhT+Qu7b+JgniditLaQbk4ZujNAnPEX9w==}
+    engines: {node: '>=22'}
 
   teex@1.0.1:
     resolution: {integrity: sha512-eYE6iEI62Ni1H8oIa7KlDU6uQBtqr4Eajni3wX7rpfXD8ysFx8z0+dri+KWEPWpBsxXfxu58x/0jvTVT1ekOSg==}
@@ -9091,17 +9104,18 @@ snapshots:
       '@fastify/error': 4.2.1
       fastify-plugin: 6.0.1
 
-  '@fission-ai/openspec@1.16.0(@types/node@24.19.2)':
+  '@fission-ai/openspec@2.4.0(@types/node@24.19.2)':
     dependencies:
       '@inquirer/core': 12.0.6(@types/node@24.19.2)
       '@inquirer/prompts': 8.7.5(@types/node@24.19.2)
       brace-expansion: 5.0.12
-      chalk: 5.6.2
+      chalk: 6.0.1
       commander: 14.0.3
       cross-spawn: 7.1.2
       diff: 9.0.0
       ora: 9.4.1
       picomatch: 4.0.7
+      skills: 1.9.0
       tinyglobby: 0.2.17
       yaml: 2.9.1
       zod: 4.6.7
@@ -13476,6 +13490,8 @@ snapshots:
 
   normalize-path@3.0.0: {}
 
+  nostics@1.4.0: {}
+
   npm-run-path@4.0.1:
     dependencies:
       path-key: 3.1.1
@@ -14549,6 +14565,12 @@ snapshots:
 
   sisteransi@1.0.5: {}
 
+  skills@1.9.0:
+    dependencies:
+      nostics: 1.4.0
+      tar: 8.0.5
+      yaml: 2.9.1
+
   smart-buffer@4.2.0: {}
 
   smol-toml@1.9.1: {}
@@ -14807,6 +14829,8 @@ snapshots:
       - bare-abort-controller
       - bare-buffer
       - react-native-b4a
+
+  tar@8.0.5: {}
 
   teex@1.0.1:
     dependencies:
