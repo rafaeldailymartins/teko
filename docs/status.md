@@ -7,7 +7,7 @@ no [roteiro](roadmap.md); o desenho, em [`architecture/`](architecture/README.md
 
 | Fase                                    | Situação                                         |
 | --------------------------------------- | ------------------------------------------------ |
-| F0 contas e governança                  | concluída, menos o primeiro PR do Dependabot     |
+| F0 contas e governança                  | concluída em 2026-12-26                          |
 | F1 esqueleto, gates e spikes            | concluída em 2026-11-11                          |
 | F2 domínio de vigência, schema e busca  | concluída em 2026-11-11                          |
 | F3 ingestão C1 e C2, embeddings e watch | fechada em 2026-11-13                            |
@@ -21,14 +21,9 @@ no [roteiro](roadmap.md); o desenho, em [`architecture/`](architecture/README.md
 ## F0: contas e governança
 
 Repositório, rulesets, segurança, App de release, environments e Scorecard (7,4) conferidos em
-2026-11-11.
-
-Pendência:
-
-- primeiro PR do Dependabot (`chore(deps): …`): quando vier, marcar a tarefa 3.7 e arquivar
-  `bootstrap-repository-governance`. Os jobs rodam às segundas, às 06:00 de Brasília. Até 2026-12-25
-  nenhum PR saiu porque o ruleset `branch-names` recusava as branches do Dependabot; corrigido nesse
-  dia ([ADR 0033](adr/0033-trunk-based.md#correção-de-2026-12-25)). A próxima rodada é em 2026-12-28.
+2026-11-11. Os primeiros PRs do Dependabot saíram em 2026-12-26, depois da correção do ruleset
+`branch-names` ([ADR 0033](adr/0033-trunk-based.md#correção-de-2026-12-25)). Os jobs rodam às
+segundas, às 06:00 de Brasília.
 
 ## F1 a F6
 
