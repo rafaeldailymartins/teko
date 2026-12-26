@@ -220,9 +220,9 @@ sem exceção registrada em `infra/ci/zap/excecoes.json`, e toda exceção MUST 
 ### Requirement: Imagem da API sem vulnerabilidade alta
 
 A imagem da API da stack de CI MUST ser varrida pelo Grype no mesmo job, que SHALL falhar com
-vulnerabilidade high ou critical.
+vulnerabilidade high ou critical com correção publicada, a mesma regra do bundle no deploy.
 
 #### Scenario: Imagem base com CVE critical
 
-- **WHEN** o Grype acha uma vulnerabilidade critical na imagem `teko-api:ci`
+- **WHEN** o Grype acha na imagem `teko-api:ci` uma vulnerabilidade critical que já tem correção
 - **THEN** o job fica vermelho

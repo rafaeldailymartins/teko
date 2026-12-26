@@ -474,9 +474,9 @@ jobs:
           GRAFANA_OTLP_TOKEN: ${{ secrets.GRAFANA_OTLP_TOKEN }}
         run: |
           if [[ "$DRY_RUN" == true ]]; then
-            node scripts/prod-vuln-scan.ts --report grype.json --release "$RELEASE" --dry-run
+            node scripts/prod-vuln-scan.ts --release "$RELEASE" --dry-run
           else
-            node scripts/prod-vuln-scan.ts --report grype.json --release "$RELEASE"
+            node scripts/prod-vuln-scan.ts --release "$RELEASE"
           fi
 
   vercel-usage:

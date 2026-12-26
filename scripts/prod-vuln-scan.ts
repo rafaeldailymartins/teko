@@ -15,7 +15,8 @@
  * High ou critical deixa o job vermelho depois do envio: a política é um release patch em até 24 h
  * (docs/runbooks/ops-alerts.md#prod-vuln-scan).
  *
- * Uso: node scripts/prod-vuln-scan.ts --report <grype.json> --release <tag> [--dry-run]
+ * Uso: node scripts/prod-vuln-scan.ts --release <tag> [--dry-run] (lê `grype.json` na raiz; nenhum
+ * caminho vem da linha de comando, `scripts/lib/cli-guards.ts`)
  */
 import { appendFileSync, readFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
@@ -26,6 +27,8 @@ import { jobSuccessPoint } from './ops-metrics.ts'
 
 const JOB = 'prod-vuln-scan'
 const REPO_ROOT = resolve(import.meta.dirname, '..')
+/** Saída do Grype, gravada pelo job `prod-vuln-scan` do ops.yml. */
+const REPORT_FILE = join(REPO_ROOT, 'grype.json')
 
 /** Severidades do Grype, da mais grave para a menos grave. */
 export const SEVERITIES = ['critical', 'high', 'medium', 'low', 'negligible', 'unknown'] as const
@@ -179,19 +182,18 @@ export async function run(
 async function main(): Promise<number> {
   const { values } = parseArgs({
     options: {
-      report: { type: 'string' },
       release: { type: 'string' },
       'dry-run': { type: 'boolean', default: false },
     },
     strict: true,
   })
-  if (values.report === undefined || values.release === undefined) {
-    console.error('uso: prod-vuln-scan.ts --report <grype.json> --release <tag> [--dry-run]')
+  if (values.release === undefined) {
+    console.error('uso: prod-vuln-scan.ts --release <tag> [--dry-run]')
     return 2
   }
   const { code, summary } = await run(
     {
-      report: JSON.parse(readFileSync(values.report, 'utf8')),
+      report: JSON.parse(readFileSync(REPORT_FILE, 'utf8')),
       exceptions: readFileSync(join(REPO_ROOT, 'osv-scanner.toml'), 'utf8'),
       release: values.release,
       dryRun: values['dry-run'],
