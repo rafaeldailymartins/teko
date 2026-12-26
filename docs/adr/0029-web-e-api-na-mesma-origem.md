@@ -116,7 +116,7 @@ Na revisão de arquitetura de 2026-11-12, o mantenedor aprovou servir a web e a 
   `config.json` com `routes`, `handle: filesystem`, `has` de `host` e `header` com
   `MatchableValue`, `continue`, `status` com `Location`, `caseSensitive`, diretório `static/`).
 - Substitui em parte: [ADR 0002](0002-supply-chain-pnpm.md) (seção Netlify), [ADR
-  0003](0003-f1-spikes.md) (spikes (a) e (c)), [ADR 0004](0004-vercel-hobby-api.md) (projetos,
+0003](0003-f1-spikes.md) (spikes (a) e (c)), [ADR 0004](0004-vercel-hobby-api.md) (projetos,
   domínios e WAF) e [ADR 0017](0017-vercel-build-output-tsdown.md) (rotas do `config.json`).
 - Ações manuais do mantenedor: `infra/vercel/README.md`, seção "Mesma origem (ADR 0029)".
 

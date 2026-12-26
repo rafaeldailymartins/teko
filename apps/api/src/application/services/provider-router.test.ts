@@ -16,14 +16,7 @@ import {
 } from './provider-router.ts'
 
 type Behavior =
-  | 'ok'
-  | '429'
-  | '429-no-header'
-  | '429-daily'
-  | '5xx'
-  | 'mid-stream'
-  | 'abort'
-  | 'boom'
+  'ok' | '429' | '429-no-header' | '429-daily' | '5xx' | 'mid-stream' | 'abort' | 'boom'
 
 function model(
   name: string,

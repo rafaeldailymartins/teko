@@ -50,79 +50,79 @@ sem nenhuma API key e nenhum cartão em Billing Information.
 
 - [x] **Root Directory:** `apps/api`.
 - [x] **Include files outside the Root Directory in the Build Step:** ligado (padrão de projetos
-  novos). A Function importa `packages/shared` e precisa do `pnpm-lock.yaml` da raiz.
+      novos). A Function importa `packages/shared` e precisa do `pnpm-lock.yaml` da raiz.
 - [x] **Framework Preset:** Fastify. O `vercel.json` também fixa `"framework": "fastify"`.
 - [x] **Node.js Version:** 24.x. O `apps/api/package.json` declara `engines.node: "24.x"` (o padrão
-  de projetos novos é 26.x), e a API recusa subir com outra major quando
-  `RUNTIME_TARGET=vercel` em staging ou produção.
+      de projetos novos é 26.x), e a API recusa subir com outra major quando
+      `RUNTIME_TARGET=vercel` em staging ou produção.
 - [x] **Travas de boot** (`apps/api/src/config/env.ts`): em staging e produção, `RUNTIME_TARGET`
-  precisa estar definido explicitamente (sem default) e não pode ser `node`; com a variável de sistema
-  `VERCEL=1` presente, qualquer valor diferente de `vercel` impede o boot (vale também para
-  `vercel dev`/`vercel env pull`). Os `env.*.json` deste diretório já definem `RUNTIME_TARGET=vercel`.
+      precisa estar definido explicitamente (sem default) e não pode ser `node`; com a variável de sistema
+      `VERCEL=1` presente, qualquer valor diferente de `vercel` impede o boot (vale também para
+      `vercel dev`/`vercel env pull`). Os `env.*.json` deste diretório já definem `RUNTIME_TARGET=vercel`.
 - [x] **Install/Build Command:** sem efeito. O deploy é sempre `--prebuilt` de um `.vercel/output`
-  montado no CI (ADR 0017); a Vercel não instala nem constrói nada.
+      montado no CI (ADR 0017); a Vercel não instala nem constrói nada.
 
 **Functions**
 
 - [x] **Fluid compute:** ligado (também `"fluid": true` no `vercel.json`).
 - [x] **Function Region:** `gru1` (também `"regions": ["gru1"]`). O Hobby permite uma região só.
 - [x] Memória/CPU: o padrão do Hobby (2 GB / 1 vCPU, fixo). Com Fluid, memória não vai no
-  `vercel.json`.
+      `vercel.json`.
 - [x] `maxDuration`: 120 s (100 s de stream + 20 s de reserva), com `supportsCancellation: true`,
-  declarados no `.vc-config.json` da Function `index` por `scripts/build-vercel-output.ts`. O bloco
-  `functions` do `vercel.json` não vale para output pronto. A env Config `FUNCTION_MAX_DURATION_S`
-  acompanha o valor e é obrigatória com `RUNTIME_TARGET=vercel`, sem padrão (a API calcula o prazo
-  de cada invocação a partir dela, porque o `@vercel/functions` 3.7.6 não tem `getDeadline`), e o
-  teste do script exige os dois iguais. Sem
-  `supportsCancellation`, a Function não percebe a desconexão do cliente (spike F1 (b)).
+      declarados no `.vc-config.json` da Function `index` por `scripts/build-vercel-output.ts`. O bloco
+      `functions` do `vercel.json` não vale para output pronto. A env Config `FUNCTION_MAX_DURATION_S`
+      acompanha o valor e é obrigatória com `RUNTIME_TARGET=vercel`, sem padrão (a API calcula o prazo
+      de cada invocação a partir dela, porque o `@vercel/functions` 3.7.6 não tem `getDeadline`), e o
+      teste do script exige os dois iguais. Sem
+      `supportsCancellation`, a Function não percebe a desconexão do cliente (spike F1 (b)).
 
 **Git**
 
 - [x] **Nenhum repositório Git conectado.** O deploy só acontece pela CLI, no Actions. O
-  `"git": { "deploymentEnabled": false }` do `vercel.json` é uma segunda barreira, caso alguém
-  conecte o repositório por engano.
+      `"git": { "deploymentEnabled": false }` do `vercel.json` é uma segunda barreira, caso alguém
+      conecte o repositório por engano.
 
 **Deployment Protection** (os dois projetos, inclusive o staging)
 
 - [x] **Vercel Authentication: Standard Protection** (o padrão). O domínio de produção de cada
-  projeto fica público, porque serve a web e a API ao navegador; as URLs únicas de deployment e
-  os deployments antigos exigem login na Vercel.
+      projeto fica público, porque serve a web e a API ao navegador; as URLs únicas de deployment e
+      os deployments antigos exigem login na Vercel.
 - [x] **Nunca "All Deployments"**: bloquearia o navegador no domínio de produção.
 - [x] **Protection Bypass for Automation:** um segredo por projeto, guardado no environment do
-  GitHub como `VERCEL_AUTOMATION_BYPASS_SECRET` e usado só pelo smoke da URL única, antes do
-  `promote` (`scripts/smoke.ts --mode deployment`, header `x-vercel-protection-bypass`). O smoke
-  nunca cria um bypass novo e só manda o segredo para uma URL única do projeto do ambiente.
+      GitHub como `VERCEL_AUTOMATION_BYPASS_SECRET` e usado só pelo smoke da URL única, antes do
+      `promote` (`scripts/smoke.ts --mode deployment`, header `x-vercel-protection-bypass`). O smoke
+      nunca cria um bypass novo e só manda o segredo para uma URL única do projeto do ambiente.
 - [x] Password Protection e Trusted IPs: indisponíveis no Hobby; não usar.
 
 **Firewall** (`firewall-rules.json`)
 
 - [x] As 3 regras custom de cada projeto, ativas: (1) negar `/api/*` fora dos prefixos conhecidos
-  (o estático passa), (2) negar métodos diferentes de GET e HEAD fora de `/api/*` e `/healthz`,
-  (3) rate limit de 10 `POST` por IP em 60 s no stream (a única de rate limit do Hobby).
+      (o estático passa), (2) negar métodos diferentes de GET e HEAD fora de `/api/*` e `/healthz`,
+      (3) rate limit de 10 `POST` por IP em 60 s no stream (a única de rate limit do Hobby).
 - [x] Nenhuma regra com `challenge`; Attack Challenge Mode só como último recurso, ligado à
-  mão no dashboard (o navegador resolve o desafio, mas monitores e o smoke não).
+      mão no dashboard (o navegador resolve o desafio, mas monitores e o smoke não).
 - [x] Aplicação: `scripts/vercel-firewall.ts --env <ambiente>` a cada deploy (`deploy.yml`, F7),
-  pela API REST de firewall, comparando por nome e escrevendo só o que difere; o smoke confere o
-  efeito (`GET /api/qualquer-coisa` → 403).
+      pela API REST de firewall, comparando por nome e escrevendo só o que difere; o smoke confere o
+      efeito (`GET /api/qualquer-coisa` → 403).
 - [x] **Lockdown** (payload `lockdown` do JSON): `node scripts/vercel-firewall.ts --env <ambiente>
   --lockdown on|off [--dry-run]` troca a regra 1 por uma que redireciona (307, `permanent: false`)
-  para a página de aviso `/aviso/` tudo exceto `/healthz`, `/api/healthz`, a própria página
-  (`/aviso/*`), `/_next/static/*` e `/favicon.ico`. A página é do export do web
-  (`apps/web/src/app/aviso`), bilíngue e sem chamada à API, e o `build-vercel-output.ts` falha sem
-  ela; o script recusa um lockdown que negue, leve a outro destino ou use redirect permanente. Quem
-  liga é o guarda de uso (95% de uma cota) ou o mantenedor; o sync do deploy mantém um lockdown
-  ativo, e só `--lockdown off` volta ao normal. Com `GITHUB_OUTPUT`, o script grava
-  `lockdown=on|off` e `changes=<n>`.
+      para a página de aviso `/aviso/` tudo exceto `/healthz`, `/api/healthz`, a própria página
+      (`/aviso/*`), `/_next/static/*` e `/favicon.ico`. A página é do export do web
+      (`apps/web/src/app/aviso`), bilíngue e sem chamada à API, e o `build-vercel-output.ts` falha sem
+      ela; o script recusa um lockdown que negue, leve a outro destino ou use redirect permanente. Quem
+      liga é o guarda de uso (95% de uma cota) ou o mantenedor; o sync do deploy mantém um lockdown
+      ativo, e só `--lockdown off` volta ao normal. Com `GITHUB_OUTPUT`, o script grava
+      `lockdown=on|off` e `changes=<n>`.
 
 **Time e conta**
 
 - [x] 2FA na conta.
 - [x] Opt-out de **Model Training** nas configurações do time (por padrão, os Termos permitem treino
-  com o conteúdo de contas Hobby).
+      com o conteúdo de contas Hobby).
 - [x] AI Gateway, integrações do marketplace e Vercel Cron desligados (todo agendamento fica no
-  Actions).
+      Actions).
 - [x] Nenhum cartão cadastrado. Estourar uma cota do Hobby bloqueia o recurso por cerca de 30 dias
-  (503 `DEPLOYMENT_PAUSED` ou 402 `DEPLOYMENT_DISABLED`); não há plataforma reserva (ADR 0039).
+      (503 `DEPLOYMENT_PAUSED` ou 402 `DEPLOYMENT_DISABLED`); não há plataforma reserva (ADR 0039).
 
 ## Variáveis de ambiente
 

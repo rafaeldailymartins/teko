@@ -9,6 +9,6 @@
     "node": ">=24.12.0 <25"
   },
   "devDependencies": {
-    "@posthog/cli": "0.19.0"
+    "@posthog/cli": "0.20.2"
   }
 }

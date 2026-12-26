@@ -173,6 +173,7 @@ Os schemas dos data parts ficam em `@teko/shared/contracts`; o `data-clarificati
 `sendMessage(..., { body: { clarifiedDate } })` com `source: 'clarified'`. A mensagem do assistente
 tem o id da pergunta (feedback, "reportar", releitura). Sem ticket, sem segunda origem e sem CORS: o
 stream leva o cookie de sessão, e a API confere o `Origin`.
+
 - **Markdown:** Streamdown + `@streamdown/code` (Shiki com o motor de regex em JavaScript: sem WASM
   nem `eval`), sem mermaid nem math e sem `rehype-raw` (HTML cru sai como texto); `rehype-harden`
   com `allowedLinkPrefixes` (a própria origem, `sped.rfb.gov.br`, `www.gov.br`,
