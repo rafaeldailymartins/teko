@@ -46,6 +46,13 @@ describe('evaluate', () => {
     assert.equal(evaluate(alerts, [{ rule: '1', reason: REASON }], 't').pass, false)
   })
 
+  it('a exceção de um host não vale para outro', () => {
+    const scoped = { rule: '10098', reason: REASON, host: 'staging.example' }
+    const at = (uri: string) => parseReport(report('2', [uri], '10098'))
+    assert.equal(evaluate(at('https://staging.example/x.js'), [scoped], 't').pass, true)
+    assert.equal(evaluate(at('http://localhost:8080/api/v1/me'), [scoped], 't').pass, false)
+  })
+
   it('aponta a exceção que não serviu para nada', () => {
     const { summary } = evaluate([], [{ rule: '777', reason: REASON }], 't')
     assert.ok(summary.some((line) => line.includes('Exceção sem uso neste alvo: regra 777')))

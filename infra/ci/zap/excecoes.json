@@ -1,4 +1,10 @@
 {
-  "$comment": "Exceções do gate do ZAP (scripts/zap-gate.ts): alertas de risco médio ou alto aceitos, com o motivo. Regra = pluginid do ZAP; pathPrefix opcional restringe às URLs que começam por ele.",
-  "exceptions": []
+  "$comment": "Exceções do gate do ZAP (scripts/zap-gate.ts): alertas de risco médio ou alto aceitos, com o motivo. Regra = pluginid do ZAP; host e pathPrefix, opcionais, restringem às URLs daquele host e que começam por aquele caminho.",
+  "exceptions": [
+    {
+      "rule": "10098",
+      "host": "tekoia-staging.vercel.app",
+      "reason": "A Vercel põe Access-Control-Allow-Origin: * em todo arquivo estático. O conteúdo é público, igual para todos e sem cookie, e esta varredura não chama a API."
+    }
+  ]
 }

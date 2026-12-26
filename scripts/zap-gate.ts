@@ -4,8 +4,8 @@
  * exceção em `infra/ci/zap/excecoes.json`. O código de saída do próprio script do ZAP não serve de
  * gate: ele classifica por regra (WARN ou FAIL), não por risco.
  *
- * Exceção pede o id da regra, o motivo e, se quiser, o começo do caminho das URLs. Exceção que não
- * casou com nenhum alerta sai no resumo, para ser removida.
+ * Exceção pede o id da regra, o motivo e, se quiser, o host e o começo do caminho das URLs. Exceção
+ * que não casou com nenhum alerta sai no resumo, para ser removida.
  *
  * Uso: node scripts/zap-gate.ts <relatorio.json> --title <texto>
  */
@@ -30,6 +30,8 @@ export interface ZapAlert {
 export interface ZapException {
   readonly rule: string
   readonly reason: string
+  /** Host das URLs aceitas (o alerta segue reprovando nos outros alvos); ausente = todos. */
+  readonly host?: string
   /** Começo do caminho das URLs aceitas; ausente = todas. */
   readonly pathPrefix?: string
 }
@@ -81,9 +83,11 @@ export function parseExceptions(raw: unknown): ZapException[] {
 }
 
 function covers(exception: ZapException, rule: string, url: string): boolean {
+  const { host, pathname } = new URL(url)
   return (
     exception.rule === rule &&
-    (exception.pathPrefix === undefined || new URL(url).pathname.startsWith(exception.pathPrefix))
+    (exception.host === undefined || exception.host === host) &&
+    (exception.pathPrefix === undefined || pathname.startsWith(exception.pathPrefix))
   )
 }
 
