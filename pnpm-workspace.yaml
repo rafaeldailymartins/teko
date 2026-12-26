@@ -179,7 +179,7 @@ catalog:
   # exceções da regra de proveniência do repositório, documentadas no ADR 0002 (o trustPolicy
   # no-downgrade só recusa a perda de proveniência, não a ausência).
   drizzle-orm: 1.0.0-rc.5
-  drizzle-kit: 1.0.0-rc.5
+  drizzle-kit: 1.0.0-rc.6
   pg: 8.23.1
   "@types/pg": 8.23.1
   "@testcontainers/postgresql": 12.2.1
