@@ -97,7 +97,7 @@ overrides:
 catalog:
   # Ferramentas da raiz
   "@biomejs/biome": 2.6.4
-  "@fission-ai/openspec": 1.16.0
+  "@fission-ai/openspec": 2.4.0
   "@types/node": 24.19.2
   "@typescript/native": npm:typescript@7.0.2
   typescript: npm:@typescript/typescript6@6.0.2
