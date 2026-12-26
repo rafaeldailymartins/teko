@@ -60,8 +60,8 @@ feitas na [F7](#f7-situação).
 
 ## F7: deploy de staging e produção
 
-Staging e produção no ar na Vercel desde 2026-11-18 (produção na `v0.1.0-rc.4` desde
-2026-12-25, run [51882316295](https://github.com/rafaeldailymartins/teko/actions/runs/51882316295)),
+Staging e produção no ar na Vercel desde 2026-11-18 (produção na `v0.1.0-rc.5` desde
+2026-12-26, run [51913481743](https://github.com/rafaeldailymartins/teko/actions/runs/51913481743)),
 parados de 2026-11-25 a 2026-12-25 pela [desativação da conta](runbooks/vercel-paused.md#registro). Provas do
 [DoD](roadmap.md#f7-deploy-de-staging-e-produção):
 
@@ -94,5 +94,8 @@ parados de 2026-11-25 a 2026-12-25 pela [desativação da conta](runbooks/vercel
   Active CPU sem usuários ([registro](runbooks/vercel-paused.md#registro)). Desde então, por regra do
   mantenedor, a automação sozinha não gasta cota gratuita: nenhum check sintético invoca a Function,
   e o staging só é implantado quando muda o runtime ou o pipeline de deploy.
+- **Extração de PDF:** desde 2026-12-26 o Docling é o 2.159.1, com a revisão 2 do extrator
+  ([ADR 0011](adr/0011-docling-e-parser-rcte.md)). O próximo ingest reextrai todos os PDFs; confira os
+  evals no staging antes do PR do lock.
 - **Dependências:** resta uma exceção de advisory, a do `pillow`, sem versão corrigida ([ADR 0002](adr/0002-supply-chain-pnpm.md)).
   Pendência: revê-la no `osv-scanner.toml` até 2027-01-25.
