@@ -215,6 +215,12 @@ updates:
     ignore:
       # Imagem construída no próprio CI, sem registro.
       - dependency-name: teko-api
+      # Paridade com o Neon: sobe à mão quando o Neon subir, junto com o ci.yml e o
+      # apps/api/test/setup/postgres.global.ts, que fixam a mesma imagem.
+      - dependency-name: pgvector/pgvector
+      # Postgres do Langfuse local: um major novo não abre o volume do anterior.
+      - dependency-name: postgres
+        update-types: [version-update:semver-major]
     groups:
       compose-images:
         patterns:

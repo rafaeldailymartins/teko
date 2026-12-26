@@ -14,7 +14,7 @@ services:
   postgres:
     <<: *hardening
     # Paridade com o Neon e com o compose local: PostgreSQL 18 + pgvector 0.8.6.
-    image: pgvector/pgvector:1.0.0-pg18-trixie@sha256:63e9cea029fb69c2afb405eadc3e39e40d0619028d7745d203c04fd3352d3f2d
+    image: pgvector/pgvector:0.8.6-pg18-trixie@sha256:78bf48b801e792f99e3ac62b5036fd3876e9be48afda16c1e331af1c75ceb2ff
     command: [postgres, -c, fsync=off, -c, full_page_writes=off, -c, synchronous_commit=off]
     environment:
       POSTGRES_USER: postgres
