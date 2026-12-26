@@ -12,7 +12,12 @@ import {
 import type { Locale } from '@teko/shared/i18n'
 import type { ReferenceSource } from '@teko/shared/vigencia'
 import { type Family, isFamily, jurisdictionOf } from '#domain/corpus/family.ts'
-import { checkCitations, isInsufficient, renderAnswerMarkdown } from '#domain/qa/answer-output.ts'
+import {
+  checkCitations,
+  createSentinelGate,
+  isInsufficient,
+  renderAnswerMarkdown,
+} from '#domain/qa/answer-output.ts'
 import type { Evidence } from '#domain/qa/evidence.ts'
 import { createStreamSanitizer } from '#domain/qa/stream-sanitizer.ts'
 import type { ResolvedReference } from '#domain/vigencia/reference-resolution.ts'
@@ -259,6 +264,7 @@ export async function* runAnswerPipeline(
     toCitation(evidence, prompt.sourceIds[index] as string, true),
   )
   const sanitizer = createStreamSanitizer(PROMPT_CANARY)
+  const gate = createSentinelGate()
   let raw = ''
   let usage = NO_USAGE
   let meta: AnswerMeta | null = null
@@ -272,7 +278,7 @@ export async function* runAnswerPipeline(
     temperature: ANSWER_TEMPERATURE,
     maxOutputTokens: ANSWER_MAX_OUTPUT_TOKENS,
   } as const
-  // O texto juntado é o já saneado: o que o usuário viu.
+  // O texto juntado é o já saneado: o que o usuário viu, mais a sentinela, que só fica no trace.
   const generation = trackGeneration(trace, generationRequest, deps.nowMs)
   // Sem `catch` não basta: o `return()` do consumidor (desconexão) só passa pelo `finally`.
   let interruption: string | null = 'aborted'
@@ -313,7 +319,7 @@ export async function* runAnswerPipeline(
       } else if (event.type === 'text') {
         firstTokenAtMs ??= deps.nowMs()
         raw += event.text
-        const safe = generation.text(sanitizer.push(event.text))
+        const safe = gate.push(generation.text(sanitizer.push(event.text)))
         if (safe !== '') {
           yield { type: 'text-delta', id: TEXT_PART_ID, delta: safe }
         }
@@ -322,7 +328,7 @@ export async function* runAnswerPipeline(
         generation.reasoning(event.reasoning)
       }
     }
-    tail = generation.text(sanitizer.flush())
+    tail = gate.push(generation.text(sanitizer.flush())) + gate.flush()
     interruption = null
   } catch (error) {
     interruption = interruptionOf(error, input.signal)

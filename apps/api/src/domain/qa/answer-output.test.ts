@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import {
   checkCitations,
   citedIds,
+  createSentinelGate,
   isInsufficient,
   leaksCanary,
   renderAnswerMarkdown,
@@ -17,6 +18,44 @@ describe('isInsufficient', () => {
     expect(isInsufficient('INSUFICIENTE!')).toBe(true)
     expect(isInsufficient('A informação é insuficiente para responder [S1].')).toBe(false)
   })
+})
+
+describe('createSentinelGate', () => {
+  function stream(...pieces: string[]): string[] {
+    const gate = createSentinelGate()
+    return [...pieces.map((piece) => gate.push(piece)), gate.flush()]
+  }
+
+  it('retém a sentinela inteira, em pedaços, com espaço, pontuação ou minúsculas', () => {
+    expect(stream('INSUFICIENTE')).toEqual(['', ''])
+    expect(stream(' insu', 'ficiente', '.', '\n')).toEqual(['', '', '', '', ''])
+  })
+
+  it('libera tudo no pedaço em que o texto deixa de poder ser a sentinela', () => {
+    expect(stream('In', 'forme o ', 'campo [S1].')).toEqual(['', 'Informe o ', 'campo [S1].', ''])
+    expect(stream('INSUFICIENTE', ' para o caso', ' [S1].')).toEqual([
+      '',
+      'INSUFICIENTE para o caso',
+      ' [S1].',
+      '',
+    ])
+  })
+
+  it('depois de liberado, um pedaço igual à sentinela passa', () => {
+    expect(stream('Vale: ', 'INSUFICIENTE')).toEqual(['Vale: ', 'INSUFICIENTE', ''])
+  })
+
+  it('devolve no fim o começo que ficou incompleto', () => {
+    expect(stream('INS', 'U')).toEqual(['', '', 'INSU'])
+    expect(stream()).toEqual([''])
+  })
+
+  test.prop([fc.array(fc.string({ unit: fc.constantFrom('I', 'n', 'S', '.', ' ', 'x') }))])(
+    'não perde nem reordena texto que não é a sentinela',
+    (pieces) => {
+      expect(stream(...pieces).join('')).toBe(pieces.join(''))
+    },
+  )
 })
 
 describe('citações', () => {

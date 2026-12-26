@@ -1,7 +1,8 @@
 /**
  * Regras sobre o texto que o LLM devolve (puras):
  *
- * - a sentinela `INSUFICIENTE` (resposta inteira) vira recusa `model_insufficient`;
+ * - a sentinela `INSUFICIENTE` (resposta inteira) vira recusa `model_insufficient` e não sai no
+ *   stream: o começo do texto fica retido enquanto ainda puder ser ela;
  * - cada afirmação cita uma fonte com `[S1]`; o validador separa as citações válidas (fontes que
  *   existem no prompt) das inexistentes, que saem do texto; sem nenhuma válida, a resposta é
  *   recusada como `citation_invalid`;
@@ -17,6 +18,33 @@ const LINKABLE_CITATION = /(?<!!)\[(S[1-9]\d{0,2})\]/g
 
 export function isInsufficient(text: string): boolean {
   return text.trim().replace(/[.!]$/, '').toUpperCase() === INSUFFICIENT_SENTINEL
+}
+
+export interface SentinelGate {
+  /** Texto liberado por este pedaço; vazio enquanto o acumulado ainda puder ser a sentinela. */
+  push(text: string): string
+  /** Fim da geração: o texto ainda retido, ou vazio quando ele é a sentinela. */
+  flush(): string
+}
+
+/** Retém o começo da resposta até dar para saber que ela não é só a sentinela. */
+export function createSentinelGate(): SentinelGate {
+  let held = ''
+  let open = false
+  return {
+    push(text) {
+      if (open) return text
+      held += text
+      if (isInsufficient(held) || INSUFFICIENT_SENTINEL.startsWith(held.trim().toUpperCase())) {
+        return ''
+      }
+      open = true
+      return held
+    },
+    flush() {
+      return open || isInsufficient(held) ? '' : held
+    },
+  }
 }
 
 /** Ids citados, na ordem da primeira citação, sem repetição. */
