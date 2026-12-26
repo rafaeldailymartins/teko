@@ -102,8 +102,9 @@ The project uses trunk-based development ([ADR 0033](docs/adr/0033-trunk-based.m
 - **Production ships from a `vX.Y.Z` tag**, created by the release App after the release PR is
   merged; the release gate and the `production` environment reviewer run on the tag.
 - Work branches start from `main` and use one of these prefixes: `feature/`, `fix/`, `chore/`,
-  `docs/`, `refactor/`, `perf/`, `test/`, `ci/`, `build/`. Dependabot's `dependabot/**` branches
-  are also allowed. Any other name is rejected by the repository rules.
+  `docs/`, `refactor/`, `perf/`, `test/`, `ci/`, `build/`. Use a single level after
+  the prefix (`fix/name`, not `fix/area/name`). Dependabot's `dependabot/**/*` branches are also
+  allowed. Any other name is rejected by the repository rules.
 - Every PR is **squash**-merged; the PR title must be a Conventional Commit. Merge commits and
   rebase merging are disabled. A hotfix is a patch release cut from `main`.
 - Direct pushes to `main` are rejected: everything goes through a PR.
