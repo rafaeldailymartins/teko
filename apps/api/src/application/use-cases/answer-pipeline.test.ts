@@ -186,6 +186,11 @@ describe('runAnswerPipeline', () => {
     expect(outcome).toMatchObject({ answer: null, refusal: { reason } })
   })
 
+  it('a sentinela não sai no stream: só a recusa', async () => {
+    const { chunks } = await run(FOUND, 'INSUFICIENTE')
+    expect(chunks.map((chunk) => chunk.type)).not.toContain('text-delta')
+  })
+
   it('sem evidência, recusa sem chamar o LLM', async () => {
     const { chunks, outcome, model } = await run(
       retrieveWith({
