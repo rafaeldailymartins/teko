@@ -220,7 +220,7 @@ catalog:
   streamdown: 2.7.1 # markdown em streaming das respostas (carregado sob demanda só no chat)
   "@streamdown/code": 2.0.0 # blocos de código do Streamdown (Shiki)
   rehype-harden: 1.1.9 # links só para a própria origem e fontes oficiais; sem imagens nem data:
-  "@simplewebauthn/browser": 13.3.0 # cerimônia WebAuthn da passkey no web (a mesma do plugin do Better Auth), carregada sob demanda
+  "@simplewebauthn/browser": 14.2.0 # cerimônia WebAuthn da passkey no web (a mesma do plugin do Better Auth), carregada sob demanda
   # Analytics de produto (F6): só por import() depois do consentimento, no adapter de src/lib/analytics.
   # Apache-2.0 AND MIT, com proveniência SLSA; 1.448+ tinha menos de 7 dias.
   posthog-js: 1.467.2
