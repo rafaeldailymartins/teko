@@ -54,7 +54,7 @@ jobs:
       has_errors: ${{ steps.scope.outputs.has_errors }}
     steps:
       - name: Harden runner
-        uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a # v2.22.4
+        uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
         with:
           # Hosts observados em audit (run 43462349735) mais os que o ingest.yml libera para os
           # mesmos passos: GitHub (checkout e releases; uploads.github.com porque grava), Actions,
@@ -197,7 +197,7 @@ jobs:
       contents: read
     steps:
       - name: Harden runner
-        uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a # v2.22.4
+        uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
         with:
           # Observados em audit (run 43462349735) mais os do ingest.yml para os mesmos passos:
           # checkout, setup, artifact e o Neon. Sem uploads.github.com: o job nunca grava.
@@ -290,7 +290,7 @@ jobs:
     permissions: {}
     steps:
       - name: Harden runner
-        uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a # v2.22.4
+        uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
         with:
           egress-policy: block
           allowed-endpoints: >

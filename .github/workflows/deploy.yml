@@ -108,7 +108,7 @@ jobs:
       simulate: ${{ steps.plan.outputs.simulate }}
     steps:
       - name: Harden runner
-        uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a # v2.22.4
+        uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
         with:
           egress-policy: block
           allowed-endpoints: >
@@ -216,7 +216,7 @@ jobs:
       DEPLOY_ENV: ${{ needs.plan.outputs.env }}
     steps:
       - name: Harden runner
-        uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a # v2.22.4
+        uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
         with:
           # GitHub (checkout, setup, artifacts, gitleaks, posthog-cli, syft e grype), npm, Node, as
           # fontes do next/font, o banco de vulnerabilidades do Grype e o Sigstore das atestações.
@@ -321,7 +321,7 @@ jobs:
           node scripts/pack-vercel-output.ts --env "$DEPLOY_ENV"
 
       - name: SBOM do .vercel/output (syft, SPDX)
-        uses: anchore/sbom-action@66cbf4bc1f1c0d2edc94016e65bc221b6bb0ad6c # v0.24.3
+        uses: anchore/sbom-action@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
         with:
           path: .vercel/output
           format: spdx-json
@@ -331,7 +331,7 @@ jobs:
           dependency-snapshot: false
 
       - name: Vulnerabilidades no SBOM (Grype, high ou acima com correção)
-        uses: anchore/scan-action@27805bf3b4e84b4a5c980df22ed233c00390a439 # v7.4.2
+        uses: anchore/scan-action@11983a512817154c80a9db660c1a184be7513ed6 # v7.4.3
         with:
           sbom: dist/vercel/${{ needs.plan.outputs.env }}/sbom.spdx.json
           fail-build: true
@@ -416,7 +416,7 @@ jobs:
       SIMULATE_FAILURE: ${{ needs.plan.outputs.simulate }}
     steps:
       - name: Harden runner
-        uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a # v2.22.4
+        uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
         with:
           # GitHub (checkout, setup, artifacts e atestações), npm e Node, o TUF do Sigstore (gh
           # attestation verify), a API e o CLI da Vercel, as URLs *.vercel.app (smoke), o Neon (só
