@@ -56,11 +56,9 @@ export function pendingMarkupStart(text: string): number {
   return text.length
 }
 
-/** Último caractere que pode abrir uma marcação antes de `end`, ou -1. */
+/** Último caractere que pode abrir uma marcação antes de `end` (maior que zero), ou -1. */
 function previousMarker(text: string, end: number): number {
-  return Math.max(
-    ...['<', '[', '!'].map((char) => (end === 0 ? -1 : text.lastIndexOf(char, end - 1))),
-  )
+  return Math.max(...['<', '[', '!'].map((char) => text.lastIndexOf(char, end - 1)))
 }
 
 /**

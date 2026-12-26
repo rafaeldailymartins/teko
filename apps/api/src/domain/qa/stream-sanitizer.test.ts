@@ -56,6 +56,18 @@ describe('createStreamSanitizer', () => {
     }
   })
 
+  it.each([
+    '(a <![>](xa <[[S1]]x])>>[>!><b>><b>!<!)a [[S1]<b>>a ',
+    'x()][S1])<![[S1]([S1]><b>x[)([a xa ]!!<b>>]>[[<b>x]',
+    '<x])a [)![!x)>a ](!)a )[[S1][!<[><b>a ]))!(a [)x<(',
+    '())!(a <xx![>]([S1])[a a <b>(<[S1]x()!>![S1]a !',
+  ])('o recuo do corte não cai no meio de uma imagem do texto cru: %s', (text) => {
+    for (let size = 1; size <= 7; size += 1) {
+      const chunks = text.match(new RegExp(`.{1,${String(size)}}`, 'gs')) ?? []
+      expect(run(chunks).out).toBe(renderAnswerMarkdown(text))
+    }
+  })
+
   it('sem ponto seguro na janela, o texto sai em vez de ficar retido', () => {
     const tags = '!<b>'.repeat(MAX_HOLD)
     expect(createStreamSanitizer(CANARY).push(tags)).not.toBe('')
