@@ -75,7 +75,10 @@ describe('golden versionado', () => {
       ),
     )
     const missing = cases
-      .flatMap((golden) => golden.expected.provisions)
+      .flatMap(({ expected }) => [
+        ...expected.provisions,
+        ...(expected.citation_alternatives ?? []),
+      ])
       .filter((key) => !keys.has(key))
     expect(missing).toEqual([])
   })

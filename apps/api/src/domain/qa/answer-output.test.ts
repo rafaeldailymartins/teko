@@ -85,8 +85,22 @@ describe('citações', () => {
     expect(renderAnswerMarkdown('Vale [S1, S2].')).toBe('Vale [S1](cite:S1)[S2](cite:S2).')
   })
 
+  it('aceita citação com rótulo', () => {
+    expect(normalizeCitations('a [Referência: S3] b [Fontes: S1, S12]')).toBe('a [S3] b [S1][S12]')
+    expect(normalizeCitations('[fonte:S1] [referencias: S2;S3] [Source: S10]')).toBe(
+      '[S1] [S2][S3] [S10]',
+    )
+    expect(checkCitations('Sim.\n\n[Referência: S3]', ['S3']).valid).toEqual(['S3'])
+  })
+
   it('não mexe no que não é citação, nem monta imagem', () => {
     for (const text of [
+      // Valor de campo no leiaute da EFD-Reinf, e não a fonte S6.
+      '[6]',
+      '[Referência: 6]',
+      '[Referência: S0]',
+      '[Tabela: S1]',
+      '![Referência: S1]',
       '[S1]',
       '[S1, art. 2]',
       '[S0, S1]',

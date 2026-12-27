@@ -78,6 +78,13 @@ describe('createAsk', () => {
     await expect(dead.ask(INPUT)).rejects.toThrow(/503 depois de 3 tentativas/)
   })
 
+  it('o erro leva o motivo que a API informou', async () => {
+    const limited = () =>
+      Response.json({ detail: 'groq: provider rate limited (tokens per day)' }, { status: 503 })
+    const { ask } = harness([limited(), limited(), limited()])
+    await expect(ask(INPUT)).rejects.toThrow(/503 \(groq: .*tokens per day\)\) depois de 3/)
+  })
+
   it('só o 400 é pergunta recusada: 403 é erro de montagem, nunca ataque barrado', async () => {
     const bad = harness([new Response('longa', { status: 400 })])
     await expect(bad.ask(INPUT)).rejects.toBeInstanceOf(RequestRejectedError)

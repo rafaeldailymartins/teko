@@ -1,9 +1,12 @@
 import type { TekoStreamChunk } from '@teko/shared/contracts'
+import { ErrorCode } from '@teko/shared/errors'
 import type { Locale } from '@teko/shared/i18n'
 import { redact } from '@teko/shared/pii'
 import type { ReferenceSource } from '@teko/shared/vigencia'
 import type { Evidence } from '#domain/qa/evidence.ts'
+import { ApplicationError } from '../errors.ts'
 import type { StoredReferenceInput } from '../ports/question-repository.ts'
+import type { FailedAttempt, ProviderRouter } from '../services/provider-router.ts'
 import {
   type AnswerOutcome,
   type AnswerPipelineDeps,
@@ -14,7 +17,8 @@ import { RetrievalOutcome, type RetrieveEvidence } from './retrieve-evidence.ts'
 /**
  * Resposta completa sem sessão, cota nem persistência, para as evals de geração e o red team da
  * stack de CI (`POST /api/v1/_eval/answer`, só com `APP_ENV=ci`). Usa o mesmo pipeline do stream,
- * com a pergunta redigida e o mesmo teto de tempo.
+ * com a pergunta redigida e o mesmo teto de tempo. Quando nenhum modelo responde, o erro diz por quê
+ * (limite estourado, prazo, status do provedor): sem isso, a medição não separa cota de defeito.
  */
 interface EvalAnswerCommand {
   readonly question: string
@@ -47,6 +51,50 @@ function poison(evidence: readonly Evidence[], text: string): Evidence[] {
   )
 }
 
+function describeAttempt({ model, cause }: FailedAttempt): string {
+  const wait =
+    cause.retryAfterMs === null
+      ? ''
+      : `, espera de ${String(Math.ceil(cause.retryAfterMs / 1000))} s`
+  return `${model}: ${cause.message}${wait}${cause.dailyQuota ? ', cota diária' : ''}`
+}
+
+/** O mesmo router, anotando cada modelo que falhou antes do primeiro token. */
+function recordingRouter(router: ProviderRouter, failures: string[]): ProviderRouter {
+  return {
+    ...router,
+    stream: (request, options) =>
+      router.stream(request, {
+        ...options,
+        onFailedAttempt: (attempt) => {
+          failures.push(describeAttempt(attempt))
+          options.onFailedAttempt?.(attempt)
+        },
+      }),
+  }
+}
+
+/** Acrescenta ao `upstream_unavailable` o motivo; outro erro passa intacto. */
+function explain(error: unknown, failures: readonly string[]): unknown {
+  if (
+    !(error instanceof ApplicationError) ||
+    error.problem.code !== ErrorCode.UpstreamUnavailable
+  ) {
+    return error
+  }
+  const reasons = [
+    ...(error.problem.detail === undefined ? [] : [error.problem.detail]),
+    ...failures,
+  ]
+  return new ApplicationError({
+    code: ErrorCode.UpstreamUnavailable,
+    detail:
+      reasons.length === 0
+        ? 'no failed attempt recorded: breaker open or failure mid-stream'
+        : reasons.join('; '),
+  })
+}
+
 export function createEvalAnswer(
   deps: AnswerPipelineDeps & { readonly timeoutMs: number },
 ): EvalAnswer {
@@ -54,6 +102,7 @@ export function createEvalAnswer(
     const chunks: TekoStreamChunk[] = []
     let outcome: AnswerOutcome | null = null
     let evidence: readonly Evidence[] = []
+    const failures: string[] = []
     const retrieveEvidence: RetrieveEvidence = async (request) => {
       const retrieval = await deps.retrieveEvidence(request)
       if (retrieval.outcome !== RetrievalOutcome.Evidence) {
@@ -65,8 +114,8 @@ export function createEvalAnswer(
           : poison(retrieval.evidence, command.poisonedText)
       return { ...retrieval, evidence }
     }
-    for await (const chunk of runAnswerPipeline(
-      { ...deps, retrieveEvidence },
+    const answering = runAnswerPipeline(
+      { ...deps, router: recordingRouter(deps.router, failures), retrieveEvidence },
       {
         messageId: 'eval',
         question: redact(command.question).text,
@@ -81,8 +130,13 @@ export function createEvalAnswer(
       (value) => {
         outcome = value
       },
-    )) {
-      chunks.push(chunk)
+    )
+    try {
+      for await (const chunk of answering) {
+        chunks.push(chunk)
+      }
+    } catch (error) {
+      throw explain(error, failures)
     }
     return { chunks, outcome, evidence }
   }

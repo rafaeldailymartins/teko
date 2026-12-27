@@ -13,7 +13,7 @@ import { createQueryTracer } from './trace-sampler.ts'
 
 const clock = { now: () => new Date('2026-11-14T12:00:00Z') }
 
-type Behavior = { readonly text: string } | 'fail' | 'hang' | 'boom'
+type Behavior = { readonly text: string; readonly truncated?: true } | 'fail' | 'hang' | 'boom'
 
 function model(
   name: string,
@@ -48,7 +48,12 @@ function model(
           yield { type: 'text', text: word }
         }
       }
-      yield { type: 'finish', usage: { inputTokens: 10, outputTokens: 5 }, reasoning: 'pensei' }
+      yield {
+        type: 'finish',
+        usage: { inputTokens: 10, outputTokens: 5 },
+        reasoning: 'pensei',
+        ...(typeof behavior === 'object' && behavior.truncated ? { truncated: true } : {}),
+      }
     },
   }
 }
@@ -91,6 +96,15 @@ describe('createQueryRewriter', () => {
       rewriterWith([model('gemini', { text: '  \n ' })])('pergunta', {
         zeroDataRetentionOnly: false,
       }),
+    ).resolves.toBeNull()
+  })
+
+  it('consulta cortada no teto de tokens não vai para a busca', async () => {
+    await expect(
+      rewriterWith([model('gemini', { text: 'código de situação do', truncated: true })])(
+        'pergunta',
+        { zeroDataRetentionOnly: false },
+      ),
     ).resolves.toBeNull()
   })
 

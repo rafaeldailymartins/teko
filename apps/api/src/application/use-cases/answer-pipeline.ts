@@ -9,6 +9,7 @@ import {
   type RetrievalMode,
   type TekoStreamChunk,
 } from '@teko/shared/contracts'
+import { ErrorCode } from '@teko/shared/errors'
 import type { Locale } from '@teko/shared/i18n'
 import type { ReferenceSource } from '@teko/shared/vigencia'
 import { type Family, isFamily, jurisdictionOf } from '#domain/corpus/family.ts'
@@ -21,12 +22,14 @@ import {
 import type { Evidence } from '#domain/qa/evidence.ts'
 import { createStreamSanitizer } from '#domain/qa/stream-sanitizer.ts'
 import type { ResolvedReference } from '#domain/vigencia/reference-resolution.ts'
+import { ApplicationError } from '../errors.ts'
 import type { LlmUsage } from '../ports/llm-port.ts'
 import type { RetrievalSummary, RetrievedItem } from '../ports/llm-tracing.ts'
 import type { StoredReferenceInput } from '../ports/question-repository.ts'
 import { noopTelemetry, type Telemetry } from '../ports/telemetry.ts'
 import {
   ANSWER_MAX_OUTPUT_TOKENS,
+  ANSWER_REASONING,
   ANSWER_TEMPERATURE,
   buildAnswerPrompt,
   PROMPT_CANARY,
@@ -284,6 +287,7 @@ export async function* runAnswerPipeline(
   const generation = trackGeneration(trace, generationRequest, deps.nowMs)
   // Sem `catch` não basta: o `return()` do consumidor (desconexão) só passa pelo `finally`.
   let interruption: string | null = 'aborted'
+  let truncated = false
   let tail = ''
 
   try {
@@ -293,6 +297,7 @@ export async function* runAnswerPipeline(
         prompt: prompt.prompt,
         temperature: ANSWER_TEMPERATURE,
         maxOutputTokens: ANSWER_MAX_OUTPUT_TOKENS,
+        reasoning: ANSWER_REASONING,
         signal: input.signal,
       },
       {
@@ -328,16 +333,24 @@ export async function* runAnswerPipeline(
         }
       } else {
         usage = event.usage
+        truncated = event.truncated === true
         generation.reasoning(event.reasoning)
       }
     }
     tail = gate.push(generation.text(sanitizer.flush())) + gate.flush()
-    interruption = null
+    interruption = truncated ? 'truncated' : null
   } catch (error) {
     interruption = interruptionOf(error, input.signal)
     throw error
   } finally {
     generation.end(usage, firstTokenAtMs, interruption)
+  }
+  // Resposta pela metade não se entrega nem se guarda no cache: o usuário pergunta de novo.
+  if (truncated) {
+    throw new ApplicationError({
+      code: ErrorCode.UpstreamUnavailable,
+      detail: 'answer truncated at the output token limit',
+    })
   }
   if (tail !== '') {
     yield { type: 'text-delta', id: TEXT_PART_ID, delta: tail }

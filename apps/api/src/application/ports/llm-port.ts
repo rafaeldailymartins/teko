@@ -32,10 +32,17 @@ export interface LlmUsage {
  * O raciocínio do modelo chega junto do uso, no `finish`, e não como evento próprio: o router trata
  * o primeiro evento como o início da resposta (depois dele, não há fallback), e o raciocínio vem
  * antes do texto. Só o trace do Langfuse o lê.
+ *
+ * `truncated` diz que a saída bateu no `maxOutputTokens` e o texto parou no meio.
  */
 export type LlmEvent =
   | { readonly type: 'text'; readonly text: string }
-  | { readonly type: 'finish'; readonly usage: LlmUsage; readonly reasoning?: string }
+  | {
+      readonly type: 'finish'
+      readonly usage: LlmUsage
+      readonly reasoning?: string
+      readonly truncated?: true
+    }
 
 export interface LlmModel {
   readonly provider: LlmProvider

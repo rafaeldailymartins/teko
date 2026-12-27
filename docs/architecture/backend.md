@@ -343,8 +343,8 @@ direta (o staging também pelo `ingest load --migrate`). Sempre expand/contract:
 - **Prompt:** `application/prompts/answer.ts` (TypeScript, para entrar no bundle);
   `PROMPT_VERSION = name@semver+sha8`; `services/pricing.ts` versionado alimenta o custo-sombra. Fontes em `<source id="S1" …>` com escape e
   sem caracteres de controle; o prompt diz que fontes são dados. Sem tools nem grounding. Canary no
-  system prompt bloqueia a saída se vazar. Pergunta ≤ 1.000 caracteres, temperatura 0,1, saída ≤
-  1.200 tokens.
+  system prompt bloqueia a saída se vazar. Pergunta ≤ 1.000 caracteres, temperatura 0,1, raciocínio
+  mínimo, saída ≤ 1.200 tokens. Resposta cortada nesse teto é falha (`upstream_unavailable`), nunca resposta.
 - **Tetos por ambiente** (env, contadores em `usage_daily`):
 
 | Ambiente | Perguntas/dia | Por usuário | Neurons/dia | Segundos de stream/dia |

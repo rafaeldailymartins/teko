@@ -1,5 +1,5 @@
 import { fileURLToPath } from 'node:url'
-import { GROQ_JUDGE_MODEL } from '../providers/judge.ts'
+import { GEMINI_JUDGE_MODEL, GROQ_JUDGE_MODEL } from '../providers/judge.ts'
 import { GoldenSplit, goldenPath, loadGolden } from './load-golden.ts'
 import type { GoldenCase } from './schema.ts'
 
@@ -23,13 +23,12 @@ const JUDGED_CASES: Readonly<Record<EvalProfile, number>> = { pr: 5, amostra: 10
 const SAMPLE_ANSWERED = 12
 
 /**
- * O juiz nunca é o gerador: Groq julga o Gemini e o Gemini julga o Groq. O Groq vai pelo provider
- * próprio, porque o do promptfoo espera a cota diária depois de um 429 (`providers/judge.ts`).
+ * O juiz nunca é o gerador: Groq julga o Gemini e o Gemini julga o Groq. Os dois vão pelo provider
+ * próprio, que respeita as cotas e guarda o texto de cada julgamento (`providers/judge.ts`).
  */
 export function judgeFor(model: string | undefined) {
-  return model === GROQ_JUDGE_MODEL
-    ? { id: 'google:gemini-3.5-flash-lite', config: { temperature: 0 } }
-    : { id: 'file://../providers/judge.ts', config: { temperature: 0 } }
+  const judge = model === GROQ_JUDGE_MODEL ? GEMINI_JUDGE_MODEL : GROQ_JUDGE_MODEL
+  return { id: 'file://../providers/judge.ts', config: { model: judge, temperature: 0 } }
 }
 
 /** `count` itens espalhados pela lista (ela vem agrupada por família), sempre os mesmos. */

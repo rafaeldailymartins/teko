@@ -152,6 +152,33 @@ describe('createLlmChain', () => {
     expect(calls[0]?.headers.get('authorization')).toBe(`Bearer ${GROQ_KEY}`)
   })
 
+  it('Gemini e Groq: a saída que bateu no teto de tokens sai marcada como cortada', async () => {
+    const { chain } = chainWith((url) =>
+      url.startsWith(GROQ_BASE_URL)
+        ? sse(
+            [
+              GROQ_STREAM[0],
+              { ...GROQ_STREAM[1], choices: [{ index: 0, delta: {}, finish_reason: 'length' }] },
+            ],
+            true,
+          )
+        : sse([
+            {
+              candidates: [
+                {
+                  content: { role: 'model', parts: [{ text: '* **0' }] },
+                  finishReason: 'MAX_TOKENS',
+                  index: 0,
+                },
+              ],
+            },
+          ]),
+    )
+    for (const model of [chain[0], chain[2]] as LlmModel[]) {
+      expect((await collect(model)).at(-1)).toMatchObject({ type: 'finish', truncated: true })
+    }
+  })
+
   it('Gemini e Groq: o raciocínio devolvido sai no finish, depois do texto', async () => {
     const thought = { content: { role: 'model', parts: [{ text: 'Penso.', thought: true }] } }
     const { chain } = chainWith((url) =>
@@ -288,6 +315,27 @@ describe('retryAfterMs', () => {
 })
 
 describe('toLlmError', () => {
+  it('429 do Groq: diz qual limite estourou, sem o id da organização', async () => {
+    const body = {
+      error: {
+        message:
+          'Rate limit reached for model `x` in organization `org_abc` on tokens per day (TPD): Limit 200000.',
+      },
+    }
+    const { chain } = chainWith(
+      () =>
+        new Response(JSON.stringify(body), {
+          status: 429,
+          headers: { 'content-type': 'application/json', 'retry-after': '900' },
+        }),
+    )
+    const failure = await collect(chain[2] as LlmModel).catch((error: unknown) => error)
+    expect(failure).toMatchObject({
+      message: 'provider rate limited (tokens per day)',
+      retryAfterMs: 900_000,
+    })
+  })
+
   it('cancelamento passa intacto; erro de rede vira unavailable', () => {
     const controller = new AbortController()
     const reason = new Error('saiu')

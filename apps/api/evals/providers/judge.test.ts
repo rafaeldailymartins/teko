@@ -1,5 +1,17 @@
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { createJudge, JUDGE_INTERVAL_MS, type JudgeDeps, toMessages } from './judge.ts'
+import { tempDir } from '../../test/setup/temp-dir.ts'
+import {
+  createJudge,
+  GEMINI_JUDGE_MODEL,
+  GROQ_JUDGE_MODEL,
+  type JudgeDeps,
+  recordJudgement,
+  toMessages,
+} from './judge.ts'
+
+const INTERVAL_MS = 20_000
 
 const ok = () =>
   Response.json({
@@ -12,24 +24,31 @@ const limited = (retryAfter: string) =>
     headers: { 'retry-after': retryAfter, 'x-ratelimit-reset-requests': '14m24s' },
   })
 
-function harness(replies: Response[], apiKey: string | undefined = 'teste') {
+function harness(
+  replies: Response[],
+  apiKey: string | undefined = 'teste',
+  model: JudgeDeps['model'] = GROQ_JUDGE_MODEL,
+) {
+  const urls: string[] = []
   const slept: number[] = []
   let calls = 0
   let time = 0
   const deps: JudgeDeps = {
+    model,
     apiKey,
-    intervalMs: JUDGE_INTERVAL_MS,
+    intervalMs: INTERVAL_MS,
     now: () => time,
     sleep: async (ms) => {
       slept.push(ms)
       time += ms
     },
-    fetch: (async () => {
+    fetch: (async (url: unknown) => {
+      urls.push(String(url))
       calls += 1
       return replies.shift() ?? ok()
     }) as typeof fetch,
   }
-  return { judge: createJudge(deps), slept, calls: () => calls }
+  return { judge: createJudge(deps), slept, urls, calls: () => calls }
 }
 
 describe('toMessages', () => {
@@ -49,7 +68,7 @@ describe('createJudge', () => {
       tokenUsage: { prompt: 3, completion: 2, total: 5 },
     })
     await judge('b', 0)
-    expect(slept).toEqual([JUDGE_INTERVAL_MS])
+    expect(slept).toEqual([INTERVAL_MS])
   })
 
   it('no 429 espera o retry-after, nunca a reposição da cota diária', async () => {
@@ -77,5 +96,26 @@ describe('createJudge', () => {
     const { judge, calls } = harness([], '')
     await expect(judge('a', 0)).rejects.toThrow(/GROQ_API_KEY/)
     expect(calls()).toBe(0)
+  })
+
+  it('o Gemini julga pelo mesmo protocolo, no host dele', async () => {
+    const { judge, urls } = harness([], 'teste', GEMINI_JUDGE_MODEL)
+    await judge('a', 0)
+    expect(urls[0]).toMatch(/^https:\/\/generativelanguage\.googleapis\.com\/.*chat\/completions$/)
+  })
+})
+
+describe('recordJudgement', () => {
+  it('guarda uma linha por chamada, com o caso, a etapa e o texto ou o erro', () => {
+    const file = join(tempDir('teko-juiz-'), 'reports', 'juiz.jsonl')
+    const call = { model: GROQ_JUDGE_MODEL, prompt: 'p' } as const
+    const context = { prompt: { label: 'nli' }, vars: { golden: { id: 'caso' } } }
+    recordJudgement({ ...call, context }, { output: 'Yes.' }, file)
+    recordJudgement({ ...call, context: undefined }, { error: 'caiu' }, file)
+    const lines = readFileSync(file, 'utf8').trimEnd().split('\n')
+    expect(lines.map((line) => JSON.parse(line))).toEqual([
+      { case: 'caso', step: 'nli', model: GROQ_JUDGE_MODEL, prompt: 'p', output: 'Yes.' },
+      { case: null, step: null, model: GROQ_JUDGE_MODEL, prompt: 'p', error: 'caiu' },
+    ])
   })
 })

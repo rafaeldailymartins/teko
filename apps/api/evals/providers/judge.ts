@@ -1,19 +1,39 @@
+import { appendFileSync, mkdirSync } from 'node:fs'
+import { dirname } from 'node:path'
 import { setTimeout as sleep } from 'node:timers/promises'
+import { fileURLToPath } from 'node:url'
 import { z } from 'zod'
 
 /**
- * O Groq como juiz das evals de geração e como atacante e juiz do red team gerado.
+ * O juiz das evals de geração (o Groq para o Gemini, o Gemini para o Groq) e o atacante e juiz do red
+ * team gerado (o Groq). Os dois falam o mesmo protocolo, o `chat/completions` da OpenAI.
  *
- * Substitui o provider `groq:` do promptfoo, que depois de um 429 espera o
- * `x-ratelimit-reset-requests`. No Groq esse header é o da cota diária: um limite por minuto, que
+ * Substitui os providers do promptfoo por dois motivos. O `groq:`, depois de um 429, espera o
+ * `x-ratelimit-reset-requests`; no Groq esse header é o da cota diária: um limite por minuto, que
  * passa em segundos, parava a medição por horas. Aqui a espera é a do `retry-after`, as chamadas são
  * espaçadas, e uma espera longa (cota do dia esgotada) vira erro na hora. Erro do juiz reprova o gate.
+ * E nenhum deles guarda o que o juiz escreveu: aqui cada julgamento vai para `reports/juiz.jsonl`,
+ * porque uma nota sem o texto não dá para conferir.
  */
 export const GROQ_JUDGE_MODEL = 'openai/gpt-oss-120b'
 
-const URL = 'https://api.groq.com/openai/v1/chat/completions'
-/** 8 mil tokens por minuto, com 2 a 3 mil por julgamento. */
-export const JUDGE_INTERVAL_MS = 20_000
+export const GEMINI_JUDGE_MODEL = 'gemini-3.5-flash-lite'
+
+const JUDGES = {
+  [GROQ_JUDGE_MODEL]: {
+    url: 'https://api.groq.com/openai/v1/chat/completions',
+    keyName: 'GROQ_API_KEY',
+    // 8 mil tokens por minuto, com 2 a 3 mil por julgamento.
+    intervalMs: 20_000,
+  },
+  [GEMINI_JUDGE_MODEL]: {
+    url: 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions',
+    keyName: 'GEMINI_API_KEY',
+    // 15 pedidos por minuto.
+    intervalMs: 4500,
+  },
+} as const
+export type JudgeModel = keyof typeof JUDGES
 const MAX_ATTEMPTS = 5
 const DEFAULT_RETRY_MS = 60_000
 /** Acima disso a espera não é a do limite por minuto. */
@@ -52,6 +72,7 @@ export function retryDelay(headers: Headers): number {
 }
 
 export interface JudgeDeps {
+  readonly model: JudgeModel
   readonly apiKey: string | undefined
   /** Espaço entre chamadas; 0 desliga o ritmo (`EVAL_INTERVAL_MS`, só com LLM fake). */
   readonly intervalMs: number
@@ -73,6 +94,7 @@ interface Judgement {
 export function createJudge(
   deps: JudgeDeps,
 ): (prompt: string, temperature: number) => Promise<Judgement> {
+  const { url, keyName } = JUDGES[deps.model]
   let nextAt = 0
 
   async function request(prompt: string, temperature: number): Promise<Response> {
@@ -81,14 +103,14 @@ export function createJudge(
     if (wait > 0) {
       await deps.sleep(wait)
     }
-    return deps.fetch(URL, {
+    return deps.fetch(url, {
       method: 'POST',
       headers: {
         'content-type': 'application/json',
         authorization: `Bearer ${deps.apiKey ?? ''}`,
       },
       body: JSON.stringify({
-        model: GROQ_JUDGE_MODEL,
+        model: deps.model,
         messages: toMessages(prompt),
         temperature,
         reasoning_effort: 'low',
@@ -99,7 +121,7 @@ export function createJudge(
 
   return async (prompt, temperature) => {
     if (!deps.apiKey) {
-      throw new Error('juiz: falta GROQ_API_KEY')
+      throw new Error(`juiz: falta ${keyName}`)
     }
     for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt += 1) {
       const response = await request(prompt, temperature)
@@ -124,51 +146,101 @@ export function createJudge(
       }
       if (response.status !== 429 && response.status < 500) {
         throw new Error(
-          `juiz: o Groq respondeu ${String(response.status)}: ${(await response.text()).slice(0, 300)}`,
+          `juiz: ${deps.model} respondeu ${String(response.status)}: ${(await response.text()).slice(0, 300)}`,
         )
       }
       const delay = retryDelay(response.headers)
       if (delay > MAX_RETRY_MS) {
-        throw new Error(`juiz: cota diária do Groq esgotada (espera de ${String(delay / 1000)} s)`)
+        throw new Error(
+          `juiz: cota diária de ${deps.model} esgotada (espera de ${String(delay / 1000)} s)`,
+        )
       }
       if (attempt < MAX_ATTEMPTS) {
         await deps.sleep(delay)
       }
     }
-    throw new Error(`juiz: o Groq não respondeu em ${String(MAX_ATTEMPTS)} tentativas`)
+    throw new Error(`juiz: ${deps.model} não respondeu em ${String(MAX_ATTEMPTS)} tentativas`)
   }
 }
 
-/** O promptfoo cria um provider por asserção: o ritmo precisa ser um só no processo. */
-let shared: ReturnType<typeof createJudge> | undefined
+/** O promptfoo cria um provider por asserção: o ritmo precisa ser um só por modelo no processo. */
+const shared = new Map<JudgeModel, ReturnType<typeof createJudge>>()
 
-function sharedJudge(): ReturnType<typeof createJudge> {
-  shared ??= createJudge({
-    apiKey: process.env['GROQ_API_KEY'],
-    intervalMs: Number(process.env['EVAL_INTERVAL_MS'] ?? JUDGE_INTERVAL_MS),
+function sharedJudge(model: JudgeModel): ReturnType<typeof createJudge> {
+  const known = shared.get(model)
+  if (known !== undefined) {
+    return known
+  }
+  const { keyName, intervalMs } = JUDGES[model]
+  const judge = createJudge({
+    model,
+    apiKey: process.env[keyName],
+    intervalMs: Number(process.env['EVAL_INTERVAL_MS'] ?? intervalMs),
     fetch,
     sleep,
     now: Date.now,
   })
-  return shared
+  shared.set(model, judge)
+  return judge
 }
 
-export default class GroqJudgeProvider {
+const JUDGE_LOG = fileURLToPath(new URL('../../reports/juiz.jsonl', import.meta.url))
+
+/** O que o promptfoo diz da chamada: a etapa do julgamento e as variáveis do caso. */
+const callSchema = z.object({
+  prompt: z.object({ label: z.string().optional() }).optional(),
+  vars: z.object({ golden: z.object({ id: z.string() }).optional() }).optional(),
+})
+
+interface JudgeCall {
+  readonly model: JudgeModel
+  readonly prompt: string
+  readonly context: unknown
+}
+
+/** Uma linha por chamada: caso, etapa, o que o juiz leu e o que respondeu. */
+export function recordJudgement(
+  call: JudgeCall,
+  result: { readonly output: string } | { readonly error: string },
+  file: string = JUDGE_LOG,
+): void {
+  const context = callSchema.safeParse(call.context)
+  const line = {
+    case: context.data?.vars?.golden?.id ?? null,
+    step: context.data?.prompt?.label ?? null,
+    model: call.model,
+    prompt: call.prompt,
+    ...('error' in result ? { error: result.error } : { output: result.output }),
+  }
+  mkdirSync(dirname(file), { recursive: true })
+  appendFileSync(file, `${JSON.stringify(line)}\n`)
+}
+
+export default class JudgeProvider {
+  readonly #model: JudgeModel
   readonly #temperature: number
 
-  constructor(options?: { readonly config?: { readonly temperature?: number } }) {
+  constructor(options?: {
+    readonly config?: { readonly model?: JudgeModel; readonly temperature?: number }
+  }) {
+    this.#model = options?.config?.model ?? GROQ_JUDGE_MODEL
     this.#temperature = options?.config?.temperature ?? 0
   }
 
   id(): string {
-    return `teko-juiz:${GROQ_JUDGE_MODEL}`
+    return `teko-juiz:${this.#model}`
   }
 
-  async callApi(prompt: string) {
+  async callApi(prompt: string, context?: unknown) {
+    const call: JudgeCall = { model: this.#model, prompt, context }
     try {
-      return await sharedJudge()(prompt, this.#temperature)
+      const judgement = await sharedJudge(this.#model)(prompt, this.#temperature)
+      recordJudgement(call, judgement)
+      return judgement
     } catch (error) {
-      return { error: error instanceof Error ? error.message : String(error) }
+      const failure = { error: error instanceof Error ? error.message : String(error) }
+      recordJudgement(call, failure)
+      return failure
     }
   }
 }

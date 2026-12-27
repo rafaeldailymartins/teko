@@ -104,6 +104,12 @@ export function quotaHint(responseBody: string | undefined): QuotaHint {
   }
 }
 
+/**
+ * O limite que o 429 do Groq diz ter estourado (`tokens per day`, `requests per minute`…). Só esse
+ * pedaço sai do corpo: ele também traz o id da organização.
+ */
+const LIMIT_NAME = /\b(?:requests|tokens) per (?:minute|day)\b/
+
 /** Converte a falha do SDK no erro da porta; o cancelamento passa intacto. */
 export function toLlmError(error: unknown, signal: AbortSignal, nowMs: number): unknown {
   if (signal.aborted) {
@@ -113,7 +119,10 @@ export function toLlmError(error: unknown, signal: AbortSignal, nowMs: number): 
     const status = error.statusCode
     if (status === 429) {
       const hint = quotaHint(error.responseBody)
-      return new LlmError(LlmErrorKind.RateLimited, 'provider rate limited', {
+      const limit = LIMIT_NAME.exec(error.responseBody ?? '')?.[0]
+      const message =
+        limit === undefined ? 'provider rate limited' : `provider rate limited (${limit})`
+      return new LlmError(LlmErrorKind.RateLimited, message, {
         retryAfterMs:
           retryAfterMs(error.responseHeaders?.['retry-after'], nowMs) ?? hint.retryAfterMs,
         dailyQuota: hint.dailyQuota,
@@ -213,7 +222,12 @@ async function* streamEvents(
         'gen_ai.usage.input_tokens': usage.inputTokens,
         'gen_ai.usage.output_tokens': usage.outputTokens,
       })
-      yield { type: 'finish', usage, ...(reasoning === '' ? {} : { reasoning }) }
+      yield {
+        type: 'finish',
+        usage,
+        ...(reasoning === '' ? {} : { reasoning }),
+        ...(part.finishReason === 'length' ? { truncated: true } : {}),
+      }
     }
   }
 }

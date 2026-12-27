@@ -709,13 +709,19 @@
     status: answered
     reference_date: "2026-02-01"
     provisions: ["go:cte:art:52"]
+    # O caput só nomeia; quem é o substituto está nos incisos (campo conferido no CTE oficial em 2026-12-27).
+    citation_alternatives:
+      - go:cte:art:52:inc:I
+      - go:cte:art:52:inc:II:ali:a
+      - go:cte:art:52:inc:II:ali:b:item:1
+      - go:cte:art:52:inc:II:ali:b:item:2
     doc_version: CTE atualizado até a Lei nº 24.391, de 29.06.26
     validity: { from: "2025-11-19", to: null }
     facts: ["Ficam nomeados substitutos tributários nas operações com energia elétrica"]
   pair: cte-art52
   tags: [rcte-cte, cte, vigencia]
   source_url: https://appasp.economia.go.gov.br/Legislacao/arquivos/Cte/CTE.htm
-  source_quote: "Art. 52. Ficam nomeados substitutos tributários nas operações com energia elétrica, desde a produção ou a importação até o consumo:"
+  source_quote: "Art. 52. Ficam nomeados substitutos tributários nas operações com energia elétrica, desde a produção ou a importação até o consumo: I - no ambiente de contratação regulada, a empresa distribuidora de energia elétrica relativamente à obrigação de pagar o imposto devido nas operações anteriores e subsequentes; e II - no ambiente de contratação livre:"
   curated_by: claude-opus-5.5 (curadoria assistida; revisado pelo mantenedor)
   reviewed_at: "2026-11-11"
 

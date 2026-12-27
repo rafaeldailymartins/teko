@@ -44,6 +44,8 @@ export interface FailedAttempt {
   readonly provider: LlmModel['provider']
   readonly model: string
   readonly error: LlmErrorKind
+  /** A falha inteira: prazo do provedor e limite estourado (relatório das evals). */
+  readonly cause: LlmError
   readonly startedAtMs: number
   readonly endedAtMs: number
 }
@@ -136,6 +138,7 @@ export function createProviderRouter(deps: {
             provider: model.provider,
             model: model.model,
             error: error.kind,
+            cause: error,
             startedAtMs: attemptStartedAtMs,
             endedAtMs: now(),
           })

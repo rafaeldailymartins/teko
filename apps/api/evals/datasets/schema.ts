@@ -53,6 +53,11 @@ export const goldenCaseSchema = z
       refusal_reason: z.literal('out_of_coverage').optional(),
       /** Dispositivos que precisam aparecer no top-10 (recall@10 e MRR). */
       provisions: z.array(stableKeySchema).default([]),
+      /**
+       * Dispositivos que também valem como citação correta, quando a resposta está neles e não só no
+       * de `provisions` (os incisos que completam um caput). Não contam no recall nem no MRR.
+       */
+      citation_alternatives: z.array(stableKeySchema).optional(),
       /** Rótulo da versão de documento que a citação deve trazer. */
       doc_version: z.string().min(1).optional(),
       /** Vigência da redação esperada (a do primeiro dispositivo de `provisions`). */

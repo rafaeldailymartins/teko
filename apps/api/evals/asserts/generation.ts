@@ -34,7 +34,7 @@ const sameInterval = (a: ValidityInterval, b: ValidityInterval): boolean =>
   a.from === b.from && a.to === b.to
 
 /**
- * Citação correta (DoD da F8): a resposta cita um dispositivo esperado, na versão do documento e
+ * Citação correta (DoD da F8): a resposta cita um dispositivo esperado (ou uma alternativa do caso), na versão do documento e
  * com o intervalo de vigência esperados, e nada do que cita está fora de vigor na data.
  */
 export const checkCitation: Check = (golden, output) => {
@@ -44,7 +44,8 @@ export const checkCitation: Check = (golden, output) => {
   }
   const { provisions, doc_version: version, validity } = golden.expected
   const date = output.referenceDate
-  const expected = citations.filter((citation) => provisions.includes(citation.stableKey))
+  const accepted = [...provisions, ...(golden.expected.citation_alternatives ?? [])]
+  const expected = citations.filter((citation) => accepted.includes(citation.stableKey))
   if (expected.length === 0) {
     return {
       ok: false,
