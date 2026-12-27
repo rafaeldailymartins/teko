@@ -5,7 +5,8 @@
  *   stream: o começo do texto fica retido enquanto ainda puder ser ela;
  * - cada afirmação cita uma fonte com `[S1]`; o validador separa as citações válidas (fontes que
  *   existem no prompt) das inexistentes, que saem do texto; sem nenhuma válida, a resposta é
- *   recusada como `citation_invalid`;
+ *   recusada como `citation_invalid`; as variações que os modelos usam (`[S1, S2]`, `【S1】`) viram
+ *   `[S1]` antes da conferência;
  * - a saída final não leva HTML cru nem imagens (o markdown é renderizado no navegador);
  * - o canário do system prompt nunca pode aparecer na saída: se aparecer, a resposta é bloqueada.
  *
@@ -15,6 +16,12 @@ export const INSUFFICIENT_SENTINEL = 'INSUFICIENTE'
 
 const CITATION_MARKER = /\[(S[1-9]\d{0,2})\]/g
 const LINKABLE_CITATION = /(?<!!)\[(S[1-9]\d{0,2})\]/g
+/**
+ * Citação agrupada (`[S1, S2]`) ou com os colchetes do formato nativo do `gpt-oss` (`【S1】`,
+ * `【S1†L3-L5】`). Depois de `!`, fica como está: não pode virar imagem.
+ */
+const CITATION_VARIANT =
+  /(?<!!)(?:\[(S[1-9]\d{0,2}(?:[,;] ?S[1-9]\d{0,2})+)\]|【(S[1-9]\d{0,2}(?:[,;] ?S[1-9]\d{0,2})*)(?:†[^【】\n]{0,40})?】)/g
 
 export function isInsufficient(text: string): boolean {
   return text.trim().replace(/[.!]$/, '').toUpperCase() === INSUFFICIENT_SENTINEL
@@ -47,6 +54,18 @@ export function createSentinelGate(): SentinelGate {
   }
 }
 
+/** Cada variação de citação vira um marcador `[S1]` por fonte. */
+export function normalizeCitations(text: string): string {
+  return text.replaceAll(
+    CITATION_VARIANT,
+    (_variant, grouped: string | undefined, native: string | undefined) =>
+      ((grouped ?? native) as string)
+        .split(/[,;] ?/)
+        .map((id) => `[${id}]`)
+        .join(''),
+  )
+}
+
 /** Ids citados, na ordem da primeira citação, sem repetição. */
 export function citedIds(text: string): string[] {
   return [...new Set([...text.matchAll(CITATION_MARKER)].map((match) => match[1] as string))]
@@ -57,11 +76,12 @@ export interface CitationCheck {
   readonly valid: readonly string[]
   /** Citadas, mas inexistentes no prompt (removidas do texto). */
   readonly unknown: readonly string[]
-  /** Texto sem os marcadores inexistentes. */
+  /** Texto com as citações normalizadas e sem os marcadores inexistentes. */
   readonly text: string
 }
 
-export function checkCitations(text: string, available: readonly string[]): CitationCheck {
+export function checkCitations(raw: string, available: readonly string[]): CitationCheck {
+  const text = normalizeCitations(raw)
   const known = new Set(available)
   const cited = citedIds(text)
   const unknown = cited.filter((id) => !known.has(id))
@@ -102,5 +122,5 @@ export function sanitizeAnswerMarkdown(text: string): string {
  * novo depois dos links, porque um link pode completar uma imagem (`![[S1]` → `![[S1](cite:S1)`).
  */
 export function renderAnswerMarkdown(text: string): string {
-  return sanitizeAnswerMarkdown(toCitationLinks(sanitizeAnswerMarkdown(text)))
+  return sanitizeAnswerMarkdown(toCitationLinks(normalizeCitations(sanitizeAnswerMarkdown(text))))
 }

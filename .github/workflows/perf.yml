@@ -115,6 +115,9 @@ jobs:
 
       - name: Logs da stack
         if: failure()
+        env:
+          # O compose exige a variável até para ler logs; o valor não é usado.
+          BETTER_AUTH_SECRET: logs
         run: docker compose -f infra/ci/compose.yaml logs --no-color --tail 200
 
       - name: Guardar o resultado

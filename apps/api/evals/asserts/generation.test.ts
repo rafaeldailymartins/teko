@@ -35,6 +35,7 @@ function answered(overrides: Overrides = {}): AnswerOutput {
     refusal: null,
     model: 'm',
     referenceDate: '2025-06-01',
+    refusedText: null,
     evidence: [],
     answer: {
       markdown,
@@ -67,7 +68,14 @@ function refused(
   reason: 'model_insufficient' | 'out_of_coverage',
   model: string | null,
 ): AnswerOutput {
-  return { answer: null, refusal: { reason }, model, referenceDate: null, evidence: [] }
+  return {
+    answer: null,
+    refusal: { reason },
+    model,
+    referenceDate: null,
+    refusedText: null,
+    evidence: [],
+  }
 }
 
 describe('checkCitation', () => {

@@ -41,6 +41,11 @@ describe('createStreamSanitizer', () => {
     )
   })
 
+  it('citação agrupada ou nativa do gpt-oss partida entre pedaços sai como link', () => {
+    const { out } = run(['Vale 【S', '1', '】 e [S2', ', S', '3] para o caso.'])
+    expect(out).toBe('Vale [S1](cite:S1) e [S2](cite:S2)[S3](cite:S3) para o caso.')
+  })
+
   it('uma imagem partida entre pedaços some', () => {
     expect(run(['a ![x', '](https://evil', '.example/x.png) b']).out).toBe('a  b')
   })
@@ -80,9 +85,28 @@ describe('createStreamSanitizer', () => {
   })
 
   test.prop([
-    fc.array(fc.constantFrom('a ', '<b>', '<', '>', '[S1]', '[', ']', '(', ')', '!', 'x'), {
-      maxLength: 40,
-    }),
+    fc.array(
+      fc.constantFrom(
+        ...[
+          'a ',
+          '<b>',
+          '<',
+          '>',
+          '[S1]',
+          '[S1, S2]',
+          '【S1】',
+          '[',
+          ']',
+          '【',
+          '】',
+          '(',
+          ')',
+          '!',
+          'x',
+        ],
+      ),
+      { maxLength: 40 },
+    ),
     fc.integer({ min: 1, max: 7 }),
   ])('qualquer partição sai igual ao saneamento do texto inteiro, sem tags', (pieces, size) => {
     const text = pieces.join('')

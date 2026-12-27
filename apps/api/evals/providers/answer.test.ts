@@ -59,6 +59,17 @@ describe('createAsk', () => {
     expect(slept).toEqual([intervalFor(model)])
   })
 
+  it('guarda o texto do modelo quando a resposta é recusada', async () => {
+    const chunks = [
+      { type: 'text-delta', id: 't', delta: 'Vale ' },
+      { type: 'text-delta', id: 't', delta: '(S1).' },
+    ]
+    const refusal = { reason: 'citation_invalid' }
+    const { ask } = harness([Response.json({ ...REFUSED, chunks, refusal })])
+    await expect(ask(INPUT)).resolves.toMatchObject({ refusedText: 'Vale (S1).' })
+    await expect(ask(INPUT)).resolves.toMatchObject({ refusedText: null })
+  })
+
   it('repete quando a cadeia está fora do ar e falha depois do limite', async () => {
     const down = () => new Response('', { status: 503 })
     const recovered = harness([down()])
@@ -77,7 +88,7 @@ describe('createAsk', () => {
 
 describe('judgeView', () => {
   it('sem resposta, o juiz recebe texto que não sustenta nada', () => {
-    const view = judgeView({ ...REFUSED, refusal: null, referenceDate: null })
+    const view = judgeView({ ...REFUSED, refusal: null, referenceDate: null, refusedText: null })
     expect(view).toEqual({ answer: '(sem resposta)', context: '(nenhuma fonte citada)' })
   })
 })
