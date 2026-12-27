@@ -95,6 +95,11 @@ Ficou de fora, por ambiguidade, em vez de virar um intervalo adivinhado (contage
 | Versão que começaria antes do próprio dispositivo pai                        | 16   | 46  |
 | Versões que se sobrepõem, intervalo vazio ou dispositivo sem versão restante | 15   | 40  |
 
+Correção de 2026-12-27: 24 redações (7 do CTE, com os incisos do art. 52, e 17 do RCTE) abriam na
+data do artigo, e não na do ato que as acrescentou ou lhes deu a redação. O início e o ato delas
+passaram a ser os da nota oficial, conferidos com o parser da F3; os textos não mudaram, e por isso
+os embeddings continuam válidos. Um teste do parser compara os inícios e impede a volta do erro.
+
 Peculiaridades das fontes, mantidas como publicadas:
 
 - **RCTE art. 76, §§ 2º a 4º:** as redações anteriores terminam em 30.09.08 e as novas (Dec.

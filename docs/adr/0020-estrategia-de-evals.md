@@ -39,7 +39,9 @@ busca, prompt, validação de citação), sem tocar nos ambientes reais.
 2. **Primeiro o que se confere sem juiz.** Citação (dispositivo, versão e intervalo do golden), formato,
    data ecoada, disclaimer, recusa e sentinela são asserções em código. O juiz fica para a
    faithfulness e a rubrica dos fatos, em até 10 casos por modelo.
-3. **Juiz diferente do gerador:** o Groq julga os Gemini; o Gemini Lite julga o Groq.
+3. **Juiz diferente do gerador:** o Groq julga os Gemini; o Gemini Lite julga o Groq. O Groq vai por um
+   provider próprio (`evals/providers/judge.ts`), porque o do promptfoo espera a cota diária depois de um
+   429.
 4. **Faithfulness contra as fontes citadas.** Mais estrito que usar o prompt inteiro, e cabe na cota por
    minuto do juiz.
 5. **Tamanho pela cota:** 15 casos no PR que muda prompt ou adapter de LLM; por semana, o Lite no

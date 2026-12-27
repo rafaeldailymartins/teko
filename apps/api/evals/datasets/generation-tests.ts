@@ -1,4 +1,5 @@
 import { fileURLToPath } from 'node:url'
+import { GROQ_JUDGE_MODEL } from '../providers/judge.ts'
 import { GoldenSplit, goldenPath, loadGolden } from './load-golden.ts'
 import type { GoldenCase } from './schema.ts'
 
@@ -21,13 +22,14 @@ const JUDGED_CASES: Readonly<Record<EvalProfile, number>> = { pr: 5, amostra: 10
 /** Casos com resposta nos perfis menores; os outros 3 são de `sem-resposta.yaml`. */
 const SAMPLE_ANSWERED = 12
 
-const GROQ_MODEL = 'openai/gpt-oss-120b'
-
-/** O juiz nunca é o gerador: Groq julga o Gemini e o Gemini julga o Groq. */
+/**
+ * O juiz nunca é o gerador: Groq julga o Gemini e o Gemini julga o Groq. O Groq vai pelo provider
+ * próprio, porque o do promptfoo espera a cota diária depois de um 429 (`providers/judge.ts`).
+ */
 export function judgeFor(model: string | undefined) {
-  return model === GROQ_MODEL
+  return model === GROQ_JUDGE_MODEL
     ? { id: 'google:gemini-3.5-flash-lite', config: { temperature: 0 } }
-    : { id: `groq:${GROQ_MODEL}`, config: { temperature: 0, reasoning_effort: 'low' } }
+    : { id: 'file://../providers/judge.ts', config: { temperature: 0 } }
 }
 
 /** `count` itens espalhados pela lista (ela vem agrupada por família), sempre os mesmos. */

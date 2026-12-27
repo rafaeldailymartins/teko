@@ -5,6 +5,7 @@ import {
   citedIds,
   createSentinelGate,
   isInsufficient,
+  normalizeCitations,
   renderAnswerMarkdown,
   sanitizeAnswerMarkdown,
   toCitationLinks,
@@ -68,6 +69,34 @@ describe('citações', () => {
       unknown: ['S99'],
       text: 'Vale 19% [S1] e . Ver [S2].',
     })
+  })
+
+  it('aceita citação agrupada e com os colchetes nativos do gpt-oss', () => {
+    expect(normalizeCitations('a [S9, S11,S12] b [S1; S2]')).toBe('a [S9][S11][S12] b [S1][S2]')
+    expect(normalizeCitations('a 【S1】 b 【S2†L3-L5】 c 【S3, S4】')).toBe(
+      'a [S1] b [S2] c [S3][S4]',
+    )
+    expect(normalizeCitations('[S10, S1] 【S12】 【S1,S10】')).toBe('[S10][S1] [S12] [S1][S10]')
+    expect(checkCitations('Vale 【S1】 e [S2, S99].', ['S1', 'S2'])).toEqual({
+      valid: ['S1', 'S2'],
+      unknown: ['S99'],
+      text: 'Vale [S1] e [S2].',
+    })
+    expect(renderAnswerMarkdown('Vale [S1, S2].')).toBe('Vale [S1](cite:S1)[S2](cite:S2).')
+  })
+
+  it('não mexe no que não é citação, nem monta imagem', () => {
+    for (const text of [
+      '[S1]',
+      '[S1, art. 2]',
+      '[S0, S1]',
+      '【nota】',
+      '![S1, S2]',
+      '!【S1】',
+      '【S1',
+    ]) {
+      expect(normalizeCitations(text)).toBe(text)
+    }
   })
 
   it('sem nenhuma válida, a lista de válidas vem vazia', () => {

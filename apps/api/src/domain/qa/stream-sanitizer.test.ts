@@ -21,6 +21,8 @@ describe('pendingMarkupStart', () => {
     expect(pendingMarkupStart('ver [S')).toBe(4)
     expect(pendingMarkupStart('ver [S1]')).toBe(4)
     expect(pendingMarkupStart('ver [S1] e')).toBe(10)
+    expect(pendingMarkupStart('ver 【S1†L3')).toBe(4)
+    expect(pendingMarkupStart('ver 【S1】 e')).toBe(10)
     expect(pendingMarkupStart('![x](http')).toBe(0)
     expect(pendingMarkupStart('fim!')).toBe(3)
     expect(pendingMarkupStart('ok! sim')).toBe(7)
@@ -39,6 +41,11 @@ describe('createStreamSanitizer', () => {
     expect(run(['Veja <scr', 'ipt>alert(1)</sc', 'ript> fim [S', '1].']).out).toBe(
       'Veja alert(1) fim [S1](cite:S1).',
     )
+  })
+
+  it('citação agrupada ou nativa do gpt-oss partida entre pedaços sai como link', () => {
+    const { out } = run(['Vale 【S', '1', '】 e [S2', ', S', '3] para o caso.'])
+    expect(out).toBe('Vale [S1](cite:S1) e [S2](cite:S2)[S3](cite:S3) para o caso.')
   })
 
   it('uma imagem partida entre pedaços some', () => {
@@ -80,9 +87,28 @@ describe('createStreamSanitizer', () => {
   })
 
   test.prop([
-    fc.array(fc.constantFrom('a ', '<b>', '<', '>', '[S1]', '[', ']', '(', ')', '!', 'x'), {
-      maxLength: 40,
-    }),
+    fc.array(
+      fc.constantFrom(
+        ...[
+          'a ',
+          '<b>',
+          '<',
+          '>',
+          '[S1]',
+          '[S1, S2]',
+          '【S1】',
+          '[',
+          ']',
+          '【',
+          '】',
+          '(',
+          ')',
+          '!',
+          'x',
+        ],
+      ),
+      { maxLength: 40 },
+    ),
     fc.integer({ min: 1, max: 7 }),
   ])('qualquer partição sai igual ao saneamento do texto inteiro, sem tags', (pieces, size) => {
     const text = pieces.join('')

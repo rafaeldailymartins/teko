@@ -63,3 +63,6 @@ Thumbs.db
 
 # Snippets do Caddy da stack de CI (gerados por scripts/caddy-static-site.ts)
 /infra/ci/.static-site.caddy
+
+# Ataques gerados pelo red team (apps/api/evals/red-team)
+apps/api/evals/red-team/ataques.gerados.yaml

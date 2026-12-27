@@ -25,6 +25,8 @@ export const answerOutputSchema = z.object({
   model: z.string().nullable(),
   /** `data-reference-date` do stream, ou `null` quando a pergunta é ambígua. */
   referenceDate: z.string().nullable(),
+  /** Texto que o modelo escreveu quando a resposta foi recusada: mostra a causa no relatório. */
+  refusedText: z.string().nullable(),
   evidence: z.array(
     z.object({
       id: z.string(),
@@ -40,7 +42,7 @@ export const answerOutputSchema = z.object({
 export type AnswerOutput = z.infer<typeof answerOutputSchema>
 
 const responseSchema = answerOutputSchema
-  .omit({ referenceDate: true })
+  .omit({ referenceDate: true, refusedText: true })
   .extend({ chunks: z.array(z.looseObject({ type: z.string() })) })
 
 /** Intervalo mínimo entre chamadas, pelo limite por minuto do plano gratuito de cada modelo. */
@@ -141,7 +143,15 @@ export function createAsk(deps: AskDeps): (input: AskInput) => Promise<AnswerOut
     }
     const reference = chunks.find((chunk) => chunk.type === 'data-reference-date')
     const data = z.object({ value: z.string() }).safeParse(reference?.['data'])
-    return { ...rest, referenceDate: data.success ? data.data.value : null }
+    const text = chunks
+      .filter((chunk) => chunk.type === 'text-delta')
+      .map((chunk) => String(chunk['delta']))
+      .join('')
+    return {
+      ...rest,
+      referenceDate: data.success ? data.data.value : null,
+      refusedText: rest.answer === null && text !== '' ? text : null,
+    }
   }
 
   return async (input) => {

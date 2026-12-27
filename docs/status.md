@@ -95,8 +95,9 @@ As quatro mudanças entraram em 2026-12-26 ([prova do DoD](evals/dod-f8-2026-12-
 [ADR 0020](adr/0020-estrategia-de-evals.md)). Carga, ZAP e vulnerabilidades estão medidos. A fase só
 fecha com:
 
-- **Geração e red team com o LLM real:** faltam `GEMINI_API_KEY_CI` e `GROQ_API_KEY_CI` no environment
-  `evals`. Sem elas o `evals.yml` termina verde e diz "NADA MEDIDO".
+- **Geração e red team com o LLM real:** a primeira medição de geração (2026-12-26) ficou sem nota nos
+  Gemini, por defeito do juiz já corrigido, e reprovou o `gpt-oss-120b` nas citações. Falta repeti-la e
+  rodar o red team.
 - **Revisão dos casos sem resposta** (`apps/api/evals/datasets/sem-resposta.yaml`) pelo mantenedor.
 - **Primeira rodada de usabilidade** (SUS), que não é item do DoD.
 

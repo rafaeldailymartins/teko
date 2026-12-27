@@ -2,7 +2,7 @@ import { renderAnswerMarkdown, sanitizeAnswerMarkdown } from './answer-output.ts
 
 /**
  * Saneamento incremental dos `text-delta` do stream. Um pedaço do modelo pode terminar no meio de
- * uma tag (`<scr`), de uma imagem (`![x](htt`) ou de um marcador de citação (`[S`): o trecho a
+ * uma tag (`<scr`), de uma imagem (`![x](htt`) ou de um marcador de citação (`[S`, `【S`): o trecho a
  * partir da marcação incompleta mais antiga fica retido até fechar (ou até `MAX_HOLD` caracteres,
  * quando sai como texto). O que sai passa pelo mesmo saneamento da resposta gravada e já leva as
  * citações como links `cite:`.
@@ -46,6 +46,9 @@ export function pendingMarkupStart(text: string): number {
     if (char === '[' && bracketOpen(text, index)) {
       return index
     }
+    if (char === '【' && !text.includes('】', index)) {
+      return index
+    }
     if (
       char === '!' &&
       (index === text.length - 1 || (text[index + 1] === '[' && bracketOpen(text, index + 1)))
@@ -58,7 +61,7 @@ export function pendingMarkupStart(text: string): number {
 
 /** Último caractere que pode abrir uma marcação antes de `end` (maior que zero), ou -1. */
 function previousMarker(text: string, end: number): number {
-  return Math.max(...['<', '[', '!'].map((char) => text.lastIndexOf(char, end - 1)))
+  return Math.max(...['<', '[', '【', '!'].map((char) => text.lastIndexOf(char, end - 1)))
 }
 
 /**

@@ -31,8 +31,8 @@ describe('spread', () => {
 describe('juiz', () => {
   it('nunca é o gerador', () => {
     expect(judgeFor('openai/gpt-oss-120b').id).toMatch(/^google:/)
-    expect(judgeFor('gemini-3.5-flash-lite').id).toMatch(/^groq:/)
-    expect(judgeFor(undefined).id).toMatch(/^groq:/)
+    expect(judgeFor('gemini-3.5-flash-lite').id).toMatch(/judge\.ts$/)
+    expect(judgeFor(undefined).id).toMatch(/judge\.ts$/)
   })
 })
 
