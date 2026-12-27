@@ -186,6 +186,7 @@ interface F2Provision {
   readonly versions: readonly {
     readonly displayLabel: string
     readonly validDuring: { from: string; to: string | null }
+    readonly text: string
   }[]
 }
 
@@ -832,6 +833,35 @@ describe('comparação com a fixture da F2 (recortes inteiros)', () => {
         }
       }
       expect(matched).toBeGreaterThanOrEqual(minMatched)
+    },
+  )
+
+  it.each(CASES)(
+    '$family: a fixture não abre uma redação antes do ato que a criou',
+    ({ family, path }) => {
+      const parsed = new Map(
+        goHtmlStateMachineParser(input(family, fixture(path))).provisions.map((entry) => [
+          entry.stableKey,
+          entry.versions,
+        ]),
+      )
+      const collapse = (text: string) => text.replaceAll(/\s+/g, ' ').trim()
+      const early = f2(family).flatMap((entry) =>
+        entry.versions
+          .filter((version) =>
+            parsed
+              .get(entry.stableKey)
+              ?.some(
+                (candidate) =>
+                  candidate.reviewStatus === 'auto' &&
+                  collapse(candidate.text) === collapse(version.text) &&
+                  candidate.validDuring.to === version.validDuring.to &&
+                  (candidate.validDuring.from ?? '') > version.validDuring.from,
+              ),
+          )
+          .map((version) => `${entry.stableKey} ${version.validDuring.from}`),
+      )
+      expect(early).toEqual([])
     },
   )
 })

@@ -2124,13 +2124,21 @@
         {
           "displayLabel": "RCTE, art. 52, § 3º",
           "validDuring": {
-            "from": "1998-01-01",
+            "from": "2009-10-28",
             "to": null
           },
           "validityBasis": "legal_effect",
           "retroactive": false,
           "text": "§ 3º Na hipótese prevista neste artigo, a inclusão da mercadoria no estoque físico do estabelecimento deve ser computada de acordo com a data da efetiva entrada da mercadoria ou da utilização do serviço.",
-          "documentVersions": ["rcte-2026-09-16"]
+          "documentVersions": ["rcte-2026-09-16"],
+          "amendment": {
+            "actLabel": "Decreto nº 7.013, de 23.10.09",
+            "actKind": "decreto",
+            "actDate": "2009-10-23",
+            "effectiveFrom": "2009-10-28",
+            "changeKind": "nova_redacao",
+            "rawNote": "CONFERIDA NOVA REDAÇÃO AO ART. 52 PELO ART. 1º DO DECRETO Nº 7.013, DE 23.10.09 - vigência: 28.10.09."
+          }
         }
       ]
     },
@@ -2144,13 +2152,21 @@
         {
           "displayLabel": "RCTE, art. 52, § 4º",
           "validDuring": {
-            "from": "1998-01-01",
+            "from": "2009-10-28",
             "to": null
           },
           "validityBasis": "legal_effect",
           "retroactive": false,
           "text": "§ 4º O disposto neste artigo aplica-se também à situação em que o documento fiscal tenha sido registrado sem a correspondente escrituração do crédito nele destacado.",
-          "documentVersions": ["rcte-2026-09-16"]
+          "documentVersions": ["rcte-2026-09-16"],
+          "amendment": {
+            "actLabel": "Decreto nº 7.013, de 23.10.09",
+            "actKind": "decreto",
+            "actDate": "2009-10-23",
+            "effectiveFrom": "2009-10-28",
+            "changeKind": "nova_redacao",
+            "rawNote": "CONFERIDA NOVA REDAÇÃO AO ART. 52 PELO ART. 1º DO DECRETO Nº 7.013, DE 23.10.09 - vigência: 28.10.09."
+          }
         }
       ]
     },
@@ -3071,13 +3087,21 @@
         {
           "displayLabel": "RCTE, art. 56, § 1º",
           "validDuring": {
-            "from": "1998-01-01",
+            "from": "1998-04-03",
             "to": null
           },
           "validityBasis": "legal_effect",
-          "retroactive": false,
+          "retroactive": true,
           "text": "§ 1º O limite estabelecido no parágrafo único do artigo anterior não se aplica quando a transferência de crédito for realizada:",
-          "documentVersions": ["rcte-2026-09-16"]
+          "documentVersions": ["rcte-2026-09-16"],
+          "amendment": {
+            "actLabel": "Decreto nº 4.893, de 14.05.98",
+            "actKind": "decreto",
+            "actDate": "1998-05-14",
+            "effectiveFrom": "1998-04-03",
+            "changeKind": "nova_redacao",
+            "rawNote": "CONFERIDA NOVA REDAÇÃO AO ART. 56 PELO ART. 2º DO DECRETO Nº 4.893, DE 14.05.98 - vigência: 03.04.98."
+          }
         }
       ]
     },
@@ -3091,13 +3115,21 @@
         {
           "displayLabel": "RCTE, art. 56, § 1º, inciso I",
           "validDuring": {
-            "from": "1998-01-01",
+            "from": "1998-04-03",
             "to": null
           },
           "validityBasis": "legal_effect",
-          "retroactive": false,
+          "retroactive": true,
           "text": "I - entre estabelecimento da mesma pessoa jurídica localizados neste Estado;",
-          "documentVersions": ["rcte-2026-09-16"]
+          "documentVersions": ["rcte-2026-09-16"],
+          "amendment": {
+            "actLabel": "Decreto nº 4.893, de 14.05.98",
+            "actKind": "decreto",
+            "actDate": "1998-05-14",
+            "effectiveFrom": "1998-04-03",
+            "changeKind": "nova_redacao",
+            "rawNote": "CONFERIDA NOVA REDAÇÃO AO ART. 56 PELO ART. 2º DO DECRETO Nº 4.893, DE 14.05.98 - vigência: 03.04.98."
+          }
         }
       ]
     },
@@ -3111,13 +3143,21 @@
         {
           "displayLabel": "RCTE, art. 56, § 1º, inciso II",
           "validDuring": {
-            "from": "1998-01-01",
+            "from": "1998-04-03",
             "to": null
           },
           "validityBasis": "legal_effect",
-          "retroactive": false,
+          "retroactive": true,
           "text": "II - por substituído:",
-          "documentVersions": ["rcte-2026-09-16"]
+          "documentVersions": ["rcte-2026-09-16"],
+          "amendment": {
+            "actLabel": "Decreto nº 4.893, de 14.05.98",
+            "actKind": "decreto",
+            "actDate": "1998-05-14",
+            "effectiveFrom": "1998-04-03",
+            "changeKind": "nova_redacao",
+            "rawNote": "CONFERIDA NOVA REDAÇÃO AO ART. 56 PELO ART. 2º DO DECRETO Nº 4.893, DE 14.05.98 - vigência: 03.04.98."
+          }
         }
       ]
     },
@@ -3170,13 +3210,21 @@
         {
           "displayLabel": "RCTE, art. 56, § 1º, inciso II, alínea \"b\"",
           "validDuring": {
-            "from": "1998-01-01",
+            "from": "1998-04-03",
             "to": null
           },
           "validityBasis": "legal_effect",
-          "retroactive": false,
+          "retroactive": true,
           "text": "b) pela operação ou prestação posterior, quando devem ser observados os procedimentos contidos no art. 49 do Anexo VIII deste regulamento.",
-          "documentVersions": ["rcte-2026-09-16"]
+          "documentVersions": ["rcte-2026-09-16"],
+          "amendment": {
+            "actLabel": "Decreto nº 4.893, de 14.05.98",
+            "actKind": "decreto",
+            "actDate": "1998-05-14",
+            "effectiveFrom": "1998-04-03",
+            "changeKind": "nova_redacao",
+            "rawNote": "CONFERIDA NOVA REDAÇÃO AO ART. 56 PELO ART. 2º DO DECRETO Nº 4.893, DE 14.05.98 - vigência: 03.04.98."
+          }
         }
       ]
     },
@@ -3257,13 +3305,21 @@
         {
           "displayLabel": "RCTE, art. 56, § 3º",
           "validDuring": {
-            "from": "1998-01-01",
+            "from": "1998-04-03",
             "to": null
           },
           "validityBasis": "legal_effect",
-          "retroactive": false,
+          "retroactive": true,
           "text": "§ 3º Saldo credor permanente é aquele que, relacionado com operação ou prestação sujeita à substituição tributária ou abrigada por benefício fiscal associado com o de manutenção do crédito, persista por período superior a 3 (três) meses.",
-          "documentVersions": ["rcte-2026-09-16"]
+          "documentVersions": ["rcte-2026-09-16"],
+          "amendment": {
+            "actLabel": "Decreto nº 4.893, de 14.05.98",
+            "actKind": "decreto",
+            "actDate": "1998-05-14",
+            "effectiveFrom": "1998-04-03",
+            "changeKind": "nova_redacao",
+            "rawNote": "CONFERIDA NOVA REDAÇÃO AO ART. 56 PELO ART. 2º DO DECRETO Nº 4.893, DE 14.05.98 - vigência: 03.04.98."
+          }
         }
       ]
     },
@@ -3277,13 +3333,21 @@
         {
           "displayLabel": "RCTE, art. 56, § 4º",
           "validDuring": {
-            "from": "1998-01-01",
+            "from": "1998-04-03",
             "to": null
           },
           "validityBasis": "legal_effect",
-          "retroactive": false,
+          "retroactive": true,
           "text": "§ 4º Em qualquer hipótese, o disposto neste artigo não se aplica ao saldo credor acumulado em decorrência da alíquota de entrada ser superior à de saída da mercadoria ou da prestação de serviço (11.651/91, art. 59, § 2º);",
-          "documentVersions": ["rcte-2026-09-16"]
+          "documentVersions": ["rcte-2026-09-16"],
+          "amendment": {
+            "actLabel": "Decreto nº 4.893, de 14.05.98",
+            "actKind": "decreto",
+            "actDate": "1998-05-14",
+            "effectiveFrom": "1998-04-03",
+            "changeKind": "nova_redacao",
+            "rawNote": "CONFERIDA NOVA REDAÇÃO AO ART. 56 PELO ART. 2º DO DECRETO Nº 4.893, DE 14.05.98 - vigência: 03.04.98."
+          }
         }
       ]
     },
@@ -3464,13 +3528,21 @@
         {
           "displayLabel": "RCTE, art. 56-A, § 2º, inciso I",
           "validDuring": {
-            "from": "1998-01-01",
+            "from": "2003-12-30",
             "to": null
           },
           "validityBasis": "legal_effect",
           "retroactive": false,
           "text": "I - devedor do estabelecimento destinatário;",
-          "documentVersions": ["rcte-2026-09-16"]
+          "documentVersions": ["rcte-2026-09-16"],
+          "amendment": {
+            "actLabel": "Decreto nº 5.885, de 30.12.03",
+            "actKind": "decreto",
+            "actDate": "2003-12-30",
+            "effectiveFrom": "2003-12-30",
+            "changeKind": "acrescimo",
+            "rawNote": "acrescido o art. 56-A pelo art. 1º do Decreto nº 5.885, de 30.12.03 - vigência: 30.12.03."
+          }
         }
       ]
     },
@@ -3484,13 +3556,21 @@
         {
           "displayLabel": "RCTE, art. 56-A, § 2º, inciso II",
           "validDuring": {
-            "from": "1998-01-01",
+            "from": "2003-12-30",
             "to": null
           },
           "validityBasis": "legal_effect",
           "retroactive": false,
           "text": "II - credor do estabelecimento remetente.",
-          "documentVersions": ["rcte-2026-09-16"]
+          "documentVersions": ["rcte-2026-09-16"],
+          "amendment": {
+            "actLabel": "Decreto nº 5.885, de 30.12.03",
+            "actKind": "decreto",
+            "actDate": "2003-12-30",
+            "effectiveFrom": "2003-12-30",
+            "changeKind": "acrescimo",
+            "rawNote": "acrescido o art. 56-A pelo art. 1º do Decreto nº 5.885, de 30.12.03 - vigência: 30.12.03."
+          }
         }
       ]
     },
@@ -6223,13 +6303,21 @@
         {
           "displayLabel": "RCTE, art. 68, inciso III",
           "validDuring": {
-            "from": "1998-01-01",
+            "from": "2021-04-01",
             "to": null
           },
           "validityBasis": "legal_effect",
-          "retroactive": false,
+          "retroactive": true,
           "text": "III - sem destinatário certo ou em situação fiscal irregular;",
-          "documentVersions": ["rcte-2026-09-16"]
+          "documentVersions": ["rcte-2026-09-16"],
+          "amendment": {
+            "actLabel": "Decreto nº 9.918, de 06.08.21",
+            "actKind": "decreto",
+            "actDate": "2021-08-06",
+            "effectiveFrom": "2021-04-01",
+            "changeKind": "acrescimo",
+            "rawNote": "ACRESCIDO O INCISO III AO art. 68 pelo art. 1º do Decreto nº 9.918, de 06.08.21 - vigência: 01.04.21."
+          }
         }
       ]
     },
@@ -10753,13 +10841,21 @@
         {
           "displayLabel": "RCTE, art. 74-A, § 2º, inciso I",
           "validDuring": {
-            "from": "1998-01-01",
+            "from": "2010-01-01",
             "to": null
           },
           "validityBasis": "legal_effect",
-          "retroactive": false,
+          "retroactive": true,
           "text": "I - emitida exclusivamente por meio do Portal GNRE no sítio www.gnre.pe.gov.br, com validação nos sistemas internos de cada Secretaria Estadual;",
-          "documentVersions": ["rcte-2026-09-16"]
+          "documentVersions": ["rcte-2026-09-16"],
+          "amendment": {
+            "actLabel": "Decreto nº 7.150, de 14.09.10",
+            "actKind": "decreto",
+            "actDate": "2010-09-14",
+            "effectiveFrom": "2010-01-01",
+            "changeKind": "acrescimo",
+            "rawNote": "ACRESCIDO O ART. 74-A pelo art. 2º DO DECRETO Nº 7.150, de 14.09.10 - vigência: 01.01.10."
+          }
         }
       ]
     },
@@ -10773,13 +10869,21 @@
         {
           "displayLabel": "RCTE, art. 74-A, § 2º, inciso II",
           "validDuring": {
-            "from": "1998-01-01",
+            "from": "2010-01-01",
             "to": null
           },
           "validityBasis": "legal_effect",
-          "retroactive": false,
+          "retroactive": true,
           "text": "II - deve ser impressa em papel formato A4 em 2 (duas) vias e, no caso de importação de mercadoria ou bem do exterior em 3 (três) vias.",
-          "documentVersions": ["rcte-2026-09-16"]
+          "documentVersions": ["rcte-2026-09-16"],
+          "amendment": {
+            "actLabel": "Decreto nº 7.150, de 14.09.10",
+            "actKind": "decreto",
+            "actDate": "2010-09-14",
+            "effectiveFrom": "2010-01-01",
+            "changeKind": "acrescimo",
+            "rawNote": "ACRESCIDO O ART. 74-A pelo art. 2º DO DECRETO Nº 7.150, de 14.09.10 - vigência: 01.01.10."
+          }
         }
       ]
     },
@@ -10793,13 +10897,21 @@
         {
           "displayLabel": "RCTE, art. 74-A, § 3º, inciso I",
           "validDuring": {
-            "from": "1998-01-01",
+            "from": "2010-01-01",
             "to": null
           },
           "validityBasis": "legal_effect",
-          "retroactive": false,
+          "retroactive": true,
           "text": "I - a primeira via deve ser retida pelo agente arrecadador;",
-          "documentVersions": ["rcte-2026-09-16"]
+          "documentVersions": ["rcte-2026-09-16"],
+          "amendment": {
+            "actLabel": "Decreto nº 7.150, de 14.09.10",
+            "actKind": "decreto",
+            "actDate": "2010-09-14",
+            "effectiveFrom": "2010-01-01",
+            "changeKind": "acrescimo",
+            "rawNote": "ACRESCIDO O ART. 74-A pelo art. 2º DO DECRETO Nº 7.150, de 14.09.10 - vigência: 01.01.10."
+          }
         }
       ]
     },
@@ -10813,13 +10925,21 @@
         {
           "displayLabel": "RCTE, art. 74-A, § 3º, inciso II",
           "validDuring": {
-            "from": "1998-01-01",
+            "from": "2010-01-01",
             "to": null
           },
           "validityBasis": "legal_effect",
-          "retroactive": false,
+          "retroactive": true,
           "text": "II - a segunda via deve ficar em poder do contribuinte;",
-          "documentVersions": ["rcte-2026-09-16"]
+          "documentVersions": ["rcte-2026-09-16"],
+          "amendment": {
+            "actLabel": "Decreto nº 7.150, de 14.09.10",
+            "actKind": "decreto",
+            "actDate": "2010-09-14",
+            "effectiveFrom": "2010-01-01",
+            "changeKind": "acrescimo",
+            "rawNote": "ACRESCIDO O ART. 74-A pelo art. 2º DO DECRETO Nº 7.150, de 14.09.10 - vigência: 01.01.10."
+          }
         }
       ]
     },
@@ -10833,13 +10953,21 @@
         {
           "displayLabel": "RCTE, art. 74-A, § 3º, inciso III",
           "validDuring": {
-            "from": "1998-01-01",
+            "from": "2010-01-01",
             "to": null
           },
           "validityBasis": "legal_effect",
-          "retroactive": false,
+          "retroactive": true,
           "text": "III - a terceira via deve ser retida pelo fisco federal, por ocasião do despacho aduaneiro ou da liberação da mercadoria na importação, ou pelo fisco estadual da unidade da Federação destinatária, no caso da exigência do recolhimento imediato, hipótese em que deve acompanhar o trânsito da mercadoria.",
-          "documentVersions": ["rcte-2026-09-16"]
+          "documentVersions": ["rcte-2026-09-16"],
+          "amendment": {
+            "actLabel": "Decreto nº 7.150, de 14.09.10",
+            "actKind": "decreto",
+            "actDate": "2010-09-14",
+            "effectiveFrom": "2010-01-01",
+            "changeKind": "acrescimo",
+            "rawNote": "ACRESCIDO O ART. 74-A pelo art. 2º DO DECRETO Nº 7.150, de 14.09.10 - vigência: 01.01.10."
+          }
         }
       ]
     },
@@ -13992,13 +14120,21 @@
         {
           "displayLabel": "RCTE, art. 77, inciso I, alínea \"d\"",
           "validDuring": {
-            "from": "1998-01-01",
+            "from": "2001-12-27",
             "to": null
           },
           "validityBasis": "legal_effect",
-          "retroactive": false,
+          "retroactive": true,
           "text": "d) 40 (quarenta) dias, quanto aos demais (Lei nº 11.651/91, art. 63, § 1º, I);",
-          "documentVersions": ["rcte-2026-09-16"]
+          "documentVersions": ["rcte-2026-09-16"],
+          "amendment": {
+            "actLabel": "Decreto nº 5.885, de 30.12.03",
+            "actKind": "decreto",
+            "actDate": "2003-12-30",
+            "effectiveFrom": "2001-12-27",
+            "changeKind": "nova_redacao",
+            "rawNote": "conferida nova redação ao inciso i do art. 77 pelo art. 1º do Decreto nº 5.885, de 30.12.03 - vigência: 27.12.01, exceto quanto a línea “a” cuja - vigência é a partir de 01.01.03."
+          }
         }
       ]
     },
