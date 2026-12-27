@@ -21,6 +21,8 @@ describe('pendingMarkupStart', () => {
     expect(pendingMarkupStart('ver [S')).toBe(4)
     expect(pendingMarkupStart('ver [S1]')).toBe(4)
     expect(pendingMarkupStart('ver [S1] e')).toBe(10)
+    expect(pendingMarkupStart('ver 【S1†L3')).toBe(4)
+    expect(pendingMarkupStart('ver 【S1】 e')).toBe(10)
     expect(pendingMarkupStart('![x](http')).toBe(0)
     expect(pendingMarkupStart('fim!')).toBe(3)
     expect(pendingMarkupStart('ok! sim')).toBe(7)

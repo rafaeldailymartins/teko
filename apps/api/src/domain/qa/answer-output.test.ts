@@ -76,6 +76,7 @@ describe('citações', () => {
     expect(normalizeCitations('a 【S1】 b 【S2†L3-L5】 c 【S3, S4】')).toBe(
       'a [S1] b [S2] c [S3][S4]',
     )
+    expect(normalizeCitations('[S10, S1] 【S12】 【S1,S10】')).toBe('[S10][S1] [S12] [S1][S10]')
     expect(checkCitations('Vale 【S1】 e [S2, S99].', ['S1', 'S2'])).toEqual({
       valid: ['S1', 'S2'],
       unknown: ['S99'],
