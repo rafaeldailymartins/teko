@@ -161,7 +161,7 @@ services:
   langfuse-clickhouse:
     <<: *hardening
     profiles: [langfuse]
-    image: clickhouse/clickhouse-server:26.11.24.18@sha256:ed6637bcf984284c9f19dd9ca90e4414934eac7fa7ff0549f324603bcb2d1e19
+    image: clickhouse/clickhouse-server:26.12.2.9@sha256:03f7c05aa9016fdb7abd05305a19a7cbd62d63e63d741f1f0f0899c36933b4d1
     user: "101:101"
     environment:
       CLICKHOUSE_DB: default
@@ -181,7 +181,7 @@ services:
     <<: *hardening
     profiles: [langfuse]
     # A MinIO não publica mais imagens oficiais; a da Chainguard só tem a tag `latest`, fixada aqui.
-    image: cgr.dev/chainguard/minio:latest@sha256:c993248207127cc1e7d551822093bfc1c23b11b23fa27dea9b97544de95571b7
+    image: cgr.dev/chainguard/minio:latest@sha256:a983f12acfd924339915814eac52147034055aaf58d3f1374f1f51dd4a1bc8e9
     entrypoint: sh
     command: -c 'mkdir -p /data/langfuse && minio server --address ":9000" --console-address ":9001" /data'
     environment:
