@@ -12,7 +12,8 @@
 #     NEON_STAGING_WATCH_URL.
 # Mudança em fonte `live` dispara o ingest.yml no staging (workflow_call); a promoção para produção
 # nunca é automática (PR do lock + release). Página que não pôde ser verificada não avança o
-# verified_at da família, e o job `watch-errors` deixa o run vermelho.
+# verified_at da família, e o job `watch-errors` deixa o run vermelho (também quando o detect não
+# termina).
 #
 # Artefatos no GitHub Releases (ADR 0030), com o GITHUB_TOKEN do job: `contents: write` só no
 # detect (watch-state e discovered.json) e no job que chama o ingest.yml (o load e o histórico do
@@ -284,7 +285,7 @@ jobs:
   watch-errors:
     name: watch-errors
     needs: [detect, mark-coverage]
-    if: ${{ always() && needs.detect.result == 'success' }}
+    if: ${{ always() }}
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions: {}
@@ -301,8 +302,14 @@ jobs:
 
       - name: Falhar se alguma página não pôde ser verificada
         env:
+          DETECT_RESULT: ${{ needs.detect.result }}
           HAS_ERRORS: ${{ needs.detect.outputs.has_errors }}
         run: |
+          # Um detect que estoura o prazo do job fica "cancelled", e o run sairia sem falha nenhuma.
+          if [[ "$DETECT_RESULT" != success ]]; then
+            echo "::error title=source-watch::O job detect não terminou (${DETECT_RESULT}): nenhuma fonte foi verificada neste run e o verified_at não avançou."
+            exit 1
+          fi
           if [[ "$HAS_ERRORS" == true ]]; then
             echo "::error title=source-watch::Alguma página do corpus/watch.yaml não pôde ser verificada; o verified_at dessas famílias não avançou (ver o resumo do job detect)."
             exit 1

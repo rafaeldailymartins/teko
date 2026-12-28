@@ -41,6 +41,14 @@ import {
 export const WATCH_STATE_KEY = 'watch-state.json'
 export const DISCOVERED_KEY = 'discovered.json'
 
+/**
+ * Teto por página, com redirects e novas tentativas. As páginas são buscadas uma a uma, e cinco são
+ * do mesmo site (appasp.economia.go.gov.br): com os 5 min do `SafeFetcher`, ele fora do ar passava
+ * dos 20 min do job `detect`, que era cancelado sem relatório nem estado (4 runs em dezembro de
+ * 2026). Num dia normal, as 9 páginas juntas levam menos de 40 s.
+ */
+export const WATCH_PAGE_TIMEOUT_MS = 60_000
+
 const pendingActSchema = z.object({
   family: z.string(),
   number: z.number().int(),
@@ -235,6 +243,7 @@ async function observePage(
     url,
     method: 'GET',
     headers: conditionalHeaders(previous, url),
+    timeoutMs: WATCH_PAGE_TIMEOUT_MS,
   })
   const sameUrl = previous !== undefined && previous.url === url
   if (response.status === 304 && sameUrl) {
