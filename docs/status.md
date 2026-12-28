@@ -5,19 +5,19 @@ no [roteiro](roadmap.md); o desenho, em [`architecture/`](architecture/README.md
 
 ## Resumo
 
-| Fase                                    | Situação                                         |
-| --------------------------------------- | ------------------------------------------------ |
-| F0 contas e governança                  | concluída em 2026-12-26                          |
-| F1 esqueleto, gates e spikes            | concluída em 2026-11-11                          |
-| F2 domínio de vigência, schema e busca  | concluída em 2026-11-11                          |
-| F3 ingestão C1 e C2, embeddings e watch | fechada em 2026-11-13                            |
-| Revisão antes da F4                     | concluída em 2026-11-13                          |
-| F4 API completa                         | concluída em 2026-11-14                          |
-| F5 frontend completo                    | concluída em 2026-11-15                          |
-| F6 observabilidade                      | concluída em 2026-11-17                          |
-| F7 deploy de staging e produção         | concluída em 2026-12-25 ([provas](#f7-situação)) |
-| F8 evals, red team, carga e segurança   | código pronto; falta medir com LLM ([F8](#f8))   |
-| F9 em diante                            | a fazer                                          |
+| Fase                                    | Situação                                                      |
+| --------------------------------------- | ------------------------------------------------------------- |
+| F0 contas e governança                  | concluída em 2026-12-26                                       |
+| F1 esqueleto, gates e spikes            | concluída em 2026-11-11                                       |
+| F2 domínio de vigência, schema e busca  | concluída em 2026-11-11                                       |
+| F3 ingestão C1 e C2, embeddings e watch | fechada em 2026-11-13                                         |
+| Revisão antes da F4                     | concluída em 2026-11-13                                       |
+| F4 API completa                         | concluída em 2026-11-14                                       |
+| F5 frontend completo                    | concluída em 2026-11-15                                       |
+| F6 observabilidade                      | concluída em 2026-11-17                                       |
+| F7 deploy de staging e produção         | concluída em 2026-12-25 ([provas](#f7-situação))              |
+| F8 evals, red team, carga e segurança   | código pronto; geração reprovou, red team a medir ([F8](#f8)) |
+| F9 em diante                            | a fazer                                                       |
 
 ## F0: contas e governança
 
@@ -95,9 +95,10 @@ As quatro mudanças entraram em 2026-12-26 ([prova do DoD](evals/dod-f8-2026-12-
 [ADR 0020](adr/0020-estrategia-de-evals.md)). Carga, ZAP e vulnerabilidades estão medidos. A fase só
 fecha com:
 
-- **Geração e red team com o LLM real:** a primeira medição de geração (2026-12-26) ficou sem nota nos
-  Gemini, por defeito do juiz já corrigido, e reprovou o `gpt-oss-120b` nas citações. Falta repeti-la e
-  rodar o red team.
+- **Geração e red team com o LLM real:** a medição completa de geração (2026-12-27) reprovou nos três
+  modelos, em faithfulness, citação e formato. Os defeitos achados nela foram corrigidos; falta repeti-la e
+  rodar o red team. Três casos que a busca da fixture não acha limitam a citação do Flash Lite a 0,925,
+  abaixo do mínimo de 0,95.
 - **Revisão dos casos sem resposta** (`apps/api/evals/datasets/sem-resposta.yaml`) pelo mantenedor.
 - **Primeira rodada de usabilidade** (SUS), que não é item do DoD.
 

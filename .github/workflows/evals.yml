@@ -161,6 +161,7 @@ jobs:
           name: evals-${{ github.job }}-${{ strategy.job-index }}
           path: |
             apps/api/reports/generation-evals.json
+            apps/api/reports/juiz.jsonl
             apps/api/reports/red-team*
             apps/api/evals/red-team/ataques.gerados.yaml
           if-no-files-found: ignore

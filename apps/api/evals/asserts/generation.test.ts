@@ -92,6 +92,14 @@ describe('checkCitation', () => {
     expect(checkCitation(golden, answered(overrides)).ok).toBe(false)
   })
 
+  it('aceita a alternativa declarada no caso, mas não outro dispositivo do mesmo artigo', () => {
+    const [inciso, outro] = ['br:efd-icms-ipi:reg:0000:campo:08', 'br:efd-icms-ipi:reg:0000']
+    const expected = { ...golden.expected, citation_alternatives: [inciso as string] }
+    const withAlternative = { ...golden, expected }
+    expect(checkCitation(withAlternative, answered({ stableKey: inciso as string })).ok).toBe(true)
+    expect(checkCitation(withAlternative, answered({ stableKey: outro as string })).ok).toBe(false)
+  })
+
   it('reprova a recusa de pergunta com resposta', () => {
     const output = refused('model_insufficient', 'm')
     expect(checkCitation(golden, output).ok).toBe(false)

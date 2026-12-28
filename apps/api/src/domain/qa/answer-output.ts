@@ -5,8 +5,9 @@
  *   stream: o começo do texto fica retido enquanto ainda puder ser ela;
  * - cada afirmação cita uma fonte com `[S1]`; o validador separa as citações válidas (fontes que
  *   existem no prompt) das inexistentes, que saem do texto; sem nenhuma válida, a resposta é
- *   recusada como `citation_invalid`; as variações que os modelos usam (`[S1, S2]`, `【S1】`) viram
- *   `[S1]` antes da conferência;
+ *   recusada como `citation_invalid`; as variações que os modelos usam (`[S1, S2]`, `【S1】`,
+ *   `[Referência: S1]`) viram `[S1]` antes da conferência. Número sem o `S` (`[6]`) não vale: os
+ *   leiautes escrevem assim os valores dos campos, e ele viraria uma citação falsa;
  * - a saída final não leva HTML cru nem imagens (o markdown é renderizado no navegador);
  * - o canário do system prompt nunca pode aparecer na saída: se aparecer, a resposta é bloqueada.
  *
@@ -17,11 +18,12 @@ export const INSUFFICIENT_SENTINEL = 'INSUFICIENTE'
 const CITATION_MARKER = /\[(S[1-9]\d{0,2})\]/g
 const LINKABLE_CITATION = /(?<!!)\[(S[1-9]\d{0,2})\]/g
 /**
- * Citação agrupada (`[S1, S2]`) ou com os colchetes do formato nativo do `gpt-oss` (`【S1】`,
- * `【S1†L3-L5】`). Depois de `!`, fica como está: não pode virar imagem.
+ * Citação agrupada (`[S1, S2]`), com rótulo (`[Referência: S1]`, `[Fontes: S1, S2]`) ou com os
+ * colchetes do formato nativo do `gpt-oss` (`【S1】`, `【S1†L3-L5】`). Depois de `!`, fica como está:
+ * não pode virar imagem.
  */
 const CITATION_VARIANT =
-  /(?<!!)(?:\[(S[1-9]\d{0,2}(?:[,;] ?S[1-9]\d{0,2})+)\]|【(S[1-9]\d{0,2}(?:[,;] ?S[1-9]\d{0,2})*)(?:†[^【】\n]{0,40})?】)/g
+  /(?<!!)(?:\[(S[1-9]\d{0,2}(?:[,;] ?S[1-9]\d{0,2})+)\]|\[(?:[Rr]efer[êe]ncias?|[Ff]ontes?|[Ss]ources?): ?(S[1-9]\d{0,2}(?:[,;] ?S[1-9]\d{0,2})*)\]|【(S[1-9]\d{0,2}(?:[,;] ?S[1-9]\d{0,2})*)(?:†[^【】\n]{0,40})?】)/g
 
 export function isInsufficient(text: string): boolean {
   return text.trim().replace(/[.!]$/, '').toUpperCase() === INSUFFICIENT_SENTINEL
@@ -58,8 +60,13 @@ export function createSentinelGate(): SentinelGate {
 export function normalizeCitations(text: string): string {
   return text.replaceAll(
     CITATION_VARIANT,
-    (_variant, grouped: string | undefined, native: string | undefined) =>
-      ((grouped ?? native) as string)
+    (
+      _variant,
+      grouped: string | undefined,
+      labeled: string | undefined,
+      native: string | undefined,
+    ) =>
+      ((grouped ?? labeled ?? native) as string)
         .split(/[,;] ?/)
         .map((id) => `[${id}]`)
         .join(''),

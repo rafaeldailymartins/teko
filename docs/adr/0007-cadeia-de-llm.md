@@ -77,3 +77,14 @@ chave.
 - **Projetos separados:** as chaves do Gemini do staging e da produção devem vir de projetos
   diferentes do Google Cloud, para o staging não gastar a cota da produção (feito em
   2026-11-17).
+
+## Adendo (2026-12-27): raciocínio mínimo e resposta cortada
+
+Na medição completa da F8, o `gemini-3.6-flash` parou no meio de duas respostas, e uma foi entregue como
+completa. Os tokens de raciocínio contam no teto de 1.200, e o padrão desse modelo é o nível `medium`.
+
+- **Raciocínio `minimal` na resposta**, nos três modelos. É o padrão do `gemini-3.5-flash-lite`, o primeiro da
+  cadeia, que não muda. Nos outros dois, o efeito na qualidade ainda não foi medido. O teto continua em
+  1.200 tokens.
+- **Corte é falha:** a resposta que bate no teto termina em `upstream_unavailable`, fora do cache, e o trace
+  registra `truncated`. Não há troca de modelo, porque o texto já começou a sair.

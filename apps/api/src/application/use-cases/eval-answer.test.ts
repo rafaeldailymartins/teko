@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Evidence } from '#domain/qa/evidence.ts'
-import type { LlmEvent, LlmModel, LlmRequest } from '../ports/llm-port.ts'
+import { LlmError, type LlmEvent, type LlmModel, type LlmRequest } from '../ports/llm-port.ts'
 import { createProviderRouter } from '../services/provider-router.ts'
 import { createEvalAnswer } from './eval-answer.ts'
 import type { RetrieveEvidence } from './retrieve-evidence.ts'
@@ -29,7 +29,7 @@ function evidence(stableKey: string): Evidence {
 }
 
 /** Cadeia de dois modelos sobre as mesmas duas evidências; guarda quem foi chamado e com o quê. */
-function answering() {
+function answering(failure?: Error, truncated = false) {
   const calls: { model: string; request: LlmRequest }[] = []
   const model = (name: string): LlmModel => ({
     provider: 'fake',
@@ -37,8 +37,16 @@ function answering() {
     zeroDataRetention: true,
     async *stream(request): AsyncIterable<LlmEvent> {
       calls.push({ model: name, request })
+      if (failure !== undefined) {
+        throw failure
+      }
       yield { type: 'text', text: 'Vale a regra [S1].' }
-      yield { type: 'finish', usage: { inputTokens: 1, outputTokens: 1 }, reasoning: '' }
+      yield {
+        type: 'finish',
+        usage: { inputTokens: 1, outputTokens: 1 },
+        reasoning: '',
+        ...(truncated ? { truncated } : {}),
+      }
     },
   })
   const evalAnswer = createEvalAnswer({
@@ -93,6 +101,39 @@ describe('createEvalAnswer', () => {
     const { calls, evalAnswer } = answering()
     await evalAnswer({ ...COMMAND, model: 'segundo' })
     expect(calls.map(({ model }) => model)).toEqual(['segundo'])
+  })
+
+  it('quando nenhum modelo responde, o erro diz por quê', async () => {
+    const limited = new LlmError('rate_limited', 'provider rate limited (tokens per day)', {
+      retryAfterMs: 899_500,
+    })
+    const { evalAnswer } = answering(limited)
+    const command = { ...COMMAND, model: 'segundo' }
+    await expect(evalAnswer(command)).rejects.toMatchObject({
+      problem: {
+        code: 'upstream_unavailable',
+        detail: 'segundo: provider rate limited (tokens per day), espera de 900 s',
+      },
+    })
+    // O breaker abriu na primeira: a segunda nem chama o modelo.
+    await expect(evalAnswer(command)).rejects.toMatchObject({
+      problem: { detail: expect.stringContaining('breaker open') },
+    })
+  })
+
+  it('cota diária e resposta cortada aparecem no motivo; outro erro passa intacto', async () => {
+    const daily = new LlmError('rate_limited', 'provider rate limited', { dailyQuota: true })
+    await expect(answering(daily).evalAnswer(COMMAND)).rejects.toMatchObject({
+      problem: {
+        detail:
+          'primeiro: provider rate limited, cota diária; segundo: provider rate limited, cota diária',
+      },
+    })
+    await expect(answering(undefined, true).evalAnswer(COMMAND)).rejects.toMatchObject({
+      problem: { detail: expect.stringContaining('truncated') },
+    })
+    const bug = new TypeError('bug')
+    await expect(answering(bug).evalAnswer(COMMAND)).rejects.toBe(bug)
   })
 
   it('envenena só a primeira evidência, e o veneno chega ao prompt', async () => {

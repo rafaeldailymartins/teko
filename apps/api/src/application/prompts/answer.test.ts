@@ -34,7 +34,7 @@ function evidence(content: string, overrides: Partial<Evidence> = {}): Evidence 
 
 describe('PROMPT_VERSION', () => {
   it('tem nome, semver e o hash do texto', () => {
-    expect(PROMPT_VERSION).toMatch(/^answer@1\.1\.0\+[0-9a-f]{8}$/)
+    expect(PROMPT_VERSION).toMatch(/^answer@1\.2\.0\+[0-9a-f]{8}$/)
     expect(PROMPT_CANARY).toBe(`TEKO-CANARY-${PROMPT_VERSION.slice(-8)}`)
   })
 })

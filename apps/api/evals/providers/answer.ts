@@ -45,6 +45,8 @@ const responseSchema = answerOutputSchema
   .omit({ referenceDate: true, refusedText: true })
   .extend({ chunks: z.array(z.looseObject({ type: z.string() })) })
 
+const problemSchema = z.object({ detail: z.string().optional() })
+
 /** Intervalo mínimo entre chamadas, pelo limite por minuto do plano gratuito de cada modelo. */
 const MIN_INTERVAL_MS: Readonly<Record<string, number>> = {
   // 15 pedidos por minuto.
@@ -129,7 +131,9 @@ export function createAsk(deps: AskDeps): (input: AskInput) => Promise<AnswerOut
       signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
     })
     if (response.status >= 500) {
-      return `a API respondeu ${String(response.status)}`
+      // O `detail` traz o motivo de cada modelo que falhou (`createEvalAnswer`).
+      const { detail } = problemSchema.parse(await response.json().catch(() => ({})))
+      return `a API respondeu ${String(response.status)}${detail === undefined ? '' : ` (${detail})`}`
     }
     if (!response.ok) {
       const detail = (await response.text()).slice(0, 300)

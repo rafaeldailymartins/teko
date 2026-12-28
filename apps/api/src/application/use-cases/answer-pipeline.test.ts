@@ -65,7 +65,7 @@ const FOUND = retrieveWith({
   reranked: true,
 })
 
-function scriptedModel(text: string): LlmModel & { requests: LlmRequest[] } {
+function scriptedModel(text: string, truncated = false): LlmModel & { requests: LlmRequest[] } {
   const requests: LlmRequest[] = []
   return {
     provider: 'gemini',
@@ -81,6 +81,7 @@ function scriptedModel(text: string): LlmModel & { requests: LlmRequest[] } {
         type: 'finish',
         usage: { inputTokens: 100, outputTokens: 20 },
         reasoning: 'A fonte S1 responde.',
+        ...(truncated ? { truncated } : {}),
       }
     },
   }
@@ -184,6 +185,14 @@ describe('runAnswerPipeline', () => {
     const { chunks, outcome } = await run(FOUND, answer)
     expect(chunks.at(-1)).toMatchObject({ type: 'data-refusal', data: { reason } })
     expect(outcome).toMatchObject({ answer: null, refusal: { reason } })
+  })
+
+  it('resposta cortada no teto de tokens é falha, nunca resposta', async () => {
+    const cut = scriptedModel('Os valores são [S1]: * **0', true)
+    await expect(run(FOUND, '', undefined, { models: [cut] })).rejects.toMatchObject({
+      problem: { code: 'upstream_unavailable' },
+    })
+    expect(cut.requests[0]?.reasoning).toBe('minimal')
   })
 
   it('a sentinela não sai no stream: só a recusa', async () => {

@@ -60,6 +60,7 @@ export function createQueryRewriter(deps: QueryRewriterDeps): QueryRewriter {
     const generation = trackGeneration(trace, request, nowMs)
     let output = ''
     let usage = NO_USAGE
+    let truncated = false
     let firstTokenAtMs: number | null = null
     try {
       for await (const event of deps.router.stream(
@@ -85,6 +86,7 @@ export function createQueryRewriter(deps: QueryRewriterDeps): QueryRewriter {
           output += generation.text(event.text)
         } else {
           usage = event.usage
+          truncated = event.truncated === true
           generation.reasoning(event.reasoning)
         }
       }
@@ -98,7 +100,8 @@ export function createQueryRewriter(deps: QueryRewriterDeps): QueryRewriter {
       }
       throw error
     }
-    generation.end(usage, firstTokenAtMs, null)
-    return parseRewrite(output)
+    generation.end(usage, firstTokenAtMs, truncated ? 'truncated' : null)
+    // Consulta cortada no meio piora a busca: melhor a pergunta como veio (ADR 0034).
+    return truncated ? null : parseRewrite(output)
   }
 }
