@@ -16,7 +16,10 @@ estão em [infra/grafana/README.md](../../infra/grafana/README.md).
 1. Abra o último run do `source-watch.yml`:
    - **`watch-errors` vermelho:** uma página do `corpus/watch.yaml` não pôde ser verificada
      (site fora, mudança de layout, sinal ausente) e a família ficou de fora do avanço. O resumo do
-     job `detect` diz qual página e por quê. `ECONNRESET` em toda tentativa, com a página
+     job `detect` diz qual página e por quê. "não respondeu em 60 s" em todas as páginas de um site
+     é o site fora do ar (o `appasp.economia.go.gov.br` parou assim em quatro dias de dezembro de
+     2026). Sem resumo e com "O job detect não terminou", o job estourou o prazo: veja o passo
+     "Verificar as fontes" no log. `ECONNRESET` em toda tentativa, com a página
      abrindo normalmente no navegador, pode ser o caminho até o site recusando o ClientHello do
      TLS: o `safe-fetcher` já oferece só grupos clássicos (`TLS_GROUPS`) por causa do
      www.gov.br (2026-11-23 a 29); compare o Node padrão com `ecdhCurve` restrito num runner. Página fora do ar: espere e rode o workflow de novo

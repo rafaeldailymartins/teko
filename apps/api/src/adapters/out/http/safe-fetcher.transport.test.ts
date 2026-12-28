@@ -2,7 +2,12 @@ import { createServer, type IncomingHttpHeaders, type Server } from 'node:http'
 import { type AddressInfo, createServer as createTcpServer, type LookupFunction } from 'node:net'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { BlockedRequestError } from '#app/ports/safe-fetcher.ts'
-import { nodeTransport, TLS_GROUPS, type TransportRequest } from './safe-fetcher.ts'
+import {
+  createSafeFetcher,
+  nodeTransport,
+  TLS_GROUPS,
+  type TransportRequest,
+} from './safe-fetcher.ts'
 
 /**
  * Transporte real (`node:http`) contra um servidor local: a exceção http do portal antigo do SPED
@@ -86,6 +91,35 @@ describe('nodeTransport em http', () => {
 
   it('recusa corpo em partes que passa do teto', async () => {
     await expect(nodeTransport(request('/grande-em-partes'))).rejects.toThrow(/teto de 1024 bytes/)
+  })
+})
+
+describe('createSafeFetcher com o transporte real', () => {
+  it('desiste de um servidor que aceita a conexão e não responde, e diz o host e o prazo', async () => {
+    const silent = createTcpServer(() => {})
+    await new Promise<void>((resolve) => {
+      silent.listen(0, '127.0.0.1', resolve)
+    })
+    const silentPort = String((silent.address() as AddressInfo).port)
+    let attempts = 0
+    const fetcher = createSafeFetcher({
+      allowedHosts: ['fonte.test'],
+      resolver: () => Promise.resolve([{ address: '161.148.164.31', family: 4 }]),
+      transport: (sent) => {
+        attempts += 1
+        const url = new URL(`https://fonte.test:${silentPort}/`)
+        return nodeTransport({ ...sent, url, lookup: loopback })
+      },
+      timeoutMs: 200,
+    })
+    try {
+      await expect(fetcher.fetch({ url: 'https://fonte.test/' })).rejects.toThrow(
+        'fonte.test não respondeu em 0.2 s',
+      )
+      expect(attempts).toBe(1)
+    } finally {
+      silent.close()
+    }
   })
 })
 

@@ -22,7 +22,8 @@ import { isBlockedAddress } from './ip-policy.ts'
  *    derruba a requisição: um DNS que muda entre a checagem e a conexão (rebinding) não passa;
  * 3. no máximo 1 requisição por segundo por host (os saltos de redirect contam);
  * 4. no máximo 3 redirects, cada destino revalidado do passo 1;
- * 5. teto de bytes (cabeçalho `content-length` e contagem do corpo) e timeout;
+ * 5. teto de bytes (cabeçalho `content-length` e contagem do corpo) e timeout total (`timeoutMs`),
+ *    com um erro que diz o host e o prazo;
  * 6. até 2 novas tentativas (2 s e 4 s de espera) para erro de rede transitório (`ECONNRESET`,
  *    `ETIMEDOUT`, "socket hang up"…) e 502/503/504, dentro do mesmo timeout total; bloqueio de
  *    segurança e cancelamento nunca são repetidos. Um `ECONNRESET` do site da Sefaz-GO derrubava o
@@ -133,6 +134,7 @@ export interface SafeFetcherOptions {
   readonly minIntervalMs?: number
   readonly maxRedirects?: number
   readonly defaultMaxBytes?: number
+  /** Teto total de um `fetch`, com redirects e novas tentativas (padrão: 5 min). */
   readonly timeoutMs?: number
   /** Novas tentativas para erro de rede transitório ou 502/503/504 (padrão: 2). */
   readonly retries?: number
@@ -370,7 +372,16 @@ export function createSafeFetcher(options: SafeFetcherOptions): SafeFetcher {
         request.signal === undefined ? timeout : AbortSignal.any([request.signal, timeout])
       let url = checkUrl(request.url)
       for (let redirects = 0; ; redirects += 1) {
-        const response = await hop({ url, method, headers, maxBytes, signal })
+        const response = await hop({ url, method, headers, maxBytes, signal }).catch(
+          (error: unknown) => {
+            // O `node:https` só diz "The operation was aborted".
+            throw timeout.aborted && !(error instanceof BlockedRequestError)
+              ? new Error(`${url.host} não respondeu em ${String(timeoutMs / 1000)} s`, {
+                  cause: error,
+                })
+              : error
+          },
+        )
         if (response.body.byteLength > maxBytes) {
           throw tooLarge(url, maxBytes)
         }

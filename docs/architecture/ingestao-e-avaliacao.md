@@ -195,7 +195,9 @@ commit do PR do lock, em `corpus/corpus.eval.json` (métricas e intervalos de `d
 ## Monitoramento de mudanças (`source-watch.yml`)
 
 - Cron diário `0 9 * * *`, `cli sources-watch`, GET condicional (ETag e Last-Modified), User-Agent
-  `teko-corpus-watch (+github.com/rafaeldailymartins/teko)`, no máximo 1 req/s por host.
+  `teko-corpus-watch (+github.com/rafaeldailymartins/teko)`, no máximo 1 req/s por host e 60 s por
+  página, com as novas tentativas. As páginas são buscadas uma a uma: um site fora do ar deixa as
+  famílias dele sem verificação no dia, e as outras seguem.
 - Páginas: índices SPED (EFD ICMS/IPI e REINF), `RCTE.htm`, `CTE.htm`, os sumários anuais
   `INDICES/sumarios/Decretos_{yyyy}.htm`, `leis_atualizadoras.htm`, Guia EFD-GO e o WS de Tabelas
   Externas. O cabeçalho "CONSOLIDADO ATÉ O DECRETO Nº …" é o sinal barato; o diff é por dispositivo.

@@ -24,7 +24,10 @@ import {
   resolveWatchDatabaseUrls,
   runCoverageMark,
 } from '#adapters/in/cli/sources-watch/run-coverage-mark.ts'
-import { runSourcesWatch } from '#adapters/in/cli/sources-watch/run-sources-watch.ts'
+import {
+  runSourcesWatch,
+  WATCH_PAGE_TIMEOUT_MS,
+} from '#adapters/in/cli/sources-watch/run-sources-watch.ts'
 import { loadWatchConfig } from '#adapters/in/cli/sources-watch/watch-config.ts'
 import type { IngestionContainer } from '#app/container.ts'
 import type { BlobStore } from '#app/ports/blob-store.ts'
@@ -271,7 +274,7 @@ async function runWatch(args: readonly string[]): Promise<number> {
     compareCodeUnits,
   )
   // Sem exceção http: o watch nunca baixa fontes fixadas (ADR 0028).
-  const io = createIngestionIo(env, hosts)
+  const io = createIngestionIo(env, hosts, [], WATCH_PAGE_TIMEOUT_MS)
   return runSourcesWatch({ fetcher: io.fetcher, blobs: io.blobs, clock: io.clock }, watchArgs)
 }
 
