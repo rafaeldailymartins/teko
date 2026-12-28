@@ -226,7 +226,7 @@ describe('runSmoke no modo canonical', () => {
   })
 })
 
-describe('runSmoke: repetição do /healthz logo depois do promote', () => {
+describe('runSmoke: repetição do gitSha logo depois do promote', () => {
   it('repete enquanto o sha é o anterior e passa quando o novo chega', async () => {
     const fake = await fakeVercel({ shas: [OLD_SHA, OLD_SHA, SHA], webOrigin: () => fake.url })
     const legacy = await fakeLegacy(() => fake.url)
@@ -248,6 +248,29 @@ describe('runSmoke: repetição do /healthz logo depois do promote', () => {
     }
   })
 
+  it('repete o /api/healthz que ainda cai na anterior depois de o /healthz já ver a nova', async () => {
+    const fake = await fakeVercel({ shas: [OLD_SHA, SHA, OLD_SHA, SHA], webOrigin: () => fake.url })
+    const legacy = await fakeLegacy(() => fake.url)
+    try {
+      const report = await runSmoke(targetsFor(fake, legacy), {
+        fetch,
+        sleep: noSleep,
+        shaRetry: { attempts: 3, delayMs: 0 },
+      })
+      assert.equal(report.ok, true, JSON.stringify(report.checks.filter((check) => !check.ok)))
+      assert.deepEqual(
+        report.checks.filter((check) => check.attempts > 1).map((c) => [c.name, c.attempts]),
+        [
+          ['healthz', 2],
+          ['api-healthz', 2],
+        ],
+      )
+    } finally {
+      await fake.close()
+      await legacy.close()
+    }
+  })
+
   it('desiste depois das tentativas e mostra o sha servido', async () => {
     const fake = await fakeVercel({ shas: [OLD_SHA], webOrigin: () => fake.url })
     const legacy = await fakeLegacy(() => fake.url)
@@ -262,6 +285,8 @@ describe('runSmoke: repetição do /healthz logo depois do promote', () => {
       assert.equal(health?.ok, false)
       assert.equal(health?.attempts, 3)
       assert.match(health?.detail ?? '', new RegExp(`gitSha "${OLD_SHA}", esperado ${SHA}`))
+      assert.equal(report.checks[1]?.ok, false)
+      assert.equal(report.checks[1]?.attempts, 3)
     } finally {
       await fake.close()
       await legacy.close()
@@ -270,7 +295,7 @@ describe('runSmoke: repetição do /healthz logo depois do promote', () => {
 
   it('no modo deployment não repete: a URL única é de uma deployment só', async () => {
     const fake = await fakeVercel({
-      shas: [OLD_SHA, SHA],
+      shas: [OLD_SHA],
       protectedSecret: SECRET,
       webOrigin: () => 'https://x',
     })
@@ -281,8 +306,10 @@ describe('runSmoke: repetição do /healthz logo depois do promote', () => {
         bypass: SECRET,
         sleep: noSleep,
       })
-      assert.equal(report.checks[0]?.ok, false)
-      assert.equal(report.checks[0]?.attempts, 1)
+      for (const check of report.checks.slice(0, 2)) {
+        assert.equal(check.ok, false, check.name)
+        assert.equal(check.attempts, 1, check.name)
+      }
     } finally {
       await fake.close()
       await legacy.close()

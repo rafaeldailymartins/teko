@@ -221,8 +221,9 @@ Sai com 0 (verde), 1 (alguma checagem falhou) ou 2 (argumento inválido, sem req
 - **`--mode canonical`** (domínio público, depois do `promote`): a `--base-url` precisa ser o
   `WEB_ORIGIN` de `infra/vercel/env.<env>.json`. Soma o WAF (`GET /api/qualquer-coisa` → 403) e o
   domínio antigo (`teko-api.vercel.app` ou `teko-api-staging.vercel.app` → 308 para o canônico, com
-  o caminho). Só o `/healthz` repete, e só enquanto servir o `gitSha` anterior (até 6 vezes com
-  5 s): logo depois do `promote`, a Vercel ainda pode servir a deployment antiga por um instante.
+  o caminho). Só o `/healthz` e o `/api/healthz` repetem, e só enquanto servirem o `gitSha` anterior
+  (até 6 vezes cada, com 5 s): logo depois do `promote`, a Vercel ainda pode servir a deployment
+  antiga por um instante, mesmo numa request feita depois de outra já ter caído na nova.
 - **Relatório:** `--out` (dentro do repositório) grava o JSON com status, tentativas e tempo de cada
   checagem (o primeiro `/healthz` mede o cold start); com `GITHUB_STEP_SUMMARY`, uma tabela vai para
   o resumo do job.

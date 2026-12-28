@@ -12,8 +12,9 @@
  * - `canonical`: o domínio público do ambiente (`WEB_ORIGIN` de `infra/vercel/env.<env>.json`),
  *   depois do promote, sem bypass. Soma o WAF (`GET /api/qualquer-coisa` → 403) e o domínio antigo
  *   (`teko-api*.vercel.app` → 308 para o canônico). Logo depois do promote, a Vercel ainda pode
- *   servir a deployment anterior por um instante (spike F1 (b)): só o `/healthz` repete, e só
- *   enquanto o `gitSha` for outro, até {@link SHA_RETRY.attempts} vezes.
+ *   servir a deployment anterior por um instante (spike F1 (b)), mesmo depois de já ter servido a
+ *   nova: só o `/healthz` e o `/api/healthz` repetem, e só enquanto o `gitSha` for outro, até
+ *   {@link SHA_RETRY.attempts} vezes cada.
  *
  * Contrato fixo (o `deploy.yml` e o `smoke.yml` chamam assim):
  *
@@ -57,7 +58,7 @@ export const PROJECTS: Readonly<Record<SmokeEnv, string>> = {
 export const BYPASS_HEADER = 'x-vercel-protection-bypass'
 export const BYPASS_ENV = 'VERCEL_AUTOMATION_BYPASS_SECRET'
 
-/** Repetição do `/healthz` no modo canônico, só enquanto o domínio serve outro `gitSha`. */
+/** Repetição das checagens de `gitSha` no modo canônico, só enquanto o domínio serve outro. */
 export const SHA_RETRY = { attempts: 6, delayMs: 5_000 } as const
 
 /** Prazo de cada request: cold start da Function + resume do Neon ficam abaixo de 10 s (DoD F7). */
@@ -227,6 +228,12 @@ function verifyHealth(targets: SmokeTargets) {
   }
 }
 
+/** A resposta é de outra deployment: 200 com um `gitSha` diferente do esperado. */
+function servesOtherSha(targets: SmokeTargets) {
+  return (probe: Probe): boolean =>
+    probe.status === 200 && healthOf(probe)['gitSha'] !== targets.expectedSha
+}
+
 function verifyRootRedirect(location: string) {
   return (probe: Probe): string | null =>
     problems(
@@ -323,6 +330,8 @@ const JSON_POST = { 'content-type': 'application/json' } as const
 export function plan(targets: SmokeTargets): CheckSpec[] {
   const base = targets.baseUrl
   const bypass = targets.mode === 'deployment'
+  // Só o domínio canônico troca de deployment; a URL única é sempre da mesma.
+  const shaRetry = targets.mode === 'canonical' ? { retryIf: servesOtherSha(targets) } : {}
   const streamUrl = `${base}/api/v1/questions/${PROBE_QUESTION_ID}/stream`
   const checks: CheckSpec[] = [
     {
@@ -330,18 +339,14 @@ export function plan(targets: SmokeTargets): CheckSpec[] {
       url: `${base}/healthz`,
       request: { bypass },
       verify: verifyHealth(targets),
-      ...(targets.mode === 'canonical'
-        ? {
-            retryIf: (probe: Probe) =>
-              probe.status === 200 && healthOf(probe)['gitSha'] !== targets.expectedSha,
-          }
-        : {}),
+      ...shaRetry,
     },
     {
       name: 'api-healthz',
       url: `${base}/api/healthz`,
       request: { bypass },
       verify: (probe) => problems(verifyHealth(targets)(probe), noStore(probe)),
+      ...shaRetry,
     },
     {
       name: 'root-redirect-en',
