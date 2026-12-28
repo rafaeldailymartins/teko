@@ -226,11 +226,11 @@ catalogs:
       specifier: 8.5.35
       version: 8.5.35
     posthog-js:
-      specifier: 1.467.2
-      version: 1.467.2
+      specifier: 1.467.3
+      version: 1.467.3
     posthog-node:
-      specifier: 6.13.1
-      version: 6.13.1
+      specifier: 6.13.2
+      version: 6.13.2
     promptfoo:
       specifier: 0.128.0
       version: 0.128.0
@@ -461,7 +461,7 @@ importers:
         version: 10.4.0
       posthog-node:
         specifier: 'catalog:'
-        version: 6.13.1(@opentelemetry/api@1.10.0)(rxjs@7.8.2)
+        version: 6.13.2(@opentelemetry/api@1.10.0)(rxjs@7.8.2)
       yaml:
         specifier: 'catalog:'
         version: 2.9.1
@@ -570,7 +570,7 @@ importers:
         version: 2.10.3(next@16.5.3(@babel/core@8.0.10)(@opentelemetry/api@1.10.0)(@playwright/test@1.66.1)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
       posthog-js:
         specifier: 'catalog:'
-        version: 1.467.2(@types/react@19.3.4)(react@19.3.1)
+        version: 1.467.3(@types/react@19.3.4)(react@19.3.1)
       react:
         specifier: 'catalog:'
         version: 19.3.1
@@ -2711,8 +2711,8 @@ packages:
   '@posthog/core@1.23.1':
     resolution: {integrity: sha512-GViD5mOv/mcbZcyzz3z9CS0R79JzxVaqEz4sP5Dsea178M/j3ZWe6gaHDZB9yuyGfcmIMQ/8K14yv+7QrK4sQQ==}
 
-  '@posthog/core@1.74.0':
-    resolution: {integrity: sha512-QQpSwEfm7rV/ZLx+/u73T42FBfzGsbqH6A5KixApnWm6qFvfssSSTHq9kCM87s5FsYUw0R02NllrWsCrSqPLcQ==}
+  '@posthog/core@1.74.1':
+    resolution: {integrity: sha512-OTUJvP0UNvIKsrdlbKDswik6oH9AyyCKGbfekdvgqMrEcxrQ3NlAJopP2zyS6rfOLbE6ct8C4GNgRGVx1Dg2Fw==}
 
   '@posthog/types@1.430.2':
     resolution: {integrity: sha512-lArG9BNKELOS0nf2POs5muxeouUjc8ZkLx/Dy5dVk0dLoL5v8UygaySyGfMdTlw9GsbLRspNVw+0Ctz86rYwCA==}
@@ -6589,8 +6589,8 @@ packages:
     resolution: {integrity: sha512-9ZhXKM/rw350N1ovuWHbGxnGh/SNJ4cnxHiM0rxE4VN41wsg8P8zWn9hv/buK00RP4WvlOyr/RBDiptyxVbkZQ==}
     engines: {node: '>=0.10.0'}
 
-  posthog-js@1.467.2:
-    resolution: {integrity: sha512-Tj+dR9aSLTrCDpSsyIUCRz7u1F3N2BudjrfmVepWhaooyjbwLfjoVNFUkOdEUNWyPNP98X99/fKpC3hOFn5W5g==}
+  posthog-js@1.467.3:
+    resolution: {integrity: sha512-zE64XV3YNgP1fYL5caY4f/bW//GaGTSaCJn6rSj5RSE5OIzszriFHoAd+QNTg8AWfYgWQ0O7SGgKef66YLnFag==}
     peerDependencies:
       '@types/react': '>=16.8.0'
       react: '>=16.8.0'
@@ -6604,8 +6604,8 @@ packages:
     resolution: {integrity: sha512-mdb8TKt+YCRbGQdYar3AKNUPCyEiqcprScF4unYpGALF6HlBaEuO6wPuIqXXpCWkw4VclJYCKbb6lq6pH6bJeA==}
     engines: {node: ^20.20.0 || >=22.22.0}
 
-  posthog-node@6.13.1:
-    resolution: {integrity: sha512-8OhT2eJda54PXazcsz7OvZj53uCsbvjzWsT652kufP8RcpBuZi4SHjeIQVLzqu6RWwKaOCf2dDuNHc4f9J8egw==}
+  posthog-node@6.13.2:
+    resolution: {integrity: sha512-S34ZDK7I4IpxMWcho/tK7d6hxwR8Nw1GvAQMohU56aH20Isu0x4MCHgVe/Sef888XzNNDq7y1JQpeH/2IGn/gA==}
     engines: {node: '>=22.22.0'}
     peerDependencies:
       '@opentelemetry/api': ^1.2.0
@@ -10082,7 +10082,7 @@ snapshots:
 
   '@posthog/browser-common@0.16.15':
     dependencies:
-      '@posthog/core': 1.74.0
+      '@posthog/core': 1.74.1
       '@posthog/types': 1.430.2
       dompurify: 3.5.0
       fflate: 0.4.9
@@ -10094,7 +10094,7 @@ snapshots:
     dependencies:
       cross-spawn: 7.1.2
 
-  '@posthog/core@1.74.0':
+  '@posthog/core@1.74.1':
     dependencies:
       '@posthog/types': 1.430.2
 
@@ -13840,10 +13840,10 @@ snapshots:
     dependencies:
       xtend: 4.0.2
 
-  posthog-js@1.467.2(@types/react@19.3.4)(react@19.3.1):
+  posthog-js@1.467.3(@types/react@19.3.4)(react@19.3.1):
     dependencies:
       '@posthog/browser-common': 0.16.15
-      '@posthog/core': 1.74.0
+      '@posthog/core': 1.74.1
       '@posthog/types': 1.430.2
       core-js: 3.51.0
       dompurify: 3.5.0
@@ -13861,9 +13861,9 @@ snapshots:
     dependencies:
       '@posthog/core': 1.23.1
 
-  posthog-node@6.13.1(@opentelemetry/api@1.10.0)(rxjs@7.8.2):
+  posthog-node@6.13.2(@opentelemetry/api@1.10.0)(rxjs@7.8.2):
     dependencies:
-      '@posthog/core': 1.74.0
+      '@posthog/core': 1.74.1
     optionalDependencies:
       '@opentelemetry/api': 1.10.0
       rxjs: 7.8.2
