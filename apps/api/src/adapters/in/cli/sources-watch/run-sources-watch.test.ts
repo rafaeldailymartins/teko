@@ -3,8 +3,9 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { type BlobStore, BlobStoreName } from '#app/ports/blob-store.ts'
 import type { SafeFetcher } from '#app/ports/safe-fetcher.ts'
+import { WATCH_PAGE_TIMEOUT_MS } from '#app/use-cases/watch-sources.ts'
 import { tempDir } from '../../../../../test/setup/temp-dir.ts'
-import { runSourcesWatch, SOURCES_WATCH_USAGE, WATCH_PAGE_TIMEOUT_MS } from './run-sources-watch.ts'
+import { runSourcesWatch, SOURCES_WATCH_USAGE } from './run-sources-watch.ts'
 import { loadWatchConfig } from './watch-config.ts'
 
 const REPO_ROOT = join(import.meta.dirname, '../../../../../../..')

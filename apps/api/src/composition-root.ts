@@ -523,21 +523,15 @@ export function createBlobStore(env: Pick<Env, 'GITHUB_TOKEN' | 'GITHUB_REPOSITO
 
 /**
  * `SafeFetcher` com a allowlist das fontes e a exceção http das fontes fixadas (ADR 0028), o
- * `BlobStore` de `createBlobStore` e o hash de conteúdo. `fetchTimeoutMs` troca o teto por download
- * (padrão do adapter: 5 min, para os arquivos grandes da ingestão).
+ * `BlobStore` de `createBlobStore` e o hash de conteúdo.
  */
 export function createIngestionIo(
   env: Env,
   allowedHosts: readonly string[],
   httpHosts: readonly string[] = [],
-  fetchTimeoutMs?: number,
 ): IngestionIo {
   return {
-    fetcher: createSafeFetcher({
-      allowedHosts,
-      httpHosts,
-      ...(fetchTimeoutMs === undefined ? {} : { timeoutMs: fetchTimeoutMs }),
-    }),
+    fetcher: createSafeFetcher({ allowedHosts, httpHosts }),
     blobs: createBlobStore(env),
     hasher: sha256ContentHasher,
     clock: systemClock,

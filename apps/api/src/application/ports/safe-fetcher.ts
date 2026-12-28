@@ -13,6 +13,8 @@ export interface SafeFetchRequest {
   readonly signal?: AbortSignal
   /** Teto do corpo, em bytes (padrão do adapter: 200 MB). */
   readonly maxBytes?: number
+  /** Teto total, com redirects e novas tentativas, em ms (padrão do adapter: 5 min). */
+  readonly timeoutMs?: number
 }
 
 export interface SafeFetchResponse {

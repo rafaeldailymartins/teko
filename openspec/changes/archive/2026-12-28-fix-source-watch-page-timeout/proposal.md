@@ -25,7 +25,7 @@ era pulado.
 
 ## Impact
 
-- `apps/api` (`safe-fetcher.ts`, `run-sources-watch.ts`, `composition-root.ts`, `cli.ts`),
+- `apps/api` (`watch-sources.ts`, e a porta e o adapter do `SafeFetcher`, com `timeoutMs` por pedido) e
   `.github/workflows/source-watch.yml`.
 - `docs/architecture/ingestao-e-avaliacao.md` e `docs/runbooks/ops-alerts.md`.
 - A ingestão (`ingest discover`) mantém os 5 minutos por download: os arquivos dela são grandes.

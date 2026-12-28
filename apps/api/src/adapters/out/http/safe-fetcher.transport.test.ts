@@ -110,10 +110,9 @@ describe('createSafeFetcher com o transporte real', () => {
         const url = new URL(`https://fonte.test:${silentPort}/`)
         return nodeTransport({ ...sent, url, lookup: loopback })
       },
-      timeoutMs: 200,
     })
     try {
-      await expect(fetcher.fetch({ url: 'https://fonte.test/' })).rejects.toThrow(
+      await expect(fetcher.fetch({ url: 'https://fonte.test/', timeoutMs: 200 })).rejects.toThrow(
         'fonte.test não respondeu em 0.2 s',
       )
       expect(attempts).toBe(1)

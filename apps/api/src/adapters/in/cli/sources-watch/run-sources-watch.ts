@@ -29,14 +29,6 @@ export interface SourcesWatchDeps {
   readonly log?: (line: string) => void
 }
 
-/**
- * Teto por página, com redirects e novas tentativas. As páginas são buscadas uma a uma, e cinco são
- * do mesmo site (appasp.economia.go.gov.br): com os 5 min do `SafeFetcher`, ele fora do ar passava
- * dos 20 min do job `detect`, que era cancelado sem relatório nem estado (4 runs em dezembro de
- * 2026). Num dia normal, as 9 páginas juntas levam menos de 40 s.
- */
-export const WATCH_PAGE_TIMEOUT_MS = 60_000
-
 export const SOURCES_WATCH_USAGE =
   'uso: cli sources-watch [--config corpus/watch.yaml] [--out <dir>] [--dry-run]'
 

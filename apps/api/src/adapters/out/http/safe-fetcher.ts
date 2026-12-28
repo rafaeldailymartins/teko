@@ -268,7 +268,6 @@ export function createSafeFetcher(options: SafeFetcherOptions): SafeFetcher {
   const sleep = options.sleep ?? defaultSleep
   const minInterval = options.minIntervalMs ?? MIN_INTERVAL_MS
   const maxRedirects = options.maxRedirects ?? MAX_REDIRECTS
-  const timeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUT_MS
   const retries = options.retries ?? DEFAULT_RETRIES
   const retryDelayMs = options.retryDelayMs ?? DEFAULT_RETRY_DELAY_MS
   const lookup = createSafeLookup(resolver)
@@ -367,6 +366,7 @@ export function createSafeFetcher(options: SafeFetcherOptions): SafeFetcher {
       const method = request.method ?? 'GET'
       const maxBytes = request.maxBytes ?? options.defaultMaxBytes ?? DEFAULT_MAX_BYTES
       const headers = requestHeaders(request.headers)
+      const timeoutMs = request.timeoutMs ?? options.timeoutMs ?? DEFAULT_TIMEOUT_MS
       const timeout = AbortSignal.timeout(timeoutMs)
       const signal =
         request.signal === undefined ? timeout : AbortSignal.any([request.signal, timeout])

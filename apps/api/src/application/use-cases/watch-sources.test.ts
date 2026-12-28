@@ -250,6 +250,7 @@ describe('watchSources', () => {
       },
     )
 
+    expect(fetcher.requests[0]?.timeoutMs).toBe(60_000)
     expect(fetcher.requests[0]?.headers).toEqual({
       'if-none-match': '"a"',
       'if-modified-since': 'Wed, 11 Nov 2026 18:22:24 GMT',
