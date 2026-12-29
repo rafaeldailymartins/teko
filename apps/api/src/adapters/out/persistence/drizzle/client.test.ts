@@ -1,8 +1,11 @@
 import { describe, expect, it, vi } from 'vitest'
+import { startSilentServer } from '../../../../../test/setup/silent-server.ts'
 import {
   createDatabase,
   DEFAULT_MAX_CONNECTIONS,
+  isConnectTimeoutError,
   isTransientConnectionError,
+  retryConnectTimeout,
   retryTransientRead,
 } from './client.ts'
 
@@ -20,7 +23,7 @@ describe('createDatabase', () => {
     expect(database.pool.options).toMatchObject({
       max: 3,
       idleTimeoutMillis: 5000,
-      connectionTimeoutMillis: 8000,
+      connectionTimeoutMillis: 15_000,
       application_name: 'teko-test',
     })
     expect(database.pool.totalCount).toBe(0)
@@ -32,15 +35,66 @@ describe('createDatabase', () => {
     await first
   })
 
-  it('aceita teto de conexões e ociosidade', async () => {
+  it('aceita teto de conexões, ociosidade e prazo de conexão', async () => {
     const database = createDatabase({
       url: 'postgresql://u:p@127.0.0.1:1/teko',
       applicationName: 'teko-cli',
       maxConnections: 2,
       idleTimeoutMs: 100,
+      connectionTimeoutMs: 200,
     })
-    expect(database.pool.options).toMatchObject({ max: 2, idleTimeoutMillis: 100 })
+    expect(database.pool.options).toMatchObject({
+      max: 2,
+      idleTimeoutMillis: 100,
+      connectionTimeoutMillis: 200,
+    })
     await database.close()
+  })
+})
+
+describe('isConnectTimeoutError', () => {
+  it('reconhece o erro real do pg quando o banco aceita a conexão e não responde no prazo', async () => {
+    const server = await startSilentServer()
+    const database = createDatabase({
+      url: server.url,
+      applicationName: 'teko-test',
+      connectionTimeoutMs: 100,
+    })
+    try {
+      const raw = await database.pool.query('SELECT 1').catch((error: unknown) => error)
+      const wrapped = await database.db.execute('SELECT 1').catch((error: unknown) => error)
+      expect(isConnectTimeoutError(raw)).toBe(true)
+      expect(isConnectTimeoutError(wrapped)).toBe(true)
+      expect(isTransientConnectionError(wrapped)).toBe(true)
+    } finally {
+      await database.close()
+      await server.close()
+    }
+  })
+
+  it('não confunde com conexão derrubada nem com pool cheio', () => {
+    expect(isConnectTimeoutError(withCode('ECONNRESET'))).toBe(false)
+    expect(isConnectTimeoutError(new Error('timeout exceeded when trying to connect'))).toBe(false)
+    expect(isTransientConnectionError(new Error('timeout exceeded when trying to connect'))).toBe(
+      false,
+    )
+  })
+})
+
+describe('retryConnectTimeout', () => {
+  it('repete uma vez quando a conexão não abriu no prazo', async () => {
+    const run = vi
+      .fn<() => Promise<string>>()
+      .mockRejectedValueOnce(new Error('Connection terminated due to connection timeout'))
+      .mockResolvedValueOnce('gravado')
+    await expect(retryConnectTimeout(run)).resolves.toBe('gravado')
+    expect(run).toHaveBeenCalledTimes(2)
+  })
+
+  it('não repete a conexão que caiu no meio: a escrita pode ter chegado ao banco', async () => {
+    const run = vi.fn<() => Promise<string>>().mockRejectedValue(withCode('ECONNRESET'))
+    await expect(retryConnectTimeout(run)).rejects.toMatchObject({ code: 'ECONNRESET' })
+    expect(run).toHaveBeenCalledOnce()
   })
 })
 

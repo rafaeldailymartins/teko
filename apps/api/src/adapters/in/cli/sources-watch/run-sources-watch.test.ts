@@ -4,11 +4,10 @@ import { describe, expect, it } from 'vitest'
 import { type BlobStore, BlobStoreName } from '#app/ports/blob-store.ts'
 import type { SafeFetcher } from '#app/ports/safe-fetcher.ts'
 import { WATCH_PAGE_TIMEOUT_MS } from '#app/use-cases/watch-sources.ts'
+import { repoPath } from '../../../../../test/setup/repo-root.ts'
 import { tempDir } from '../../../../../test/setup/temp-dir.ts'
 import { runSourcesWatch, SOURCES_WATCH_USAGE } from './run-sources-watch.ts'
 import { loadWatchConfig } from './watch-config.ts'
-
-const REPO_ROOT = join(import.meta.dirname, '../../../../../../..')
 
 const clock = { now: () => new Date('2026-11-11T12:00:00Z') }
 
@@ -57,8 +56,8 @@ async function workspace(config = CONFIG): Promise<{ dir: string; config: string
 
 describe('WATCH_PAGE_TIMEOUT_MS', () => {
   it('com todas as páginas do watch.yaml sem resposta, cabe no job detect com 5 min de folga', async () => {
-    const pages = await loadWatchConfig(join(REPO_ROOT, 'corpus/watch.yaml'))
-    const workflow = await readFile(join(REPO_ROOT, '.github/workflows/source-watch.yml'), 'utf8')
+    const pages = await loadWatchConfig(repoPath('corpus', 'watch.yaml'))
+    const workflow = await readFile(repoPath('.github', 'workflows', 'source-watch.yml'), 'utf8')
     const minutes = /^ {2}detect:\n(?: {4}.*\n)*? {4}timeout-minutes: (\d+)$/m.exec(workflow)?.[1]
     const budgetMs = (Number(minutes) - 5) * 60_000
     expect(pages.length * WATCH_PAGE_TIMEOUT_MS).toBeLessThanOrEqual(budgetMs)
@@ -67,7 +66,7 @@ describe('WATCH_PAGE_TIMEOUT_MS', () => {
 
 describe('source-watch.yml', () => {
   it('o watch-errors roda sempre e reprova quando o detect não termina', async () => {
-    const workflow = await readFile(join(REPO_ROOT, '.github/workflows/source-watch.yml'), 'utf8')
+    const workflow = await readFile(repoPath('.github', 'workflows', 'source-watch.yml'), 'utf8')
     const job = workflow.slice(workflow.indexOf('\n  watch-errors:\n'))
     expect(job).toMatch(/^ {4}needs: \[detect, /m)
     expect(job).toMatch(/^ {4}if: \$\{\{ always\(\) \}\}$/m)
