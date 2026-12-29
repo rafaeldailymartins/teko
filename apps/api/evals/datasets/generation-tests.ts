@@ -78,7 +78,8 @@ function judgedAsserts(golden: GoldenCase) {
       type: 'context-faithfulness',
       metric: 'faithfulness',
       threshold: 0.9,
-      transform: 'JSON.parse(output).judge.answer',
+      // Sem o "Sim." ou "No." solto (`withoutLeadingYesNo`); a rubrica abaixo lê a resposta inteira.
+      transform: 'JSON.parse(output).judge.claims',
       contextTransform: 'JSON.parse(output).judge.context',
     },
     {

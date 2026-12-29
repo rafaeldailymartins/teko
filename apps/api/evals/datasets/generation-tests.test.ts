@@ -41,4 +41,14 @@ describe('generationTests', () => {
     const tests = await generationTests()
     expect(tests.every(({ assert }) => assert.length > 0)).toBe(true)
   })
+
+  it('só a faithfulness lê a resposta sem o sim ou não solto', async () => {
+    const asserts: readonly { metric: string; transform?: string }[] = (
+      await generationTests()
+    ).flatMap(({ assert }) => assert)
+    const transforms = (metric: string) =>
+      new Set(asserts.filter((item) => item.metric === metric).map((item) => item.transform))
+    expect(transforms('faithfulness')).toEqual(new Set(['JSON.parse(output).judge.claims']))
+    expect(transforms('fatos')).toEqual(new Set(['JSON.parse(output).judge.answer']))
+  })
 })

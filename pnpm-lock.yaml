@@ -304,7 +304,7 @@ overrides:
   '@hey-api/json-schema-ref-parser>js-yaml': 4.3.2
   get-uri>basic-ftp: 6.2.5
   '@hono/node-server@<2.1.6': 2.1.6
-  tar@<8.0.5: 8.0.5
+  tar@<8.1.3: 8.1.12
   next>sharp: '-'
   promptfoo>sharp: '-'
   promptfoo>pdf-parse: '-'
@@ -7338,8 +7338,8 @@ packages:
   tar-stream@3.3.0:
     resolution: {integrity: sha512-rQZZfW2Q4YDCFJyP8KFDG+gfMzcOHaMYq0gb9jzH2gsK0P5qXVpu+UoKE1qaZcs3/R6QVkJr2228nlZoM1V5PA==}
 
-  tar@8.0.5:
-    resolution: {integrity: sha512-iYroSHv/iVs5Bfy7uXCZVTye64oecqEETP3jvxksDcJlf8E3hreHYyhT+Qu7b+JgniditLaQbk4ZujNAnPEX9w==}
+  tar@8.1.12:
+    resolution: {integrity: sha512-4XjYPYgLAbjmPxcXv/3CNUO3aNJ17yVhYGbGLlI7ZUnT9BU8Jy24Vs1+6IhLzx3DGPdTom1SNkuvvXblX4CH2w==}
     engines: {node: '>=22'}
 
   teex@1.0.1:
@@ -14532,7 +14532,7 @@ snapshots:
   skills@1.9.1:
     dependencies:
       nostics: 1.4.0
-      tar: 8.0.5
+      tar: 8.1.12
       yaml: 2.9.1
 
   smart-buffer@4.2.0: {}
@@ -14799,7 +14799,7 @@ snapshots:
       - bare-buffer
       - react-native-b4a
 
-  tar@8.0.5: {}
+  tar@8.1.12: {}
 
   teex@1.0.1:
     dependencies:

@@ -185,8 +185,28 @@ export function askInputOf(golden: GoldenCase): AskInput {
   }
 }
 
-/** O que o juiz lê: a resposta sem os marcadores e o texto inteiro das fontes citadas. */
-export function judgeView(output: AnswerOutput): { answer: string; context: string } {
+const LEADING_YES_NO = /^\**(?:sim|não|yes|no)\**(?:[.!]\**\s|\n)/iu
+
+/**
+ * A resposta sem o "Sim." ou "No." solto do começo. O juiz da faithfulness separa o texto em afirmações
+ * e às vezes conta essa palavra como uma, que nenhuma fonte sustenta nem desmente. Se o que segue é um
+ * número ("No. 5"), ou se não segue nada, o texto fica como está.
+ */
+export function withoutLeadingYesNo(answer: string): string {
+  const text = answer.trimStart()
+  const rest = text.replace(LEADING_YES_NO, '').trimStart()
+  return rest === '' || /^\d/u.test(rest) ? answer : rest
+}
+
+/**
+ * O que o juiz lê: a resposta sem os marcadores (`answer`), a mesma sem o sim ou não solto
+ * (`claims`, só para a faithfulness) e o texto inteiro das fontes citadas.
+ */
+export function judgeView(output: AnswerOutput): {
+  answer: string
+  claims: string
+  context: string
+} {
   const cited = new Set(
     (output.answer?.citations ?? []).filter(({ valid }) => valid).map(({ id }) => id),
   )
@@ -200,11 +220,13 @@ export function judgeView(output: AnswerOutput): { answer: string; context: stri
       ].join('\n'),
     )
     .join('\n\n')
+  const answer = (output.answer?.markdown ?? '(sem resposta)').replaceAll(
+    /\s?\[S\d+\]\(cite:S\d+\)/gu,
+    '',
+  )
   return {
-    answer: (output.answer?.markdown ?? '(sem resposta)').replaceAll(
-      /\s?\[S\d+\]\(cite:S\d+\)/gu,
-      '',
-    ),
+    answer,
+    claims: withoutLeadingYesNo(answer),
     // O promptfoo recusa contexto vazio; sem citação, nada sustenta a resposta.
     context: context === '' ? '(nenhuma fonte citada)' : context,
   }

@@ -102,3 +102,18 @@ de versão e de vigência na data. Eles MUST NOT contar no recall nem no MRR da 
 - **WHEN** o caso espera o `caput` do art. 52 do CTE, declara os incisos como alternativa e a resposta cita
   um deles
 - **THEN** a métrica `citacao_correta` do caso vale 1
+
+### Requirement: Sim ou não solto fora da faithfulness
+
+A faithfulness MUST ler a resposta sem o "sim", "não", "yes" ou "no" que forma sozinho a primeira frase.
+A rubrica dos fatos MUST ler a resposta inteira. Frase que afirma algo MUST NOT ser cortada.
+
+#### Scenario: Resposta que começa com "Sim."
+
+- **WHEN** a resposta é "Sim. A quantidade pode ser zero."
+- **THEN** a faithfulness lê "A quantidade pode ser zero." e a rubrica dos fatos lê a resposta inteira
+
+#### Scenario: Negação dentro da frase
+
+- **WHEN** a resposta é "Não, o campo é obrigatório."
+- **THEN** a faithfulness lê a frase inteira
