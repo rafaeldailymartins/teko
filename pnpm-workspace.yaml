@@ -106,7 +106,7 @@ catalog:
   typescript: npm:@typescript/typescript6@6.0.2
   git-cliff: 2.14.2
   jscpd: 5.4.4
-  knip: 6.56.2
+  knip: 6.57.0
   lefthook: 2.3.3
   sherif: 1.13.0
   turbo: 2.11.17
@@ -130,7 +130,7 @@ catalog:
   fastify: 5.12.10
   fastify-type-provider-zod: 7.0.0
   "@fastify/helmet": 13.2.1
-  "@fastify/rate-limit": 11.3.0
+  "@fastify/rate-limit": 11.3.1
   "@fastify/under-pressure": 9.2.2
   "@fastify/sensible": 6.0.8
   "@fastify/swagger": 9.10.0
@@ -212,7 +212,7 @@ catalog:
   lucide-react: 1.94.0 # ícones SVG importados um a um
   tw-animate-css: 1.5.0 # animações de entrada e saída dos popups (CSS puro)
   cmdk: 1.1.1 # paleta de comandos (Ctrl/⌘+K) do command do shadcn; sem proveniência publicada
-  react-resizable-panels: 4.27.5 # painéis do app shell (window splitter por teclado); sem proveniência publicada
+  react-resizable-panels: 4.27.6 # painéis do app shell (window splitter por teclado); sem proveniência publicada
   happy-dom: 21.0.4 # DOM dos testes de componentes com interação (só nos arquivos que pedem)
   "@playwright/test": 1.66.1 # e2e na stack de CI (Chromium + viewport mobile); browsers baixados no job
   "@axe-core/playwright": 4.14.1 # axe nas jornadas e2e (WCAG 2.2 AA, gate de acessibilidade da F5); MPL-2.0
