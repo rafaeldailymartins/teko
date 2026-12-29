@@ -61,8 +61,8 @@ feitas na [F7](#f7-situação).
 
 ## F7: deploy de staging e produção
 
-Staging e produção no ar na Vercel desde 2026-11-18 (produção na `v0.1.0-rc.5` desde
-2026-12-26, run [51913481743](https://github.com/rafaeldailymartins/teko/actions/runs/51913481743)),
+Staging e produção no ar na Vercel desde 2026-11-18 (produção na `v0.1.0-rc.6` desde
+2026-12-29, run [52589666541](https://github.com/rafaeldailymartins/teko/actions/runs/52589666541)),
 parados de 2026-11-25 a 2026-12-25 pela [desativação da conta](runbooks/vercel-paused.md#registro). Provas do
 [DoD](roadmap.md#f7-deploy-de-staging-e-produção):
 
