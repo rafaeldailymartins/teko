@@ -406,9 +406,11 @@ Nenhuma regra usa Challenge. Tráfego negado pelo WAF não invoca a Function e n
 Requests nem Fast Data Transfer (veja [contas e cotas](contas-e-cotas.md)).
 
 **Pool.** `pg` Pool no host `-pooler` do Neon com `attachDatabasePool`:
-`{max: 3, idleTimeoutMillis: 5_000, connectionTimeoutMillis: 8_000}`. Retry único, fora de
-transação, em erro de conexão transitório (`57P01`, `ECONNRESET`), para reconectar depois do
-scale-to-zero.
+`{max: 3, idleTimeoutMillis: 5_000, connectionTimeoutMillis: 15_000}`. Retry único, fora de
+transação, em erro de conexão transitório (`57P01`, `ECONNRESET` ou conexão nova que não abriu no
+prazo), para reconectar depois do scale-to-zero. O resume do Neon costuma levar menos de 1 s, mas já
+levou 10,4 s (2026-12-29). O `mark-coverage` também tenta mais uma vez quando a conexão não abre no
+prazo: nada foi executado, então a escrita pode ser repetida.
 
 **Segredos e configuração.** Segredos de runtime são env vars **Sensitive** do ambiente Production
 de cada projeto (`DATABASE_URL` do `teko_app`, chaves de Gemini, Groq e Workers AI, Better Auth e

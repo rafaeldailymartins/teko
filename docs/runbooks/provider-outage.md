@@ -58,8 +58,8 @@ Workers AI ([ADR 0008](../adr/0008-bge-m3-e-halfvec.md), [ADR 0027](../adr/0027-
   (`QUERY_REWRITE_ENABLED`), a busca híbrida e o reranker. Veja o retriever `retrieve-context` do trace no Langfuse: com
   o reranker lento, `RERANKER_PROVIDER=none` desliga o reranker (a ordem do RRF continua); com a
   reescrita lenta, `QUERY_REWRITE_ENABLED=false`.
-- Cold start + resume do Neon (até cerca de 10 s) aparece como pico isolado depois de horas sem
-  tráfego; não é incidente.
+- Cold start + resume do Neon (até cerca de 13 s) aparece como pico isolado depois de horas sem
+  tráfego; não é incidente. A conexão espera até 15 s, e as leituras tentam mais uma vez.
 
 <a id="embeddings"></a>
 

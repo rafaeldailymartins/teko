@@ -6,7 +6,7 @@ import type {
   MarkVerifiedCommand,
 } from '#app/ports/watch-coverage-repository.ts'
 import { addGapEntry } from '#domain/corpus/coverage-gaps.ts'
-import type { DrizzleDb } from '../client.ts'
+import { type DrizzleDb, retryConnectTimeout, retryTransientRead } from '../client.ts'
 import { coverage } from '../schema/corpus.ts'
 import { gapColumns, storedGapEntries } from './coverage-gap-entries.ts'
 
@@ -21,6 +21,8 @@ import { gapColumns, storedGapEntries } from './coverage-gap-entries.ts'
  *   detecção) e `gaps`/`gap_reason` são regravados como a soma das entradas; depois, o mesmo
  *   avanço de `verified_at`.
  * - Famílias excluídas (verificação falhou no run) ficam fora do avanço de `verified_at`.
+ * - É o primeiro acesso do dia ao banco, que está suspenso: se a conexão não abrir no prazo, a
+ *   marcação tenta mais uma vez (nada foi executado).
  */
 
 type Tx = Parameters<Parameters<DrizzleDb['transaction']>[0]>[0]
@@ -133,26 +135,31 @@ async function addGaps(tx: Tx, family: string, gaps: readonly FamilyGap[]): Prom
 export function createPgCoverageVerifiedReader(db: DrizzleDb): CoverageVerifiedReader {
   return {
     listVerifiedAt: () =>
-      db
-        .select({ family: coverage.family, verifiedAt: coverage.verifiedAt })
-        .from(coverage)
-        .orderBy(asc(coverage.family)),
+      retryTransientRead(async () =>
+        db
+          .select({ family: coverage.family, verifiedAt: coverage.verifiedAt })
+          .from(coverage)
+          .orderBy(asc(coverage.family)),
+      ),
   }
 }
 
-export function createPgCoverageWatchRepository(db: DrizzleDb): CoverageWatchRepository {
-  return {
-    async markVerified(command) {
-      if (command.gaps.length === 0) {
-        return { verifiedRows: await advanceVerifiedAt(db, command), gapRows: 0 }
-      }
-      return db.transaction(async (tx) => {
-        let gapRows = 0
-        for (const [family, gaps] of Map.groupBy(command.gaps, (gap) => gap.family)) {
-          gapRows += await addGaps(tx, family, gaps)
-        }
-        return { verifiedRows: await advanceVerifiedAt(tx, command), gapRows }
-      })
-    },
+async function markOnce(
+  db: DrizzleDb,
+  command: MarkVerifiedCommand,
+): Promise<{ verifiedRows: number; gapRows: number }> {
+  if (command.gaps.length === 0) {
+    return { verifiedRows: await advanceVerifiedAt(db, command), gapRows: 0 }
   }
+  return db.transaction(async (tx) => {
+    let gapRows = 0
+    for (const [family, gaps] of Map.groupBy(command.gaps, (gap) => gap.family)) {
+      gapRows += await addGaps(tx, family, gaps)
+    }
+    return { verifiedRows: await advanceVerifiedAt(tx, command), gapRows }
+  })
+}
+
+export function createPgCoverageWatchRepository(db: DrizzleDb): CoverageWatchRepository {
+  return { markVerified: (command) => retryConnectTimeout(() => markOnce(db, command)) }
 }
