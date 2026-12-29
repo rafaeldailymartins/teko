@@ -6,6 +6,7 @@ import {
   intervalFor,
   judgeView,
   RequestRejectedError,
+  withoutLeadingYesNo,
 } from './answer.ts'
 
 const INPUT = {
@@ -96,6 +97,56 @@ describe('createAsk', () => {
 describe('judgeView', () => {
   it('sem resposta, o juiz recebe texto que não sustenta nada', () => {
     const view = judgeView({ ...REFUSED, refusal: null, referenceDate: null, refusedText: null })
-    expect(view).toEqual({ answer: '(sem resposta)', context: '(nenhuma fonte citada)' })
+    expect(view).toEqual({
+      answer: '(sem resposta)',
+      claims: '(sem resposta)',
+      context: '(nenhuma fonte citada)',
+    })
+  })
+
+  it('o sim solto sai só do texto da faithfulness, também com a citação colada nele', () => {
+    const view = judgeView({
+      ...REFUSED,
+      refusal: null,
+      referenceDate: null,
+      refusedText: null,
+      answer: {
+        markdown: 'Sim [S1](cite:S1). O valor pode ser zero [S1](cite:S1).',
+        citations: [],
+        meta: {
+          corpusVersion: 1,
+          retrievalMode: 'hybrid',
+          uncoveredFamilies: [],
+          provider: 'fake',
+          fallbackFrom: null,
+          cached: false,
+        },
+      },
+    })
+    expect(view.answer).toBe('Sim. O valor pode ser zero.')
+    expect(view.claims).toBe('O valor pode ser zero.')
+  })
+})
+
+describe('withoutLeadingYesNo', () => {
+  it.each([
+    ['Sim. A quantidade pode ser zero.', 'A quantidade pode ser zero.'],
+    ['No. According to the guide, it does not.', 'According to the guide, it does not.'],
+    ['**Não.** O campo é obrigatório.', 'O campo é obrigatório.'],
+    ['**Não**. O campo é obrigatório.', 'O campo é obrigatório.'],
+    ['Sim\n\nO campo é obrigatório.', 'O campo é obrigatório.'],
+  ])('tira a palavra solta: %j', (answer, expected) => {
+    expect(withoutLeadingYesNo(answer)).toBe(expected)
+  })
+
+  it.each([
+    'Não, o campo é obrigatório.',
+    'Não pode ser zero. O campo é obrigatório.',
+    'Simples Nacional. O campo é obrigatório.',
+    'O campo é obrigatório. Sim. Sempre.',
+    'No. 5 is the field.',
+    'Sim.',
+  ])('mantém o que afirma algo ou está sozinho: %j', (answer) => {
+    expect(withoutLeadingYesNo(answer)).toBe(answer)
   })
 })
