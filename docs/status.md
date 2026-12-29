@@ -95,10 +95,17 @@ As quatro mudanças entraram em 2026-12-26 ([prova do DoD](evals/dod-f8-2026-12-
 [ADR 0020](adr/0020-estrategia-de-evals.md)). Carga, ZAP e vulnerabilidades estão medidos. A fase só
 fecha com:
 
-- **Geração e red team com o LLM real:** a medição completa de geração (2026-12-27) reprovou nos três
-  modelos, em faithfulness, citação e formato. Os defeitos achados nela foram corrigidos; falta repeti-la e
-  rodar o red team. Três casos que a busca da fixture não acha limitam a citação do Flash Lite a 0,925,
-  abaixo do mínimo de 0,95.
+- **Geração e red team com o LLM real:** a medição completa de geração reprovou nos três modelos em
+  2026-12-27 e, com os defeitos achados nela já corrigidos, de novo em 2026-12-28 (run
+  [52366155725](https://github.com/rafaeldailymartins/teko/actions/runs/52366155725)):
+  - Flash Lite: citação 0,923 (mínimo 0,95), pelos três casos que a busca da fixture não acha, e
+    faithfulness 0,90, no mínimo;
+  - Flash: citação 1,00 em só 6 casos, faithfulness 0,667 (mínimo 0,90) e 8 casos sem resposta,
+    com a API em 503;
+  - Groq: citação 0,50, formato 0,583 e faithfulness 0,60.
+
+  Recusa e data de referência ficaram em 1,00 nos três. Falta decidir o que fazer com os três casos da
+  busca, que limitam a citação do Flash Lite a 0,925, e rodar o red team.
 - **Revisão dos casos sem resposta** (`apps/api/evals/datasets/sem-resposta.yaml`) pelo mantenedor.
 - **Primeira rodada de usabilidade** (SUS), que não é item do DoD.
 
