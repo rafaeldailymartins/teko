@@ -399,6 +399,13 @@ O primeiro run real do PR #1 mostrou duas coisas que a análise local não pegav
   lockfile, e a exceção da raiz não vale para o `tools/ingest/uv.lock` (Context7:
   `/google/osv-scanner`).
 
+## Adendo (2026-12-29): `tar` 8.1.12
+
+O GHSA-9pfw-68pj-348w (low, publicado em 2026-12-29) atinge o `tar` até a 8.1.2 e reprovou o
+osv-scanner do `audit.yml` na `main`. Na raiz, o override vai da 8.0.5 para a 8.1.12, de 2026-12-21:
+tem mais de 7 dias, a mesma licença e proveniência. O pacote só entra por `@fission-ai/openspec` >
+`skills`, em desenvolvimento. O `tools/vercel-cli` não muda: o CLI 69 não traz mais o `tar`.
+
 ## Revisão (2026-11-18): sem Plano B ([ADR 0039](0039-sem-plano-b-no-render.md))
 
 O `@fastify/static`, que só o Plano B usava, saiu do `apps/api/package.json` e do catálogo.
